@@ -11,23 +11,33 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
 /* PRAS Design System v1 — 공용 토큰 (TAMRA 기준) */
 :root{--bg:#f3f6fa;--panel:#fff;--line:#d5deea;--text:#101c31;--muted:#6b7280;--accent:#2168df;--good:#087f68;--bad:#bf2d1c;--warn:#d99614;--soft:#eaf2ff}
-*{box-sizing:border-box} html,body{max-width:100%;overflow-x:hidden} body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif;letter-spacing:-.02em;-webkit-font-smoothing:antialiased;font-size:14px}
-header{background:radial-gradient(circle at 78% 15%,rgba(56,168,198,.19),transparent 29%),linear-gradient(118deg,#0b223d 0%,#12385f 62%,#124d69 100%);color:white;padding:24px 30px} header h1{margin:0 0 6px;font-size:clamp(23px,2.5vw,33px);line-height:1.28;letter-spacing:-.04em;font-weight:750} header p{margin:0;color:#bfd6e6;font-size:14px;font-weight:500;letter-spacing:-.01em;line-height:1.45}
+*{box-sizing:border-box} html,body{max-width:100%;overflow-x:hidden} body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif;letter-spacing:-.02em;-webkit-font-smoothing:antialiased;font-size:15.5px}
+header{background:radial-gradient(circle at 78% 15%,rgba(56,168,198,.19),transparent 29%),linear-gradient(118deg,#0b223d 0%,#12385f 62%,#124d69 100%);color:white;padding:24px 30px} header h1{margin:0 0 6px;font-size:clamp(23px,2.5vw,33px);line-height:1.28;letter-spacing:-.04em;font-weight:750} header p{margin:0;color:#bfd6e6;font-size:15.5px;font-weight:500;letter-spacing:-.01em;line-height:1.45}
 .wrap{width:100%;max-width:1480px;margin:0 auto;padding:18px 20px 44px}.grid{display:grid;gap:14px}.controls{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 12px rgba(24,45,72,.025)}
-.panel h2{font-size:16px;margin:0 0 12px}.panel h3{font-size:14px;margin:0 0 9px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field select,.field input{width:100%;height:36px;border:1px solid #cfd7e3;border-radius:8px;background:#fff;padding:0 10px;color:var(--text)}
-.badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700;background:#e8eefc;color:#1d4ed8}.badge.off{background:#f2f4f7;color:#475569}.badge.scenario{background:#ecfdf5;color:#047857}.note{font-size:12px;color:var(--muted);line-height:1.55}.warn{color:var(--warn)}
-.kpis{grid-template-columns:repeat(6,1fr)}.kpi{min-height:88px}.kpi .lbl{font-size:11px;color:#64748b;margin-bottom:7px}.kpi .val{font-size:16px;font-weight:800;letter-spacing:-.2px;margin-top:3px;white-space:nowrap}.kpi .sub{font-size:10px;color:#94a3b8;margin-top:3px;line-height:1.35}.good{color:var(--good)}.bad{color:var(--bad)}
-.two{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.scenario-layout{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}.scenario-layout>.panel{min-width:0}.scenario-layout>.panel:nth-child(3){grid-column:1/-1}.tariff-compare{margin-top:12px;overflow:visible;padding-bottom:2px;min-width:0}.tariff-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;margin-top:7px;min-width:0}.tariff-row-label{font-size:12px;font-weight:700;color:#475569;text-align:right;white-space:nowrap}.tariff-strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;min-width:0;width:100%}.hour{height:40px;min-width:0;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;overflow:hidden;color:#334155;background:#e9edf3;cursor:pointer;user-select:none;border:1px solid transparent;transition:transform .05s ease,filter .12s ease}.hour .hn{font-weight:700;font-size:9px;line-height:1}.hour .hs{font-size:8px;opacity:.82;white-space:nowrap;line-height:1;max-width:100%;overflow:hidden;text-overflow:clip}.hour:hover{filter:brightness(.96);transform:translateY(-1px)}.hour.fixed{cursor:default;transform:none}.hour.fixed:hover{filter:none;transform:none}.hour.disc{background:#dbeafe;color:#1e40af;border-color:#bfdbfe}.hour.peak{background:#fee2e2;color:#991b1b;border-color:#fecaca}.hour.normal{background:#f1f5f9;border-color:#e2e8f0}
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;min-width:720px}th,td{padding:9px 10px;border-bottom:1px solid #edf0f4;text-align:right;white-space:nowrap}th{background:#f8fafc;color:#475569;font-size:12px;position:sticky;top:0}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:none}tr:hover td{background:#fafcff}.best{font-weight:700;color:var(--good)}.selected-row td{background:#f8fbff}
-.chartbox{height:300px;position:relative}canvas{width:100%;height:100%;display:block}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569;margin-top:8px}.legend span:before{content:'';display:inline-block;width:11px;height:3px;background:currentColor;margin-right:5px;vertical-align:middle}
+.panel h2{font-size:18px;margin:0 0 12px}.panel h3{font-size:15.5px;margin:0 0 9px}.field label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:5px}.field select,.field input{width:100%;height:36px;border:1px solid #cfd7e3;border-radius:8px;background:#fff;padding:0 10px;color:var(--text)}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:13.5px;font-weight:700;background:#e8eefc;color:#1d4ed8}.badge.off{background:#f2f4f7;color:#475569}.badge.scenario{background:#ecfdf5;color:#047857}.note{font-size:13.5px;color:var(--muted);line-height:1.55}.warn{color:var(--warn)}
+.kpis{grid-template-columns:repeat(6,1fr)}.kpi{min-height:88px}.kpi .lbl{font-size:12.5px;color:#64748b;margin-bottom:7px}.kpi .val{font-size:18px;font-weight:800;letter-spacing:-.2px;margin-top:3px;white-space:nowrap}.kpi .sub{font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.35}.good{color:var(--good)}.bad{color:var(--bad)}
+.two{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.scenario-layout{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}.scenario-layout>.panel{min-width:0}.scenario-layout>.panel:nth-child(3){grid-column:1/-1}.tariff-compare{margin-top:12px;overflow:visible;padding-bottom:2px;min-width:0}.tariff-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;margin-top:7px;min-width:0}.tariff-row-label{font-size:13.5px;font-weight:700;color:#475569;text-align:right;white-space:nowrap}.tariff-strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;min-width:0;width:100%}.hour{height:40px;min-width:0;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;overflow:hidden;color:#334155;background:#e9edf3;cursor:pointer;user-select:none;border:1px solid transparent;transition:transform .05s ease,filter .12s ease}.hour .hn{font-weight:700;font-size:10px;line-height:1}.hour .hs{font-size:9px;opacity:.82;white-space:nowrap;line-height:1;max-width:100%;overflow:hidden;text-overflow:clip}.hour:hover{filter:brightness(.96);transform:translateY(-1px)}.hour.fixed{cursor:default;transform:none}.hour.fixed:hover{filter:none;transform:none}.hour.disc{background:#dbeafe;color:#1e40af;border-color:#bfdbfe}.hour.peak{background:#fee2e2;color:#991b1b;border-color:#fecaca}.hour.normal{background:#f1f5f9;border-color:#e2e8f0}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;min-width:720px}
+/* 상세 분석 패널: 필요할 때만 펼쳐 보기 */
+.foldable .fold-head{cursor:pointer;display:flex;align-items:center;gap:10px;user-select:none;margin-bottom:12px}
+.foldable .fold-head::before{content:"";width:8px;height:8px;border-right:2px solid #64748b;border-bottom:2px solid #64748b;transform:rotate(45deg);margin:0 4px 3px 2px;transition:transform .15s}
+.foldable.is-folded .fold-head::before{transform:rotate(-45deg);margin-bottom:0}
+.foldable .fold-hint{margin-left:auto;font-size:12.5px;font-weight:600;color:#2168df;background:#eef4ff;border-radius:999px;padding:3px 10px}
+.foldable.is-folded .fold-head{margin-bottom:0}
+.foldable.is-folded>:not(.fold-head){display:none!important}
+.foldable .fold-head:focus-visible{outline:2px solid #2168df;outline-offset:3px;border-radius:6px}
+
+#summaryTable{table-layout:auto!important}th,td{padding:9px 10px;border-bottom:1px solid #edf0f4;text-align:right;white-space:nowrap}th{background:#f8fafc;color:#475569;font-size:13.5px;position:sticky;top:0}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:none}tr:hover td{background:#fafcff}.best{font-weight:700;color:var(--good)}.selected-row td{background:#f8fbff}
+.chartbox{height:300px;position:relative}canvas{width:100%;height:100%;display:block}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;color:#475569;margin-top:8px}.legend span:before{content:'';display:inline-block;width:11px;height:3px;background:currentColor;margin-right:5px;vertical-align:middle}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{height:34px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:0 11px;cursor:pointer;color:#334155}button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}button:hover{filter:brightness(.98)}
-.rategrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rates{font-size:12px;line-height:1.65}.rates b{font-size:13px}.sep{height:1px;background:#edf0f4;margin:12px 0}.statusline{display:flex;justify-content:flex-start;gap:10px;align-items:center;margin-bottom:11px}.mini{font-size:11px;color:var(--muted)}
-.comparebar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-top:12px}.comparebar .side{font-size:12px;color:#475569}.comparebar .side b{display:block;color:#172033;font-size:14px;margin-top:3px}.arrow{font-size:18px;color:#94a3b8}
-.modehint{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}.hourlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#64748b}.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.swatch.disc{background:#dbeafe;border:1px solid #bfdbfe}.swatch.peak{background:#fee2e2;border:1px solid #fecaca}.swatch.normal{background:#f1f5f9;border:1px solid #e2e8f0}
-.shift-controls{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px}.sliderpair{display:grid;grid-template-columns:minmax(85px,.45fr) minmax(120px,1fr);gap:9px;align-items:center}.field input[type=range]{padding:0;border:none;background:transparent}.source-hour{height:36px;min-width:0;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;overflow:hidden;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;cursor:pointer;user-select:none}.source-hour.selected{background:#ffedd5;color:#9a3412;border-color:#fed7aa;font-weight:700}.source-hour.dest{background:#dbeafe;color:#1e40af;border-color:#bfdbfe;cursor:not-allowed}.source-hour:hover:not(.dest){filter:brightness(.97);transform:translateY(-1px)}.shift-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.shift-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 10px}.shift-stat .sl{font-size:11px;color:#64748b}.shift-stat .sv{font-size:13px;font-weight:700;margin-top:3px}.legendline{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:#64748b;margin-top:8px}
+.rategrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rates{font-size:13.5px;line-height:1.65}.rates b{font-size:14.5px}.sep{height:1px;background:#edf0f4;margin:12px 0}.statusline{display:flex;justify-content:flex-start;gap:10px;align-items:center;margin-bottom:11px}.mini{font-size:12.5px;color:var(--muted)}
+.comparebar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-top:12px}.comparebar .side{font-size:13.5px;color:#475569}.comparebar .side b{display:block;color:#172033;font-size:15.5px;margin-top:3px}.arrow{font-size:18px;color:#94a3b8}
+.modehint{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}.hourlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#64748b}.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.swatch.disc{background:#dbeafe;border:1px solid #bfdbfe}.swatch.peak{background:#fee2e2;border:1px solid #fecaca}.swatch.normal{background:#f1f5f9;border:1px solid #e2e8f0}
+.shift-controls{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px}.sliderpair{display:grid;grid-template-columns:minmax(85px,.45fr) minmax(120px,1fr);gap:9px;align-items:center}.field input[type=range]{padding:0;border:none;background:transparent}.source-hour{height:36px;min-width:0;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;overflow:hidden;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;cursor:pointer;user-select:none}.source-hour.selected{background:#ffedd5;color:#9a3412;border-color:#fed7aa;font-weight:700}.source-hour.dest{background:#dbeafe;color:#1e40af;border-color:#bfdbfe;cursor:not-allowed}.source-hour:hover:not(.dest){filter:brightness(.97);transform:translateY(-1px)}.shift-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.shift-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 10px}.shift-stat .sl{font-size:12.5px;color:#64748b}.shift-stat .sv{font-size:14.5px;font-weight:700;margin-top:3px}.legendline{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#64748b;margin-top:8px}
 .scenario-layout .controls{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.scenario-layout .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.scenario-layout .field{min-width:0}.scenario-layout input,.scenario-layout select{min-width:0}.scenario-layout .note{overflow-wrap:anywhere}
-footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
-@media(max-width:1180px){.scenario-layout{grid-template-columns:1fr}.scenario-layout>.panel:nth-child(3){grid-column:auto}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.two,.three{grid-template-columns:1fr}.shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.tariff-row{grid-template-columns:94px minmax(0,1fr)}.hour .hs{display:none}.hour{height:34px}.source-hour{height:32px}}@media(max-width:760px){.wrap{padding:10px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:1fr 1fr}.rategrid{grid-template-columns:1fr}.shift-controls{grid-template-columns:1fr}.shift-summary{grid-template-columns:1fr}.comparebar{grid-template-columns:1fr}.arrow{display:none}header{padding:16px}.kpi .val{font-size:18px}.tariff-row{grid-template-columns:1fr;gap:4px}.tariff-row-label{text-align:left}.tariff-strip{gap:1px}.hour{height:30px;border-radius:3px}.hour .hn{font-size:8px}.source-hour{height:29px;font-size:8px}.panel{padding:12px}}@media(max-width:480px){.controls{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.sliderpair{grid-template-columns:82px minmax(0,1fr)}}
+footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
+@media(max-width:1180px){.scenario-layout{grid-template-columns:1fr}.scenario-layout>.panel:nth-child(3){grid-column:auto}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.two,.three{grid-template-columns:1fr}.shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.tariff-row{grid-template-columns:94px minmax(0,1fr)}.hour .hs{display:none}.hour{height:34px}.source-hour{height:32px}}@media(max-width:760px){.wrap{padding:10px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:1fr 1fr}.rategrid{grid-template-columns:1fr}.shift-controls{grid-template-columns:1fr}.shift-summary{grid-template-columns:1fr}.comparebar{grid-template-columns:1fr}.arrow{display:none}header{padding:16px}.kpi .val{font-size:18px}.tariff-row{grid-template-columns:1fr;gap:4px}.tariff-row-label{text-align:left}.tariff-strip{gap:1px}.hour{height:30px;border-radius:3px}.hour .hn{font-size:9px}.source-hour{height:29px;font-size:9px}.panel{padding:12px}}@media(max-width:480px){.controls{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.sliderpair{grid-template-columns:82px minmax(0,1fr)}}
 
 /* v8 dashboard layout: settings left, results right */
 .wrap{max-width:1480px;padding:14px 20px 34px}
@@ -35,7 +45,7 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 .settings-pane,.results-pane{min-width:0}
 .settings-pane{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overflow-x:hidden;padding-right:4px;scrollbar-width:thin}
 .results-pane{display:flex;flex-direction:column;gap:14px}
-.pane-heading{font-size:12px;font-weight:800;letter-spacing:.04em;color:#64748b;text-transform:uppercase;padding:1px 2px 0}
+.pane-heading{font-size:13.5px;font-weight:800;letter-spacing:.04em;color:#64748b;text-transform:uppercase;padding:1px 2px 0}
 .results-heading{margin-bottom:-2px}
 .settings-card{padding:14px}
 .settings-pane .analysis-settings .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -49,19 +59,19 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 .settings-pane .sliderpair{grid-template-columns:88px minmax(0,1fr)}
 .settings-pane .shift-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .settings-pane .shift-stat{padding:8px}
-.settings-pane .shift-stat .sv{font-size:12px}
+.settings-pane .shift-stat .sv{font-size:13.5px}
 .settings-pane .rategrid{grid-template-columns:1fr}
 .settings-pane .tariff-row{grid-template-columns:1fr;gap:4px;margin-top:8px}
-.settings-pane .tariff-row-label{text-align:left;font-size:11px}
+.settings-pane .tariff-row-label{text-align:left;font-size:12.5px}
 .settings-pane .tariff-strip{grid-template-columns:repeat(24,minmax(0,1fr));gap:1px}
 .settings-pane .hour,.settings-pane .source-hour{height:31px;border-radius:3px}
-.settings-pane .hour .hn{font-size:8px}
+.settings-pane .hour .hn{font-size:9px}
 .settings-pane .hour .hs{display:none}
-.settings-pane .source-hour{font-size:8px}
+.settings-pane .source-hour{font-size:9px}
 .settings-pane .modehint{gap:6px;margin-top:7px}
-.settings-pane .hourlegend{gap:8px;font-size:10px}
-.settings-pane .note{font-size:11px;line-height:1.5}
-.settings-pane .panel h2{font-size:15px}
+.settings-pane .hourlegend{gap:8px;font-size:11px}
+.settings-pane .note{font-size:12.5px;line-height:1.5}
+.settings-pane .panel h2{font-size:17px}
 .results-pane .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .results-pane .kpi{min-height:91px;padding:13px}
 .results-pane .kpi .val{font-size:21px}
@@ -113,11 +123,11 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 .results-pane>.cosy-settings .tariff-row,.results-pane>.shift-settings .tariff-row{grid-template-columns:110px minmax(0,1fr)}
 .results-pane>.cosy-settings .tariff-strip,.results-pane>.shift-settings .tariff-strip{grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
 .results-pane>.cosy-settings .hour{height:42px}
-.results-pane>.cosy-settings .hour .hn{font-size:9px}
-.results-pane>.cosy-settings .hour .hs{font-size:8px;display:block}
+.results-pane>.cosy-settings .hour .hn{font-size:10px}
+.results-pane>.cosy-settings .hour .hs{font-size:9px;display:block}
 .results-pane>.shift-settings .shift-controls{grid-template-columns:repeat(4,minmax(0,1fr))}
 .results-pane>.shift-settings .sliderpair{grid-template-columns:92px minmax(0,1fr)}
-.results-pane>.shift-settings .source-hour{height:37px;font-size:9px}
+.results-pane>.shift-settings .source-hour{height:37px;font-size:10px}
 .results-pane>.shift-settings .shift-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
 .analysis-result-heading{margin-top:2px;padding-top:4px;border-top:1px solid #e2e8f0}
 .settings-pane .analysis-settings .controls{grid-template-columns:1fr}
@@ -209,14 +219,14 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 
 
 /* v12: TOU band labels + load-band summary + bill-effect decomposition */
-.hour .tb{font-size:7px;line-height:1;font-weight:800;opacity:.82;margin-top:1px}
+.hour .tb{font-size:8px;line-height:1;font-weight:800;opacity:.82;margin-top:1px}
 .results-pane>.cosy-settings .hour{height:48px!important}
 .results-pane>.cosy-settings .hour .tb{display:block}
 .effect-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
 .effect-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:10px 11px;min-width:0}
-.effect-stat .el{font-size:11px;color:#64748b}
-.effect-stat .ev{font-size:16px;font-weight:800;margin-top:3px;white-space:nowrap}
-.effect-stat .es{font-size:10px;color:#94a3b8;margin-top:2px}
+.effect-stat .el{font-size:12.5px;color:#64748b}
+.effect-stat .ev{font-size:18px;font-weight:800;margin-top:3px;white-space:nowrap}
+.effect-stat .es{font-size:11px;color:#94a3b8;margin-top:2px}
 #hourlyChangePanel .tablewrap{overflow-x:hidden}
 #hourlyChangeTable,#hourlyDeploymentTable,#loadBandUsageTable,#loadBandBillTable{min-width:0!important;width:100%;table-layout:fixed}
 .hourly-scroll{max-height:285px;overflow-y:auto;overflow-x:hidden;border:1px solid #e2e8f0;border-radius:8px}
@@ -225,23 +235,23 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 .hourly-scroll thead th{position:sticky;top:0;z-index:3;background:#f8fafc;box-shadow:0 1px 0 #e2e8f0}
 .load-band-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .load-band-box{min-width:0}
-.load-band-box h4{margin:0 0 6px;font-size:13px;color:#334155}
-#loadBandUsageTable th,#loadBandUsageTable td,#loadBandBillTable th,#loadBandBillTable td{font-size:11.5px;padding:7px 6px;text-align:right;line-height:1.25;white-space:nowrap}
-#loadBandUsageTable th,#loadBandBillTable th{font-size:11px}
+.load-band-box h4{margin:0 0 6px;font-size:14.5px;color:#334155}
+#loadBandUsageTable th,#loadBandUsageTable td,#loadBandBillTable th,#loadBandBillTable td{font-size:13px;padding:7px 6px;text-align:right;line-height:1.25;white-space:nowrap}
+#loadBandUsageTable th,#loadBandBillTable th{font-size:12.5px}
 #loadBandUsageTable th:first-child,#loadBandUsageTable td:first-child,#loadBandUsageTable th:nth-child(2),#loadBandUsageTable td:nth-child(2),#loadBandBillTable th:first-child,#loadBandBillTable td:first-child,#loadBandBillTable th:nth-child(2),#loadBandBillTable td:nth-child(2){text-align:left}
 #loadBandUsageTable th:nth-child(1),#loadBandBillTable th:nth-child(1){width:15%}
 #loadBandUsageTable th:nth-child(2),#loadBandBillTable th:nth-child(2){width:18%}
 #loadBandUsageTable th:nth-child(n+3),#loadBandBillTable th:nth-child(n+3){width:16.75%}
-#hourlyChangeTable th,#hourlyChangeTable td,#hourlyDeploymentTable th,#hourlyDeploymentTable td{font-size:11.5px;padding:7px 6px;text-align:right;line-height:1.25;white-space:nowrap}
-#hourlyChangeTable th,#hourlyDeploymentTable th{font-size:11px}
+#hourlyChangeTable th,#hourlyChangeTable td,#hourlyDeploymentTable th,#hourlyDeploymentTable td{font-size:13px;padding:7px 6px;text-align:right;line-height:1.25;white-space:nowrap}
+#hourlyChangeTable th,#hourlyDeploymentTable th{font-size:12.5px}
 #hourlyChangeTable th:first-child,#hourlyChangeTable td:first-child,#hourlyChangeTable th:nth-child(2),#hourlyChangeTable td:nth-child(2),#hourlyDeploymentTable th:first-child,#hourlyDeploymentTable td:first-child,#hourlyDeploymentTable th:nth-child(2),#hourlyDeploymentTable td:nth-child(2){text-align:left}
 #hourlyChangeTable th:nth-child(1),#hourlyDeploymentTable th:nth-child(1){width:11%}
 #hourlyChangeTable th:nth-child(2),#hourlyDeploymentTable th:nth-child(2){width:9%}
 #hourlyChangeTable th:nth-child(n+3),#hourlyDeploymentTable th:nth-child(n+3){width:20%}
-@media(max-width:1180px){.load-band-split{grid-template-columns:1fr}.load-band-box h4{font-size:12.5px}}
+@media(max-width:1180px){.load-band-split{grid-template-columns:1fr}.load-band-box h4{font-size:14px}}
 .effect-note{margin-top:8px}
-@media(max-width:1280px){.results-pane>.cosy-settings .hour{height:44px!important}.results-pane>.cosy-settings .hour .tb{font-size:7px}}
-@media(max-width:760px){.results-pane>.cosy-settings .hour{height:36px!important}.results-pane>.cosy-settings .hour .tb{font-size:6px}.effect-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1280px){.results-pane>.cosy-settings .hour{height:44px!important}.results-pane>.cosy-settings .hour .tb{font-size:8px}}
+@media(max-width:760px){.results-pane>.cosy-settings .hour{height:36px!important}.results-pane>.cosy-settings .hour .tb{font-size:6.5px}.effect-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.effect-summary{grid-template-columns:1fr}}
 
 
@@ -249,11 +259,11 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 .deployment-controls{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:10px;margin-top:10px}
 .deployment-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .deployment-card{border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;padding:11px 12px;min-width:0}
-.deployment-card .dl{font-size:11px;color:#64748b}
+.deployment-card .dl{font-size:12.5px;color:#64748b}
 .deployment-card .dv{font-size:18px;font-weight:800;margin-top:4px;white-space:nowrap}
-.deployment-card .ds{font-size:10px;color:#94a3b8;margin-top:3px;line-height:1.35}
+.deployment-card .ds{font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.35}
 .household-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
-.household-summary .deployment-card .dv{font-size:17px}
+.household-summary .deployment-card .dv{font-size:19px}
 #householdEffectTable{min-width:0}
 #householdEffectTable th,#householdEffectTable td{text-align:right}
 #householdEffectTable th:first-child,#householdEffectTable td:first-child{text-align:left}
@@ -262,7 +272,7 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 @media(max-width:760px){.deployment-controls,.household-summary,.deployment-kpis{grid-template-columns:1fr}}
 
 
-.interpret-list{display:grid;gap:8px}.interpret-item{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);line-height:1.55}.interpret-item b{margin-right:5px}.zero-meaning{margin-top:6px;font-size:12px;line-height:1.45;color:var(--muted)}
+.interpret-list{display:grid;gap:8px}.interpret-item{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);line-height:1.55}.interpret-item b{margin-right:5px}.zero-meaning{margin-top:6px;font-size:13.5px;line-height:1.45;color:var(--muted)}
 
 
 /* v23: top horizontal analysis controls + full-width results */
@@ -296,9 +306,9 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
   align-items:end;
 }
 .settings-pane .analysis-settings .field:nth-child(7){grid-column:auto!important}
-.settings-pane .analysis-settings .field label{font-size:12px!important}
+.settings-pane .analysis-settings .field label{font-size:13.5px!important}
 .settings-pane .analysis-settings .field select,
-.settings-pane .analysis-settings .field input{font-size:13px!important;height:38px!important}
+.settings-pane .analysis-settings .field input{font-size:14.5px!important;height:38px!important}
 .settings-pane .analysis-settings .comparebar{
   display:grid!important;
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
@@ -311,29 +321,29 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
   gap:10px!important;
 }
-.settings-pane .rates-settings .rates{font-size:12px!important;line-height:1.55}
+.settings-pane .rates-settings .rates{font-size:13.5px!important;line-height:1.55}
 .results-pane{gap:14px!important}
 .dashboard-footer{margin-left:0!important;padding-left:0!important}
 
 /* Use the wider result canvas to restore comfortable typography. */
 .results-pane .panel{padding:16px 18px}
-.results-pane .panel h2{font-size:16.5px}
-.results-pane .panel h3{font-size:14.5px}
-.results-pane .note{font-size:12px;line-height:1.6}
+.results-pane .panel h2{font-size:18.5px}
+.results-pane .panel h3{font-size:16px}
+.results-pane .note{font-size:13.5px;line-height:1.6}
 .results-pane .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important}
 .results-pane .kpi{min-height:92px!important;padding:13px 14px!important}
-.results-pane .kpi .lbl{font-size:11px!important}
-.results-pane .kpi .val{font-size:16px!important}
-.results-pane .kpi .sub{font-size:10px!important}
-.results-pane table th{font-size:12px}
-.results-pane table td{font-size:12.5px}
+.results-pane .kpi .lbl{font-size:12.5px!important}
+.results-pane .kpi .val{font-size:18px!important}
+.results-pane .kpi .sub{font-size:11px!important}
+.results-pane table th{font-size:13.5px}
+.results-pane table td{font-size:14px}
 
 /* Time-use summaries: larger text now that the full width is available. */
-#loadBandUsageTable th,#loadBandBillTable th{font-size:12px!important;padding:8px 7px!important}
-#loadBandUsageTable td,#loadBandBillTable td{font-size:12.5px!important;padding:8px 7px!important}
-#hourlyChangeTable th,#hourlyDeploymentTable th{font-size:12px!important;padding:8px 7px!important}
-#hourlyChangeTable td,#hourlyDeploymentTable td{font-size:12.5px!important;padding:8px 7px!important}
-.load-band-box h4{font-size:14px!important}
+#loadBandUsageTable th,#loadBandBillTable th{font-size:13.5px!important;padding:8px 7px!important}
+#loadBandUsageTable td,#loadBandBillTable td{font-size:14px!important;padding:8px 7px!important}
+#hourlyChangeTable th,#hourlyDeploymentTable th{font-size:13.5px!important;padding:8px 7px!important}
+#hourlyChangeTable td,#hourlyDeploymentTable td{font-size:14px!important;padding:8px 7px!important}
+.load-band-box h4{font-size:15.5px!important}
 .hourly-scroll{max-height:300px!important}
 
 /* Scenario blocks can use the full page width as well. */
@@ -342,10 +352,10 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 .results-pane>.cosy-settings .tariff-row,
 .results-pane>.shift-settings .tariff-row{grid-template-columns:minmax(180px,210px) minmax(0,1fr)!important}
 .results-pane>.cosy-settings .hour{height:50px!important}
-.results-pane>.cosy-settings .hour .hn{font-size:10px!important}
-.results-pane>.cosy-settings .hour .hs{font-size:8.5px!important}
-.results-pane>.cosy-settings .hour .tb{font-size:8px!important}
-.results-pane>.shift-settings .source-hour{height:40px!important;font-size:10px!important}
+.results-pane>.cosy-settings .hour .hn{font-size:11px!important}
+.results-pane>.cosy-settings .hour .hs{font-size:9.5px!important}
+.results-pane>.cosy-settings .hour .tb{font-size:9px!important}
+.results-pane>.shift-settings .source-hour{height:40px!important;font-size:11px!important}
 
 @media(max-width:1380px){
   .settings-pane .analysis-settings .controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -386,27 +396,27 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 .settings-pane .analysis-settings .tariff-compare-field{grid-column:auto!important}
 .tariff-select-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
 .tariff-select-pair>div{min-width:0}
-.tariff-select-pair .mini{display:block;margin:0 0 3px;color:#64748b;font-size:10px;line-height:1}
-.tariff-select-pair select{min-width:0;font-size:12px!important;padding-left:8px!important;padding-right:6px!important}
+.tariff-select-pair .mini{display:block;margin:0 0 3px;color:#64748b;font-size:11px;line-height:1}
+.tariff-select-pair select{min-width:0;font-size:13.5px!important;padding-left:8px!important;padding-right:6px!important}
 .rate-inline-section{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.rate-inline-title{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px;color:var(--text)}
+.rate-inline-title{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:14.5px;color:var(--text)}
 .rate-inline-title .mini{color:var(--muted)}
 .rate-inline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.rate-inline-grid .rates{min-width:0;padding:9px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:11.5px;line-height:1.5}
+.rate-inline-grid .rates{min-width:0;padding:9px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:13px;line-height:1.5}
 .cosy-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.cosy-head-actions button{height:30px;padding:0 10px;font-size:11px}
+.cosy-head-actions button{height:30px;padding:0 10px;font-size:12.5px}
 .smp-tariff-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px!important;align-items:start}
 .smp-tariff-row>.panel{min-width:0;height:100%}
 .smp-tariff-row .tablewrap{max-width:100%;overflow-x:visible}
 .smp-tariff-row table{width:100%;table-layout:fixed}
 .smp-tariff-row #smpCostTable{min-width:0!important;width:100%!important;table-layout:fixed!important}
-.smp-tariff-row #smpCostTable th,.smp-tariff-row #smpCostTable td{font-size:11.5px;padding:8px 6px;line-height:1.35}
+.smp-tariff-row #smpCostTable th,.smp-tariff-row #smpCostTable td{font-size:13px;padding:8px 6px;line-height:1.35}
 .smp-tariff-row #smpCostTable th:nth-child(1),.smp-tariff-row #smpCostTable td:nth-child(1){width:24%;white-space:normal;text-align:left;word-break:keep-all}
 .smp-tariff-row #smpCostTable th:nth-child(2),.smp-tariff-row #smpCostTable td:nth-child(2){width:17%;white-space:nowrap}
 .smp-tariff-row #smpCostTable th:nth-child(3),.smp-tariff-row #smpCostTable td:nth-child(3){width:20%;white-space:nowrap}
 .smp-tariff-row #smpCostTable th:nth-child(4),.smp-tariff-row #smpCostTable td:nth-child(4){width:39%;white-space:normal;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 .smp-tariff-row #smpCostNote{white-space:normal;overflow-wrap:anywhere;word-break:keep-all;line-height:1.5}
-.smp-tariff-row #summaryTable th,.smp-tariff-row #summaryTable td{font-size:11.5px;padding:8px 6px}
+.smp-tariff-row #summaryTable th,.smp-tariff-row #summaryTable td{font-size:13px;padding:8px 6px}
 @media(max-width:1120px){
   .settings-pane .analysis-settings .analysis-grid-v24{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .rate-inline-grid{grid-template-columns:1fr!important}
@@ -421,21 +431,21 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 /* v28: rate previews, multi-rule shifting, selectable summary grouping */
 .rate-input-row{display:grid;grid-template-columns:minmax(90px,120px) minmax(0,1fr);gap:9px;align-items:center}
 .rate-input-row>input{min-width:0}
-.rate-preview{min-height:36px;display:flex;align-items:center;padding:6px 9px;border:1px solid #dbe4ef;border-radius:8px;background:#f8fafc;color:#475569;font-size:11.5px;line-height:1.3;white-space:normal}
+.rate-preview{min-height:36px;display:flex;align-items:center;padding:6px 9px;border:1px solid #dbe4ef;border-radius:8px;background:#f8fafc;color:#475569;font-size:13px;line-height:1.3;white-space:normal}
 .shift-head-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 .shift-master-row{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:12px;align-items:end}
 .shift-rule-list{display:grid;gap:10px;margin-top:12px}
 .shift-rule{border:1px solid #dfe5ee;border-radius:10px;background:#fbfcfe;padding:11px 12px;min-width:0}
 .shift-rule-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
-.shift-rule-title{font-size:12.5px;font-weight:800;color:#334155}
+.shift-rule-title{font-size:14px;font-weight:800;color:#334155}
 .shift-rule-grid{display:grid;grid-template-columns:minmax(145px,1fr) minmax(145px,1fr) minmax(220px,1.35fr) minmax(150px,.9fr);gap:10px;align-items:end}
 .shift-rule .sliderpair{grid-template-columns:86px minmax(90px,1fr)}
-.shift-rule .field label{font-size:11px}
-.shift-rule .field select,.shift-rule .field input{height:34px;font-size:12px}
-.shift-rule-delete{height:29px;font-size:11px;padding:0 9px;color:#b91c1c;border-color:#fecaca;background:#fff}
-.shift-rule-summary{font-size:10.5px;color:#64748b;margin-top:7px;line-height:1.35}
+.shift-rule .field label{font-size:12.5px}
+.shift-rule .field select,.shift-rule .field input{height:34px;font-size:13.5px}
+.shift-rule-delete{height:29px;font-size:12.5px;padding:0 9px;color:#b91c1c;border-color:#fecaca;background:#fff}
+.shift-rule-summary{font-size:12px;color:#64748b;margin-top:7px;line-height:1.35}
 .summary-tabs{display:inline-flex;gap:4px;padding:3px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;margin:0 0 10px}
-.summary-tab{height:30px;border:none;background:transparent;border-radius:6px;padding:0 11px;font-size:11.5px;font-weight:700;color:#64748b}
+.summary-tab{height:30px;border:none;background:transparent;border-radius:6px;padding:0 11px;font-size:13px;font-weight:700;color:#64748b}
 .summary-tab.active{background:#fff;color:#1d4ed8;box-shadow:0 1px 2px rgba(15,23,42,.08)}
 @media(max-width:1100px){.shift-rule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shift-master-row{grid-template-columns:1fr}.rate-input-row{grid-template-columns:105px minmax(0,1fr)}}
 @media(max-width:650px){.shift-rule-grid{grid-template-columns:1fr}.rate-input-row{grid-template-columns:1fr}.shift-head-actions{margin-left:0}.statusline{flex-wrap:wrap}}
@@ -445,30 +455,30 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 /* v30: mobile readability and anti-overlap refinements */
 @media(max-width:760px){
   html,body{overflow-x:hidden!important}
-  body{font-size:13px}
+  body{font-size:14.5px}
   header{padding:15px 13px 13px!important}
   header h1{font-size:19px!important;line-height:1.28!important;letter-spacing:-.35px;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere}
-  header p{font-size:11.5px!important;line-height:1.45!important;white-space:normal!important}
+  header p{font-size:13px!important;line-height:1.45!important;white-space:normal!important}
   .wrap{padding:9px 8px 28px!important}
   .panel{padding:12px 11px!important;border-radius:10px}
-  .panel h2{font-size:15px!important;line-height:1.35!important;white-space:normal!important;word-break:keep-all}
-  .panel h3{font-size:13.5px!important;line-height:1.35!important}
+  .panel h2{font-size:17px!important;line-height:1.35!important;white-space:normal!important;word-break:keep-all}
+  .panel h3{font-size:15px!important;line-height:1.35!important}
   .note,.mini{line-height:1.5!important;white-space:normal!important;overflow-wrap:anywhere}
   .statusline{align-items:flex-start!important;gap:7px!important}
   .cosy-head-actions,.shift-head-actions{width:100%;justify-content:flex-start!important}
 
   /* Analysis inputs: compact two-column layout on phones, one column only on very narrow screens. */
   .settings-pane .analysis-settings .analysis-grid-v24{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-  .settings-pane .analysis-settings .field label{font-size:11px!important}
-  .settings-pane .analysis-settings .field select,.settings-pane .analysis-settings .field input{height:36px!important;font-size:12.5px!important;min-width:0!important}
+  .settings-pane .analysis-settings .field label{font-size:12.5px!important}
+  .settings-pane .analysis-settings .field select,.settings-pane .analysis-settings .field input{height:36px!important;font-size:14px!important;min-width:0!important}
   .tariff-select-pair{grid-template-columns:1fr!important;gap:6px!important}
   .rate-inline-grid{grid-template-columns:1fr!important}
-  .rate-inline-grid .rates{font-size:11.5px!important;line-height:1.5!important}
+  .rate-inline-grid .rates{font-size:13px!important;line-height:1.5!important}
 
   /* Scenario controls: do not squeeze labels and values into the same narrow line. */
   .results-pane>.cosy-settings .controls,.results-pane>.shift-settings .shift-controls{grid-template-columns:1fr!important}
   .rate-input-row{grid-template-columns:1fr!important;gap:5px!important}
-  .rate-preview{font-size:11.5px!important;min-height:34px!important}
+  .rate-preview{font-size:13px!important;min-height:34px!important}
   .shift-master-row,.shift-rule-grid{grid-template-columns:1fr!important}
   .shift-rule{padding:10px!important}
   .shift-rule-head{align-items:flex-start!important;flex-wrap:wrap!important}
@@ -476,36 +486,38 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
 
   /* 24-hour tariff bars: 12x2 rather than 24 tiny columns. */
   .results-pane>.cosy-settings .tariff-row,.results-pane>.shift-settings .tariff-row{grid-template-columns:1fr!important;gap:5px!important}
-  .results-pane>.cosy-settings .tariff-row-label,.results-pane>.shift-settings .tariff-row-label{text-align:left!important;font-size:11.5px!important;line-height:1.35!important}
+  .results-pane>.cosy-settings .tariff-row-label,.results-pane>.shift-settings .tariff-row-label{text-align:left!important;font-size:13px!important;line-height:1.35!important}
   .results-pane>.cosy-settings .tariff-strip,.results-pane>.shift-settings .tariff-strip{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:3px!important}
   .results-pane>.cosy-settings .hour{height:42px!important;border-radius:4px!important}
-  .results-pane>.cosy-settings .hour .hn{font-size:9px!important}
-  .results-pane>.cosy-settings .hour .hs{font-size:7.5px!important;display:block!important}
-  .results-pane>.cosy-settings .hour .tb{font-size:7px!important;display:block!important}
-  .source-hour{height:34px!important;font-size:9px!important}
-  .hourlegend,.legendline{gap:8px!important;font-size:10.5px!important}
+  .results-pane>.cosy-settings .hour .hn{font-size:10px!important}
+  .results-pane>.cosy-settings .hour .hs{font-size:8.5px!important;display:block!important}
+  .results-pane>.cosy-settings .hour .tb{font-size:8px!important;display:block!important}
+  .source-hour{height:34px!important;font-size:10px!important}
+  .hourlegend,.legendline{gap:8px!important;font-size:12px!important}
 
   /* Result cards: values wrap instead of colliding. */
   .results-pane .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
   .results-pane .kpi{min-height:82px!important;padding:10px!important}
-  .results-pane .kpi .lbl{font-size:10.5px!important;line-height:1.25!important}
-  .results-pane .kpi .val{font-size:15px!important;white-space:normal!important;line-height:1.2!important;overflow-wrap:anywhere}
-  .results-pane .kpi .sub{font-size:9.5px!important;line-height:1.3!important;white-space:normal!important}
+  .results-pane .kpi .lbl{font-size:12px!important;line-height:1.25!important}
+  .results-pane .kpi .val{font-size:17px!important;white-space:normal!important;line-height:1.2!important;overflow-wrap:anywhere}
+  .results-pane .kpi .sub{font-size:10.5px!important;line-height:1.3!important;white-space:normal!important}
   .effect-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
   .effect-stat{padding:9px!important}
-  .effect-stat .el{font-size:10.5px!important;line-height:1.25!important}
-  .effect-stat .ev{font-size:15px!important;white-space:normal!important;line-height:1.2!important}
-  .effect-stat .es{font-size:9.5px!important;line-height:1.3!important}
+  .effect-stat .el{font-size:12px!important;line-height:1.25!important}
+  .effect-stat .ev{font-size:17px!important;white-space:normal!important;line-height:1.2!important}
+  .effect-stat .es{font-size:10.5px!important;line-height:1.3!important}
 
   /* Dense tables use a local scroller so text stays readable and the page never overflows. */
   .tablewrap{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
   #summaryTable,#smpCostTable{min-width:500px!important}
+   /* 요금제 이름+배지가 금액 칸을 덮지 않도록 표 폭은 내용에 맞춰 늘리고 상자 안에서 가로 스크롤 */
+   #summaryTable{table-layout:auto!important;width:auto!important}
   #touBreakTable,#customerTable{min-width:620px!important}
   .hourly-scroll{overflow-x:auto!important;overflow-y:auto!important;max-width:100%!important}
   #hourlyChangeTable,#hourlyDeploymentTable{min-width:560px!important;width:560px!important;table-layout:fixed!important}
   #loadBandUsageTable,#loadBandBillTable{min-width:520px!important;width:520px!important;table-layout:fixed!important}
   #hourlyChangeTable th,#hourlyChangeTable td,#hourlyDeploymentTable th,#hourlyDeploymentTable td,
-  #loadBandUsageTable th,#loadBandUsageTable td,#loadBandBillTable th,#loadBandBillTable td{font-size:11px!important;padding:7px 6px!important;white-space:nowrap!important}
+  #loadBandUsageTable th,#loadBandUsageTable td,#loadBandBillTable th,#loadBandBillTable td{font-size:12.5px!important;padding:7px 6px!important;white-space:nowrap!important}
   .load-band-split{grid-template-columns:1fr!important;gap:10px!important}
   .summary-tabs{display:flex!important;max-width:100%;overflow-x:auto;white-space:nowrap}
   .summary-tab{flex:0 0 auto}
@@ -513,7 +525,7 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
   /* SMP/tariff panels stack; interpretation wraps naturally. */
   .smp-tariff-row{grid-template-columns:1fr!important}
   .smp-tariff-row #smpCostTable{min-width:0!important;width:100%!important}
-  .smp-tariff-row #smpCostTable th,.smp-tariff-row #smpCostTable td{font-size:10.5px!important;padding:7px 4px!important;line-height:1.3!important}
+  .smp-tariff-row #smpCostTable th,.smp-tariff-row #smpCostTable td{font-size:12px!important;padding:7px 4px!important;line-height:1.3!important}
   .smp-tariff-row #smpCostTable th:nth-child(1),.smp-tariff-row #smpCostTable td:nth-child(1){width:25%!important}
   .smp-tariff-row #smpCostTable th:nth-child(2),.smp-tariff-row #smpCostTable td:nth-child(2){width:18%!important}
   .smp-tariff-row #smpCostTable th:nth-child(3),.smp-tariff-row #smpCostTable td:nth-child(3){width:22%!important}
@@ -521,7 +533,7 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
   .smp-tariff-row #smpCostTable td:nth-child(2),.smp-tariff-row #smpCostTable td:nth-child(3){white-space:normal!important;overflow-wrap:anywhere}
 
   .chartbox{height:245px!important}
-  .legend{font-size:10.5px!important;gap:8px!important}
+  .legend{font-size:12px!important;gap:8px!important}
   button{max-width:100%;white-space:normal;line-height:1.2}
 }
 
@@ -532,7 +544,7 @@ footer{margin-top:18px;color:#64748b;font-size:11px;line-height:1.6}
   .results-pane .kpis{grid-template-columns:1fr!important}
   .effect-summary{grid-template-columns:1fr!important}
   .summary-tabs{width:100%}
-  .summary-tab{font-size:10.5px!important;padding:0 9px!important}
+  .summary-tab{font-size:12px!important;padding:0 9px!important}
   .panel{padding:11px 9px!important}
   .chartbox{height:225px!important}
 }
@@ -604,7 +616,7 @@ body>header p{font-size:14px!important;line-height:1.45!important}
 </div><div class="panel settings-card shift-settings">
 <div class="statusline"><h2 style="margin:0">부하이전 시나리오</h2><div class="shift-head-actions"><span class="badge off" id="shiftPanelBadge">부하이전 없음</span><button id="addShiftRule" type="button">+ 이전규칙 추가</button></div></div>
 <div class="shift-master-row">
-<div class="field"><label>부하이전 적용</label><select id="loadShiftMode"><option selected="" value="off">부하이전 없음</option><option value="on">부하이전 적용</option></select></div>
+<div class="field"><label>부하이전 적용</label><select id="loadShiftMode"><option value="off">부하이전 없음</option><option selected="" value="on">부하이전 적용</option></select></div>
 <div class="note">복수 규칙을 동시에 적용할 수 있음. 각 규칙의 이전율은 <b>해당 원천시간대의 기존 사용량</b>을 기준으로 적용하며, 동일 원천시간이 여러 규칙에 중복되면 합계 100%를 초과하지 않도록 자동 제한함.</div>
 </div>
 <div id="shiftRules" class="shift-rule-list"></div>
@@ -652,7 +664,7 @@ body>header p{font-size:14px!important;line-height:1.45!important}
 </div>
 <div class="tablewrap"><table id="householdEffectTable"><thead><tr><th>지표</th><th>기준안</th><th>시나리오</th><th>변화량<br/><span class="mini">시나리오−기준</span></th><th>변화율</th></tr></thead><tbody></tbody></table></div>
 <div class="sep"></div>
-<h3 style="margin:0 0 4px;font-size:15px">보급 확대 가정</h3>
+<h3 style="margin:0 0 4px;font-size:17px">보급 확대 가정</h3>
 <div class="deployment-controls">
 <div class="field"><label>목표 보급 가구수</label><div class="sliderpair"><input id="targetHouseholds" type="text" inputmode="numeric" value="100,000" aria-label="목표 보급 가구수"/><input id="targetHouseholdsSlider" type="range" min="0" max="200000" step="100" value="100000"/></div></div>
 <div class="field"><label>가입률 (%)</label><div class="sliderpair"><input id="participationRate" type="number" min="0" max="100" step="0.1" value="50.0"/><input id="participationRateSlider" type="range" min="0" max="100" step="0.1" value="50"/></div></div>
@@ -668,10 +680,10 @@ body>header p{font-size:14px!important;line-height:1.45!important}
 </div>
 <div class="note" id="deploymentNote" style="margin-top:10px">현재 부하이전은 에너지를 절감하지 않고 시간대만 이동하므로 연간 전력절감량과 고정 배출계수 기준 CO₂ 절감량은 0이 원칙임.</div>
 </div>
-<div class="panel" id="hourlyChangePanel"><h2>시간별 전력사용량 및 변화 요약</h2>
+<div class="panel foldable is-folded" id="hourlyChangePanel"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">시간별 전력사용량 및 변화 요약<span class="fold-hint">펼치기</span></h2>
 <div class="note" style="margin-bottom:8px">요약 기준을 선택하여 <b>계시별 경·중·최</b> 또는 <b>Octopus 시나리오의 할인·일반·인상 시간대</b> 기준으로 사용량과 요금 변화를 확인함.</div>
 <div class="summary-tabs" role="group" aria-label="시간대 요약 기준"><button type="button" class="summary-tab active" data-summary-mode="tou">계시별 시간대</button><button type="button" class="summary-tab" data-summary-mode="cosy">시나리오 시간대</button></div>
-<h3 id="loadBandSummaryTitle" style="margin:0 0 7px;font-size:14px">계시별 시간대 요약</h3>
+<h3 id="loadBandSummaryTitle" style="margin:0 0 7px;font-size:15.5px">계시별 시간대 요약</h3>
 <div class="load-band-split">
   <div class="load-band-box">
     <h4>사용량 변화</h4>
@@ -682,17 +694,17 @@ body>header p{font-size:14px!important;line-height:1.45!important}
     <div class="tablewrap"><table id="loadBandBillTable"><thead><tr><th>부하</th><th>시간대</th><th>기준 요금</th><th>시나리오 요금</th><th>변화액</th><th>변화율</th></tr></thead><tbody></tbody></table></div>
   </div>
 </div>
-<h3 style="margin:0 0 6px;font-size:14px">분석 표본 · 24시간 평균 사용량</h3>
+<h3 style="margin:0 0 6px;font-size:15.5px">분석 표본 · 24시간 평균 사용량</h3>
 <div class="hourly-scroll"><div class="tablewrap"><table id="hourlyChangeTable"><thead><tr><th>시간</th><th>부하</th><th>기준 평균</th><th>시나리오 평균</th><th>변화량</th><th>변화율</th></tr></thead><tbody></tbody></table></div></div>
 <div class="sep"></div>
-<h3 style="margin:0 0 6px;font-size:14px">보급확대 반영 · 가입자 전체 연간 시간대별 누적 사용량</h3>
+<h3 style="margin:0 0 6px;font-size:15.5px">보급확대 반영 · 가입자 전체 연간 시간대별 누적 사용량</h3>
 <div class="note" id="hourlyDeploymentBasis" style="margin-bottom:8px">2025년 16가구 고정표본 × 예상 가입가구 기준</div>
 <div class="hourly-scroll"><div class="tablewrap"><table id="hourlyDeploymentTable"><thead><tr><th>시간</th><th>부하</th><th>기준 연간누적</th><th>시나리오 연간누적</th><th>연간 변화량</th><th>변화율</th></tr></thead><tbody></tbody></table></div></div>
 <div class="note" id="hourlyDeploymentSummary" style="margin-top:8px">시간별 증가·감소량을 합산하면 현재 총사용량 보존 가정에서는 순 연간 사용량 변화가 0에 수렴함.</div>
 </div>
-<div class="panel"><h2>월별 기준안·시나리오 비교</h2><div class="chartbox"><canvas id="monthlyChart"></canvas></div><div class="legend"><span id="legendBase" style="color:#475569">기준안</span><span id="legendScenario" style="color:#0f766e">시나리오</span></div></div><div class="grid two">
-<div class="panel"><h2>주택용 TOU · 계절/요일별 분석</h2><div class="note" style="margin-bottom:8px">제주 주택용 TOU의 시간대 구분은 요일에 따라 달라지지 않음. 아래 표는 동일 요금체계를 실제 사용량 기준으로 계절·요일별 분해한 결과임.</div><div class="tablewrap" style="max-height:420px"><table id="touBreakTable"><thead><tr><th>계절</th><th>요일</th><th>사용량</th><th>TOU 요금</th><th>평균단가</th></tr></thead><tbody></tbody></table></div></div>
-<div class="panel"><h2>고객별 기준안·시나리오 비교</h2><div class="actions" style="margin-bottom:9px"><button id="exportCsv">분석결과 CSV 내보내기</button></div><div class="tablewrap" style="max-height:420px"><table id="customerTable"><thead><tr><th>고객ID</th><th>사용량</th><th>기준요금</th><th>시나리오요금</th><th>증감액</th><th>증감률</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">월별 기준안·시나리오 비교<span class="fold-hint">펼치기</span></h2><div class="chartbox"><canvas id="monthlyChart"></canvas></div><div class="legend"><span id="legendBase" style="color:#475569">기준안</span><span id="legendScenario" style="color:#0f766e">시나리오</span></div></div><div class="grid two">
+<div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">주택용 TOU · 계절/요일별 분석<span class="fold-hint">펼치기</span></h2><div class="note" style="margin-bottom:8px">제주 주택용 TOU의 시간대 구분은 요일에 따라 달라지지 않음. 아래 표는 동일 요금체계를 실제 사용량 기준으로 계절·요일별 분해한 결과임.</div><div class="tablewrap" style="max-height:420px"><table id="touBreakTable"><thead><tr><th>계절</th><th>요일</th><th>사용량</th><th>TOU 요금</th><th>평균단가</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">고객별 기준안·시나리오 비교<span class="fold-hint">펼치기</span></h2><div class="actions" style="margin-bottom:9px"><button id="exportCsv">분석결과 CSV 내보내기</button></div><div class="tablewrap" style="max-height:420px"><table id="customerTable"><thead><tr><th>고객ID</th><th>사용량</th><th>기준요금</th><th>시나리오요금</th><th>증감액</th><th>증감률</th></tr></thead><tbody></tbody></table></div></div>
 </div><div class="panel"><h2>분석 기준 및 해석</h2>
 <div class="interpret-list">
 <div class="interpret-item"><b>① 분석대상</b> 히트펌프 별도계량 사용량만 사용하며 기본요금·기후환경요금·연료비조정요금·부가가치세·전력산업기반기금은 제외함.</div>
@@ -740,6 +752,8 @@ const $=id=>document.getElementById(id);
 const parseCommaNumber=v=>{const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:0;};
 const fmtCommaInteger=v=>Math.round(Number(v)||0).toLocaleString('ko-KR');
 const fmtWon=x=>Number.isFinite(x)?Math.round(x).toLocaleString('ko-KR')+'원':'-';
+const fmtMwh=x=>Number.isFinite(x)?(x/1000).toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2})+' MWh':'-';
+const fmtMan=x=>Number.isFinite(x)?(x/10000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})+'만원':'-';
 const fmtKwh=x=>Number.isFinite(x)?x.toLocaleString('ko-KR',{maximumFractionDigits:1})+' kWh':'-';
 const fmtPct=x=>Number.isFinite(x)?(x>=0?'+':'')+x.toFixed(1)+'%':'-';
 const fmtRate=x=>Number.isFinite(x)?x.toLocaleString('ko-KR',{maximumFractionDigits:1})+'원/kWh':'-';
@@ -809,11 +823,11 @@ function render(total,byMonth,byCust,byHour,bySW){
  const custCount=byCust.size,d=+($('discountPct').value||0),u=+($('upliftPct').value||0);$('discMultTxt').textContent=(100-d).toFixed(1)+'%';$('upMultTxt').textContent=(100+u).toFixed(1)+'%';updatePriceModeUI();updateShiftUI();
  {const _b=$('baseNameTop'),_s=$('scenarioNameTop');if(_b)_b.textContent=TARIFF_NAMES[baseKey];if(_s)_s.textContent=TARIFF_NAMES[scenarioKey];}$('kBaseLabel').textContent='기준 · '+TARIFF_NAMES[baseKey];$('kScenarioLabel').textContent='시나리오 · '+TARIFF_NAMES[scenarioKey];
  $('cosyUseBadge').textContent=scenarioKey==='o'?'시나리오 적용 중':'HP 전용 선택 시 적용';$('cosyUseBadge').className='badge '+(scenarioKey==='o'?'scenario':'off');
- $('kUsage').textContent=fmtKwh(total.u);$('kCust').textContent=custCount+'개 고객 · 관측 '+total.n.toLocaleString()+'시간'+(shiftEnabled()?' · 이전 '+fmtKwh(total.shiftMoved):'');$('kBase').textContent=fmtWon(base);$('kScenario').textContent=fmtWon(scenario);$('shiftMovedKwh').textContent=fmtKwh(total.shiftMoved);$('shiftSourceDecreaseKwh').textContent=fmtKwh(total.shiftSourceDecrease);$('shiftDestIncreaseKwh').textContent=fmtKwh(total.shiftDestIncrease);$('shiftRateDisplay').textContent=shiftEnabled()?shiftRules.length+'개':'0개';$('shiftDistDisplay').textContent=shiftEnabled()?shiftRules.map((r,i)=>`${i+1}:${shiftGroupLabel(r.source)}→${shiftGroupLabel(r.dest)} ${Number(r.rate).toFixed(0)}%`).join(' · '):'부하이전 없음';const shiftGap=Math.abs(total.shiftSourceDecrease-total.shiftDestIncrease);$('shiftConservation').textContent=shiftEnabled()?(shiftGap<1e-6?'일치 ✓':'차이 '+fmtKwh(shiftGap)):'-';$('shiftConservation').className='sv '+(shiftEnabled()&&shiftGap>=1e-6?'bad':'good');
- const diff=scenario-base,pct=base?diff/base*100:NaN;$('kDiff').textContent=fmtWon(diff);$('kDiff').className='val '+(diff<0?'good':diff>0?'bad':'');$('kDiffPct').textContent=fmtPct(pct);$('kDiffPct').className='val '+(pct<0?'good':pct>0?'bad':'');
+ $('kUsage').textContent=fmtMwh(total.u);$('kCust').textContent=custCount+'개 고객 · 관측 '+total.n.toLocaleString()+'시간'+(shiftEnabled()?' · 이전 '+fmtMwh(total.shiftMoved):'');$('kBase').textContent=fmtMan(base);$('kScenario').textContent=fmtMan(scenario);$('shiftMovedKwh').textContent=fmtKwh(total.shiftMoved);$('shiftSourceDecreaseKwh').textContent=fmtKwh(total.shiftSourceDecrease);$('shiftDestIncreaseKwh').textContent=fmtKwh(total.shiftDestIncrease);$('shiftRateDisplay').textContent=shiftEnabled()?shiftRules.length+'개':'0개';$('shiftDistDisplay').textContent=shiftEnabled()?shiftRules.map((r,i)=>`${i+1}:${shiftGroupLabel(r.source)}→${shiftGroupLabel(r.dest)} ${Number(r.rate).toFixed(0)}%`).join(' · '):'부하이전 없음';const shiftGap=Math.abs(total.shiftSourceDecrease-total.shiftDestIncrease);$('shiftConservation').textContent=shiftEnabled()?(shiftGap<1e-6?'일치 ✓':'차이 '+fmtKwh(shiftGap)):'-';$('shiftConservation').className='sv '+(shiftEnabled()&&shiftGap>=1e-6?'bad':'good');
+ const diff=scenario-base,pct=base?diff/base*100:NaN;$('kDiff').textContent=fmtMan(diff);$('kDiff').className='val '+(diff<0?'good':diff>0?'bad':'');$('kDiffPct').textContent=fmtPct(pct);$('kDiffPct').className='val '+(pct<0?'good':pct>0?'bad':'');
  const tariffs=[['g',total.g],['p',total.p],['t',total.t],['o',total.o]].filter(x=>Number.isFinite(x[1])&&total.u>0);tariffs.sort((a,b)=>a[1]-b[1]);$('kBest').textContent=tariffs.length?TARIFF_NAMES[tariffs[0][0]]:'-';$('kBestSub').textContent=tariffs.length&&base?('기준 대비 '+fmtPct((tariffs[0][1]/base-1)*100)):'-';
  renderSmpImpact(total,custCount);
- const tb=$('summaryTable').querySelector('tbody');tb.innerHTML='';const order=[['g',total.g],['p',total.p],['t',total.t],['o',total.o]],min=Math.min(...order.map(x=>x[1]));for(const [key,val] of order){const tr=document.createElement('tr'),dlt=val-base,pp=base?dlt/base*100:NaN;const tags=(key===baseKey?' <span class="badge off">기준</span>':'')+(key===scenarioKey?' <span class="badge scenario">시나리오</span>':'');if(key===scenarioKey)tr.className='selected-row';tr.innerHTML=`<td class="${val===min?'best':''}">${TARIFF_NAMES[key]}${tags}</td><td>${fmtWon(val)}</td><td class="${dlt<0?'good':dlt>0?'bad':''}">${key===baseKey?'기준':fmtWon(dlt)}</td><td class="${pp<0?'good':pp>0?'bad':''}">${key===baseKey?'-':fmtPct(pp)}</td><td>${fmtRate(total.u?val/total.u:NaN)}</td>`;tb.appendChild(tr)}
+ const tb=$('summaryTable').querySelector('tbody');tb.innerHTML='';const order=[['g',total.g],['p',total.p],['t',total.t],['o',total.o]],min=Math.min(...order.map(x=>x[1]));for(const [key,val] of order){const tr=document.createElement('tr'),dlt=val-base,pp=base?dlt/base*100:NaN;const tags=(key===baseKey?' <span class="badge off">기준</span>':'')+(key===scenarioKey?' <span class="badge scenario">시나리오</span>':'');if(key===scenarioKey)tr.className='selected-row';tr.innerHTML=`<td class="${val===min?'best':''}">${TARIFF_NAMES[key]}${tags}</td><td>${fmtMan(val)}</td><td class="${dlt<0?'good':dlt>0?'bad':''}">${key===baseKey?'기준':fmtMan(dlt)}</td><td class="${pp<0?'good':pp>0?'bad':''}">${key===baseKey?'-':fmtPct(pp)}</td><td>${fmtRate(total.u?val/total.u:NaN)}</td>`;tb.appendChild(tr)}
  renderLoadBandSummary(byHour,baseKey,scenarioKey);LAST_BY_HOUR=byHour;LAST_BASE_KEY=baseKey;LAST_SCENARIO_KEY=scenarioKey;renderCustomer(byCust,baseKey,scenarioKey);renderTouBreak(bySW);drawHourly(byHour,scenarioKey);drawBillEffects(total,baseKey,scenarioKey);drawMonthly(byMonth,baseKey,scenarioKey);renderDeploymentEffects();
 }
 
@@ -893,9 +907,9 @@ function scenarioOriginalCost(total,scenarioKey){if(scenarioKey==='o')return tot
 function drawBillEffects(total,baseKey,scenarioKey){
  const base=tariffValue(total,baseKey),scenarioFinal=tariffValue(total,scenarioKey),scenarioOriginal=scenarioOriginalCost(total,scenarioKey);
  const priceEffect=scenarioOriginal-base,demandEffect=scenarioFinal-scenarioOriginal,totalEffect=scenarioFinal-base,totalPct=base?totalEffect/base*100:NaN;
- $('priceEffectValue').textContent=fmtWon(priceEffect);$('priceEffectValue').className='ev '+(priceEffect<0?'good':priceEffect>0?'bad':'');
- $('shiftEffectValue').textContent=fmtWon(demandEffect);$('shiftEffectValue').className='ev '+(demandEffect<0?'good':demandEffect>0?'bad':'');
- $('totalEffectValue').textContent=fmtWon(totalEffect);$('totalEffectValue').className='ev '+(totalEffect<0?'good':totalEffect>0?'bad':'');
+ $('priceEffectValue').textContent=fmtMan(priceEffect);$('priceEffectValue').className='ev '+(priceEffect<0?'good':priceEffect>0?'bad':'');
+ $('shiftEffectValue').textContent=fmtMan(demandEffect);$('shiftEffectValue').className='ev '+(demandEffect<0?'good':demandEffect>0?'bad':'');
+ $('totalEffectValue').textContent=fmtMan(totalEffect);$('totalEffectValue').className='ev '+(totalEffect<0?'good':totalEffect>0?'bad':'');
  $('totalEffectPct').textContent=fmtPct(totalPct);$('totalEffectPct').className='ev '+(totalPct<0?'good':totalPct>0?'bad':'');
  const gap=Math.abs((priceEffect+demandEffect)-totalEffect);
  $('effectNote').innerHTML=`단가효과 = <b>기존 사용패턴에 시나리오 단가만 적용한 요금 − 기준요금</b>, 수요이전 효과 = <b>부하이전 후 시나리오요금 − 기존 사용패턴 기준 시나리오요금</b>. 합계 검증: ${gap<0.01?'<span class="good">일치 ✓</span>':'<span class="bad">차이 '+fmtWon(gap)+'</span>'}`;
@@ -904,10 +918,10 @@ function drawBillEffects(total,baseKey,scenarioKey){
  const vals=[priceEffect,demandEffect,totalEffect],labels=['단가효과','수요이전 효과','총 요금변화'];
  const maxAbs=Math.max(1,...vals.map(v=>Math.abs(v)))*1.2,y0=pad.t+ch/2;
  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y0);ctx.lineTo(pad.l+cw,y0);ctx.stroke();
- ctx.font='11px Arial';ctx.fillStyle='#64748b';
+ ctx.font='12.5px Arial';ctx.fillStyle='#64748b';
  for(let i=-2;i<=2;i++){const val=maxAbs*i/2,y=y0-(val/maxAbs)*(ch/2);if(i!==0){ctx.strokeStyle='#eef2f7';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke()}const txt=Math.abs(val)>=10000?(val/10000).toFixed(0)+'만':Math.round(val).toLocaleString();ctx.fillStyle='#64748b';ctx.fillText(txt,6,y+4)}
  const groupW=cw/3,barW=Math.min(82,groupW*.46);
- vals.forEach((v,i)=>{const x=pad.l+i*groupW+(groupW-barW)/2,bh=Math.abs(v)/maxAbs*(ch/2),y=v>=0?y0-bh:y0;ctx.fillStyle=v<0?'#0f766e':v>0?'#dc2626':'#94a3b8';ctx.fillRect(x,y,barW,Math.max(1,bh));ctx.fillStyle='#334155';ctx.font='11px Arial';const valTxt=(v>=0?'+':'')+Math.round(v).toLocaleString()+'원';ctx.fillText(valTxt,Math.max(pad.l,x+barW/2-valTxt.length*3.2),v>=0?Math.max(13,y-6):Math.min(h-32,y+bh+15));ctx.fillStyle='#64748b';ctx.fillText(labels[i],x+barW/2-labels[i].length*6,h-18)});
+ vals.forEach((v,i)=>{const x=pad.l+i*groupW+(groupW-barW)/2,bh=Math.abs(v)/maxAbs*(ch/2),y=v>=0?y0-bh:y0;ctx.fillStyle=v<0?'#0f766e':v>0?'#dc2626':'#94a3b8';ctx.fillRect(x,y,barW,Math.max(1,bh));ctx.fillStyle='#334155';ctx.font='12.5px Arial';const valTxt=(v>=0?'+':'')+fmtMan(v);ctx.fillText(valTxt,Math.max(pad.l,x+barW/2-valTxt.length*3.2),v>=0?Math.max(13,y-6):Math.min(h-32,y+bh+15));ctx.fillStyle='#64748b';ctx.fillText(labels[i],x+barW/2-labels[i].length*6,h-18)});
 }
 
 
@@ -982,8 +996,8 @@ function renderDeploymentEffects(){
 function renderCustomer(map,baseKey,scenarioKey){const tb=$('customerTable').querySelector('tbody');tb.innerHTML='';const rows=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0]));for(const [c,x] of rows){const b=tariffValue(x,baseKey),s=tariffValue(x,scenarioKey),d=s-b,p=b?d/b*100:NaN;const tr=document.createElement('tr');tr.innerHTML=`<td>${c}</td><td>${fmtKwh(x.u)}</td><td>${fmtWon(b)}</td><td>${fmtWon(s)}</td><td class="${d<0?'good':d>0?'bad':''}">${fmtWon(d)}</td><td class="${p<0?'good':p>0?'bad':''}">${fmtPct(p)}</td>`;tb.appendChild(tr)}if(!rows.length)tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#64748b">선택 조건에 해당하는 데이터가 없습니다.</td></tr>'}
 function renderTouBreak(map){const tb=$('touBreakTable').querySelector('tbody');tb.innerHTML='';const ss=['spring','summer','autumn','winter'];for(const s of ss)for(let w=0;w<7;w++){const x=map.get(s+'|'+w);if(!x||!x.u)continue;const tr=document.createElement('tr');tr.innerHTML=`<td>${SN[s]}</td><td>${WN[w]}</td><td>${fmtKwh(x.u)}</td><td>${fmtWon(x.t)}</td><td>${fmtRate(x.t/x.u)}</td>`;tb.appendChild(tr)}if(!tb.children.length)tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#64748b">선택 조건에 해당하는 데이터가 없습니다.</td></tr>'}
 function prepCanvas(id){const c=$(id),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.max(600,rect.width*dpr);c.height=Math.max(260,rect.height*dpr);const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w:rect.width,h:rect.height}}
-function drawHourly(byHour,scenarioKey){const {ctx,w,h}=prepCanvas('hourlyChart'),pad={l:48,r:15,t:15,b:34},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;ctx.clearRect(0,0,w,h);for(let hr=0;hr<24;hr++){ctx.fillStyle=scenarioKey==='o'?(isDiscountHour(hr)?'#eff6ff':isPeakHour(hr)?'#fef2f2':'#fff'):'#fff';ctx.fillRect(pad.l+cw*hr/24,pad.t,cw/24,ch)}const vals=byHour.map(x=>x.n?x.u/x.n:0),shiftVals=byHour.map(x=>x.n?x.su/x.n:0),showShift=shiftEnabled()&&scenarioKey==='o';const mx=Math.max(1,...vals,...(showShift?shiftVals:[]))*1.1;ctx.strokeStyle='#dbe1ea';ctx.lineWidth=1;ctx.font='11px Arial';ctx.fillStyle='#64748b';for(let i=0;i<=4;i++){let y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillText((mx*(1-i/4)).toFixed(2),4,y+4)}function line(series,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();series.forEach((v,i)=>{let x=pad.l+cw*(i+.5)/24,y=pad.t+ch*(1-v/mx);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}line(vals,'#2168df',2);if(showShift)line(shiftVals,'#0f766e',2);ctx.fillStyle='#64748b';for(let i=0;i<24;i+=2)ctx.fillText(String(i).padStart(2,'0'),pad.l+cw*(i+.5)/24-6,h-12);$('shiftedLegend').style.display=showShift?'inline':'none';$('hourlyNote').textContent=showShift?`실제 사용패턴과 부하이전 후 패턴을 함께 표시함. ${fmtKwh(byHour.reduce((a,x)=>a+Math.max(0,x.u-x.su),0))}가 원천시간에서 감소하며 같은 날짜의 할인시간으로 재배분됨.`:(scenarioKey==='o'?'실제 사용패턴만 표시하며, 현재 설정한 할인·인상시간을 배경으로 구분함. 부하이전 없음.':'실제 사용패턴만 표시함. 부하이전 없음.')}
-function drawMonthly(byMonth,baseKey,scenarioKey){const {ctx,w,h}=prepCanvas('monthlyChart'),pad={l:58,r:15,t:18,b:36},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;ctx.clearRect(0,0,w,h);const months=Array.from({length:12},(_,i)=>i+1),series=[[baseKey,COLORS[baseKey]],[scenarioKey,COLORS[scenarioKey]]];let mx=1;for(const m of months)for(const [k]of series)mx=Math.max(mx,(byMonth[m]?.[k]||0));mx*=1.1;ctx.strokeStyle='#e1e6ee';ctx.font='11px Arial';ctx.fillStyle='#64748b';for(let i=0;i<=4;i++){let y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillText(Math.round(mx*(1-i/4)/10000)+'만',6,y+4)}const groupW=cw/12,barW=Math.min(18,groupW/3);months.forEach((m,mi)=>{series.forEach(([k,col],si)=>{let v=byMonth[m]?.[k]||0,bh=ch*v/mx,x=pad.l+mi*groupW+(groupW-2*barW)/2+si*barW;ctx.fillStyle=col;ctx.fillRect(x,pad.t+ch-bh,barW-2,bh)});ctx.fillStyle='#64748b';ctx.fillText(m+'월',pad.l+mi*groupW+groupW/2-8,h-12)});$('legendBase').textContent='기준 · '+TARIFF_NAMES[baseKey];$('legendBase').style.color=COLORS[baseKey];$('legendScenario').textContent='시나리오 · '+TARIFF_NAMES[scenarioKey];$('legendScenario').style.color=COLORS[scenarioKey]}
+function drawHourly(byHour,scenarioKey){const {ctx,w,h}=prepCanvas('hourlyChart'),pad={l:48,r:15,t:15,b:34},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;ctx.clearRect(0,0,w,h);for(let hr=0;hr<24;hr++){ctx.fillStyle=scenarioKey==='o'?(isDiscountHour(hr)?'#eff6ff':isPeakHour(hr)?'#fef2f2':'#fff'):'#fff';ctx.fillRect(pad.l+cw*hr/24,pad.t,cw/24,ch)}const vals=byHour.map(x=>x.n?x.u/x.n:0),shiftVals=byHour.map(x=>x.n?x.su/x.n:0),showShift=shiftEnabled()&&scenarioKey==='o';const mx=Math.max(1,...vals,...(showShift?shiftVals:[]))*1.1;ctx.strokeStyle='#dbe1ea';ctx.lineWidth=1;ctx.font='12.5px Arial';ctx.fillStyle='#64748b';for(let i=0;i<=4;i++){let y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillText((mx*(1-i/4)).toFixed(2),4,y+4)}function line(series,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();series.forEach((v,i)=>{let x=pad.l+cw*(i+.5)/24,y=pad.t+ch*(1-v/mx);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}line(vals,'#2168df',2);if(showShift)line(shiftVals,'#0f766e',2);ctx.fillStyle='#64748b';for(let i=0;i<24;i+=2)ctx.fillText(String(i).padStart(2,'0'),pad.l+cw*(i+.5)/24-6,h-12);$('shiftedLegend').style.display=showShift?'inline':'none';$('hourlyNote').textContent=showShift?`실제 사용패턴과 부하이전 후 패턴을 함께 표시함. ${fmtKwh(byHour.reduce((a,x)=>a+Math.max(0,x.u-x.su),0))}가 원천시간에서 감소하며 같은 날짜의 할인시간으로 재배분됨.`:(scenarioKey==='o'?'실제 사용패턴만 표시하며, 현재 설정한 할인·인상시간을 배경으로 구분함. 부하이전 없음.':'실제 사용패턴만 표시함. 부하이전 없음.')}
+function drawMonthly(byMonth,baseKey,scenarioKey){const {ctx,w,h}=prepCanvas('monthlyChart'),pad={l:58,r:15,t:18,b:36},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;ctx.clearRect(0,0,w,h);const months=Array.from({length:12},(_,i)=>i+1),series=[[baseKey,COLORS[baseKey]],[scenarioKey,COLORS[scenarioKey]]];let mx=1;for(const m of months)for(const [k]of series)mx=Math.max(mx,(byMonth[m]?.[k]||0));mx*=1.1;ctx.strokeStyle='#e1e6ee';ctx.font='12.5px Arial';ctx.fillStyle='#64748b';for(let i=0;i<=4;i++){let y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillText(Math.round(mx*(1-i/4)/10000)+'만',6,y+4)}const groupW=cw/12,barW=Math.min(18,groupW/3);months.forEach((m,mi)=>{series.forEach(([k,col],si)=>{let v=byMonth[m]?.[k]||0,bh=ch*v/mx,x=pad.l+mi*groupW+(groupW-2*barW)/2+si*barW;ctx.fillStyle=col;ctx.fillRect(x,pad.t+ch-bh,barW-2,bh)});ctx.fillStyle='#64748b';ctx.fillText(m+'월',pad.l+mi*groupW+groupW/2-8,h-12)});$('legendBase').textContent='기준 · '+TARIFF_NAMES[baseKey];$('legendBase').style.color=COLORS[baseKey];$('legendScenario').textContent='시나리오 · '+TARIFF_NAMES[scenarioKey];$('legendScenario').style.color=COLORS[scenarioKey]}
 function setup(){
  const y=$('year');y.innerHTML='<option value="all">전체 (2022~2026)</option>'+Object.keys(META.years).map(v=>`<option value="${v}" ${v==='2025'?'selected':''}>${v}년${v==='2026'?' (8/5까지)':''}</option>`).join('');for(let m=1;m<=12;m++)$('month').insertAdjacentHTML('beforeend',`<option value="${m}">${m}월</option>`);for(const c of META.customers)$('customer').insertAdjacentHTML('beforeend',`<option value="${c}">${c}</option>`);$('sourceFile').textContent=META.source_file;
  renderTariffStrip();updatePriceModeUI();updateShiftUI();
@@ -993,7 +1007,7 @@ function setup(){
  $('targetHouseholds').addEventListener('input',()=>syncTarget(false));$('targetHouseholds').addEventListener('blur',()=>syncTarget(false));$('targetHouseholdsSlider').addEventListener('input',()=>syncTarget(true));
  const syncPart=(fromSlider=false)=>{if(fromSlider)$('participationRate').value=(+$('participationRateSlider').value||0).toFixed(1);else{const v=Math.max(0,Math.min(100,+$('participationRate').value||0));$('participationRate').value=v.toFixed(1);$('participationRateSlider').value=v}renderDeploymentEffects()};
  $('participationRate').addEventListener('input',()=>syncPart(false));$('participationRateSlider').addEventListener('input',()=>syncPart(true));$('co2Factor').addEventListener('input',renderDeploymentEffects);
- $('resetScenario').onclick=()=>{$('cosyPriceMode').value='pct';$('discountPct').value='51.0';$('upliftPct').value='50.0';$('fixedDiscRate').value='';$('fixedNormalRate').value='';$('fixedPeakRate').value='';$('loadShiftMode').value='off';resetCosyHours();resetShiftRules();renderTariffStrip();updatePriceModeUI();updateShiftUI();calculate()};
+ $('resetScenario').onclick=()=>{$('cosyPriceMode').value='pct';$('discountPct').value='51.0';$('upliftPct').value='50.0';$('fixedDiscRate').value='';$('fixedNormalRate').value='';$('fixedPeakRate').value='';$('loadShiftMode').value='on';resetCosyHours();resetShiftRules();renderTariffStrip();updatePriceModeUI();updateShiftUI();calculate()};
  $('exportCsv').onclick=exportCsv;updateCoverage();calculate();
 }
 function updateCoverage(){} function exportCsv(){const baseKey=$('baseTariff').value,scenarioKey=$('scenarioTariff').value;const rows=[['고객ID','사용량(kWh)','기준요금제','기준요금(원)','시나리오요금제','시나리오요금(원)','증감액(원)','증감률(%)']];document.querySelectorAll('#customerTable tbody tr').forEach(tr=>{const td=[...tr.children].map(x=>x.textContent.replace(/,/g,''));if(td.length===6&&!td[0].includes('선택 조건'))rows.push([td[0],td[1].replace(' kWh',''),TARIFF_NAMES[baseKey],td[2].replace('원',''),TARIFF_NAMES[scenarioKey],td[3].replace('원',''),td[4].replace('원',''),td[5].replace('%','')])});const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='히트펌프_기준안_시나리오_분석결과.csv';a.click();URL.revokeObjectURL(a.href)}
@@ -1003,7 +1017,7 @@ function updateCoverage(){} function exportCsv(){const baseKey=$('baseTariff').v
 (function bootstrap(){
   var veil=document.createElement("div");
   veil.id="dataLoading";
-  veil.style.cssText="position:fixed;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.93);z-index:9999;font:600 14px/1.65 -apple-system,BlinkMacSystemFont,Segoe UI,Pretendard,sans-serif;color:#334;text-align:center;padding:20px";
+  veil.style.cssText="position:fixed;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.93);z-index:9999;font:600 15.5px/1.65 -apple-system,BlinkMacSystemFont,Segoe UI,Pretendard,sans-serif;color:#334;text-align:center;padding:20px";
   veil.textContent="계산 데이터를 불러오는 중…";
   document.body.appendChild(veil);
   fetch("./data.json").then(function(res){
@@ -1015,10 +1029,12 @@ function updateCoverage(){} function exportCsv(){const baseKey=$('baseTariff').v
     setup();
     veil.parentNode&&veil.parentNode.removeChild(veil);
   }).catch(function(err){
-    veil.innerHTML="<div><p style=\"margin:0 0 8px;font-size:15px\">계산 데이터를 불러오지 못했습니다.</p>"+
+    veil.innerHTML="<div><p style=\"margin:0 0 8px;font-size:17px\">계산 데이터를 불러오지 못했습니다.</p>"+
       "<p style=\"margin:0;font-weight:400;color:#667\">data.json 을 읽을 수 없습니다 ("+String(err&&err.message||err)+").<br>"+
       "이 페이지는 웹 서버를 통해 열어야 합니다. 파일을 직접(file://) 연 경우 브라우저 보안정책으로 로딩이 차단됩니다.</p></div>";
   });
 })();
 </script>
+<script>/* 상세 분석 패널 펼치기·접기: 펼칠 때 그래프 크기를 다시 재도록 계산을 한 번 더 돌린다 */
+document.querySelectorAll('.foldable .fold-head').forEach(h=>{const p=h.parentElement,hint=h.querySelector('.fold-hint');const toggle=()=>{const folded=p.classList.toggle('is-folded');h.setAttribute('aria-expanded',String(!folded));hint.textContent=folded?'펼치기':'접기';if(!folded&&typeof calculate==='function')requestAnimationFrame(()=>calculate());};h.addEventListener('click',e=>{if(e.target.closest('button,a,select,input'))return;toggle()});h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});});</script>
 </body></html>
