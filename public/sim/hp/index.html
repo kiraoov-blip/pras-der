@@ -682,6 +682,12 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 .guide-table{min-width:520px!important}.guide-table td,.guide-table th{font-size:13px;padding:7px 9px}.guide-table tr.chosen td{background:#eef4ff;font-weight:700}
 .guide-table td,.guide-table th{text-align:center!important}.guide-table td:first-child,.guide-table th:first-child{text-align:left!important}#gAltTable td,#gAltTable th{text-align:right!important}#gAltTable td:first-child,#gAltTable th:first-child{text-align:left!important}
 @media(max-width:760px){.guide-cards3,.guide-cards2,.guide-flow{grid-template-columns:1fr}.guide-flow .arrow{transform:rotate(90deg);justify-self:center}}
+
+/* v34: 설명 블록은 왼쪽 테두리 없이 바탕색으로 구분 */
+.opt-why .why{border:0!important;border-radius:10px;background:#f1f6fe;padding:11px 14px}
+.opt-why .why.warnbox{background:#fff6e0}
+.opt-why .why.basis{background:#f3f4f6}
+.opt-why .why .smp-bars{background:#fff;border-radius:8px;padding:6px 6px 0}
 </style>
 </head>
 <body>
@@ -1410,7 +1416,7 @@ function renderOptResult(o){
  }
  if(comp.basicOn&&comp.Mx>0){const avgPk=comp.Mx/comp.n/12;
   h+=`<div class="why"><b class="t">④ 기본요금: 월 최대수요 kW당 ${Math.round(b).toLocaleString('ko-KR')}원</b>매달 가장 많이 쓴 1시간의 사용량(가구 평균 약 ${avgPk.toFixed(2)}kW)에 단가를 곱합니다. 기준 요금제(${TARIFF_NAMES[$('baseTariff').value]})의 기본요금을 같은 최대수요 kW당으로 환산하면 <b>${Math.round(sol.bRef).toLocaleString('ko-KR')}원</b>입니다. ${optB?`기본요금도 0~15,000원 범위에서 할인율·인상률과 함께 찾았고, ③과 같은 원칙(오르는 가구의 부담 + 요금 변화 폭 최소)으로 정했습니다. ${Math.abs(b-sol.bRef)<60?'기준 요금제와 같은 수준이 유지되어, 기본요금은 고객 부담을 바꾸지 않고 구조만 최대수요 기준으로 바뀝니다.':b>sol.bRef?'기준보다 높게 정해져, 사용이 한 시간에 몰리는 가구가 더 부담하는 대신 전력량요금을 덜 올려도 목표를 맞춥니다.':'기준보다 낮게 정해져, 고정 부담을 줄이고 그만큼을 전력량요금에서 회수합니다.'}`:'기본요금은 현재 입력값으로 고정하고 할인율·인상률만 찾았습니다.'} 기본요금을 계약전력 기준에서 월 최대수요 기준으로 바꾸면 가구별 유불리가 갈립니다. 매달 최대수요가 계약전력에 가까운 가구는 부담이 늘고, 최대수요가 낮은 달이 많은 가구는 줄어듭니다. 최대수요 기반 기본요금은 할인시간에 사용이 한꺼번에 몰려 생기는 새 피크를 억제하는 신호가 되지만, 이 시뮬레이터는 가격에 따른 사용 변화를 반영하지 않아 피크 감소 효과는 계산에 포함하지 않았습니다.</div>`}
- h+=`<div class="why" style="border-left-color:#94a3b8"><b class="t">계산 가정</b>2025년 표본 ${n}가구의 시간별 실측 사용량을 가입 ${subs.toLocaleString('ko-KR')}가구로 선형 확대 · ${comp.basicOn?'전력량요금+기본요금 비교(2026.4.16 시행 요금표, 일반용·주택용 TOU 계약전력은 분석 조건의 가정 적용 · 기후환경요금·연료비조정요금 제외)':'전력량요금만 비교(기본요금·기후환경요금·연료비조정요금 제외)'} · 부하이전 규칙(${shiftRuleText()})은 고정, 가격 수준에 따른 추가 반응은 반영하지 않음 · 전력구입비는 2025년 제주 시각별 SMP로 계산하고 수요 이동에 따른 SMP 변화는 없다고 가정 · 할인율 0~${OPT_DMAX*100}%, 인상률 0~${OPT_UMAX*100}% 범위에서 탐색.</div>`;
+ h+=`<div class="why basis"><b class="t">계산 가정</b>2025년 표본 ${n}가구의 시간별 실측 사용량을 가입 ${subs.toLocaleString('ko-KR')}가구로 선형 확대 · ${comp.basicOn?'전력량요금+기본요금 비교(2026.4.16 시행 요금표, 일반용·주택용 TOU 계약전력은 분석 조건의 가정 적용 · 기후환경요금·연료비조정요금 제외)':'전력량요금만 비교(기본요금·기후환경요금·연료비조정요금 제외)'} · 부하이전 규칙(${shiftRuleText()})은 고정, 가격 수준에 따른 추가 반응은 반영하지 않음 · 전력구입비는 2025년 제주 시각별 SMP로 계산하고 수요 이동에 따른 SMP 변화는 없다고 가정 · 할인율 0~${OPT_DMAX*100}%, 인상률 0~${OPT_UMAX*100}% 범위에서 탐색.</div>`;
  h+='</div>';
  $('optResult').innerHTML=h;$('optResult').className='opt-result on';
 }
