@@ -26,7 +26,7 @@ header{background:radial-gradient(circle at 78% 15%,rgba(56,168,198,.19),transpa
 .foldable.is-folded .fold-head::before{transform:rotate(-45deg);margin-bottom:0}
 .foldable .fold-hint{margin-left:auto;font-size:12.5px;font-weight:600;color:#2168df;background:#eef4ff;border-radius:999px;padding:3px 10px}
 .foldable.is-folded .fold-head{margin-bottom:0}
-.foldable.is-folded>:not(.fold-head){display:none!important}
+.foldable.is-folded>:not(.fold-head):not(.eyebrow){display:none!important}
 .foldable .fold-head:focus-visible{outline:2px solid #2168df;outline-offset:3px;border-radius:6px}
 
 #summaryTable{table-layout:auto!important}th,td{padding:9px 10px;border-bottom:1px solid #edf0f4;text-align:right;white-space:nowrap}th{background:#f8fafc;color:#475569;font-size:13.5px;position:sticky;top:0}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:none}tr:hover td{background:#fafcff}.best{font-weight:700;color:var(--good)}.selected-row td{background:#f8fbff}
@@ -742,12 +742,24 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 .step-nav{display:flex;overflow-x:auto;padding-bottom:4px}.step-btn{min-width:150px;flex:none}.step-btn .st small{display:block}
 .g-range{grid-template-columns:repeat(2,minmax(0,1fr))!important}.bw-cards{grid-template-columns:1fr}.tb-row{grid-template-columns:1fr auto}.tb-row .tb-bar{grid-column:1/-1;order:3}
 .step-title{font-size:21px}.rule-sentence{font-size:14.5px}.rule-sentence select{width:100%!important}}
+
+.eyebrow{margin:0 0 5px;color:#2168df;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.step-no.eyebrow{margin:0;font-size:11.5px}
+.faq-panel h2{margin:0 0 4px}
+.faq-group{margin-top:14px}.faq-group>h3{font-size:14px;font-weight:800;color:#64748b;margin:0 0 8px}
+.faq-item{background:#f7f9fc;border-radius:12px;margin-bottom:8px}
+.faq-item summary{cursor:pointer;list-style:none;padding:12px 40px 12px 15px;font-size:15px;font-weight:750;color:var(--navy);position:relative}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';position:absolute;right:16px;top:9px;font-size:20px;font-weight:600;color:#2168df}
+.faq-item[open] summary::after{content:'−'}
+.faq-item[open]{background:#eef4ff}
+.faq-a{padding:0 15px 14px;font-size:14.5px;line-height:1.7;color:#334155}.faq-a p{margin:0 0 6px}.faq-a b{color:var(--navy)}
 </style>
 </head>
 <body>
 <header><h1>히트펌프 요금분석 시뮬레이터(PRAS - Heatpump)</h1><p>Pricing and Revenue Analysis Simulator - Heatpump</p></header>
 <div class="sum-bar" id="sumBar"><div class="sum-in">
-<div class="sum-label"><b>지금 결과</b><span id="sbBasis">-</span><span class="sum-best" id="sbBest">-</span></div>
+<div class="sum-label"><b class="eyebrow" style="margin:0">Live Result</b><span id="sbBasis">-</span><span class="sum-best" id="sbBest">-</span></div>
 <div class="sum-grid">
 <div class="sum-k"><span class="sk-l">한전 재무영향</span><span class="sk-v" id="sbKepco">-</span></div>
 <div class="sum-k"><span class="sk-l">고객 편익 (가구당·연)</span><span class="sk-v" id="sbHH">-</span></div>
@@ -765,8 +777,8 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <button type="button" class="step-btn" data-step="5"><span class="sn">5</span><span class="st"><b>상세 분석</b><small>기간·시간별·월별·고객별</small></span></button>
 </nav>
 <section class="step-sec active" data-step="1">
-<div class="step-head"><span class="step-no">1단계</span><h2 class="step-title">무엇과 비교할지 정하기</h2><p class="step-desc">지금 내는 요금(기준)과 새로 만들 요금(시나리오), 그리고 몇 가구가 가입할지를 정합니다.</p></div>
-<div class="panel g-card"><h2>비교할 요금제 <button type="button" class="q" title="기준은 고객이 지금 내는 요금, 시나리오는 새로 설계하는 요금입니다. 히트펌프 전용 요금제를 고르면 2단계에서 시간대와 단가를 설계합니다." aria-label="도움말">?</button></h2>
+<div class="step-head"><span class="step-no eyebrow">01 · Baseline</span><h2 class="step-title">무엇과 비교할지 정하기</h2><p class="step-desc">지금 내는 요금(기준)과 새로 만들 요금(시나리오), 그리고 몇 가구가 가입할지를 정합니다.</p></div>
+<div class="panel g-card"><p class="eyebrow">Tariff</p><h2>비교할 요금제 <button type="button" class="q" title="기준은 고객이 지금 내는 요금, 시나리오는 새로 설계하는 요금입니다. 히트펌프 전용 요금제를 고르면 2단계에서 시간대와 단가를 설계합니다." aria-label="도움말">?</button></h2>
 <div class="statusline"><div><span class="badge off" id="loadShiftBadge">부하이전 미적용</span> <span class="badge" id="billScopeBadge">기본요금 포함</span></div></div>
 <div class="grid controls g-tariff">
 <div class="field tariff-compare-field"><label>비교할 두 요금제</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
@@ -780,7 +792,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </div>
 </div>
 </div>
-<div class="panel g-card"><h2>보급 규모 <button type="button" class="q" title="표본 16가구의 결과를 가입 가구 수만큼 키워서 한전 전체 영향을 계산합니다." aria-label="도움말">?</button></h2>
+<div class="panel g-card"><p class="eyebrow">Deployment</p><h2>보급 규모 <button type="button" class="q" title="표본 16가구의 결과를 가입 가구 수만큼 키워서 한전 전체 영향을 계산합니다." aria-label="도움말">?</button></h2>
 <div class="rate-inline-section deploy-inline">
 <div class="rate-inline-title"><b>보급 확대 가정</b><span class="mini">맨 위 결과 · 최적 요금 찾기 · 4단계 결과에 함께 적용</span></div>
 <div class="deploy-inline-grid">
@@ -790,7 +802,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </div>
 </div>
 </div>
-<div class="panel g-card"><h2>분석 범위 <span class="badge scenario">보통은 그대로</span></h2>
+<div class="panel g-card"><p class="eyebrow">Scope</p><h2>분석 범위 <span class="badge scenario">보통은 그대로</span></h2>
 <div class="grid controls g-range">
 <div class="field"><label>분석연도</label><select id="year"></select></div>
 <div class="field"><label>고객</label><select id="customer"><option value="all">전체 고객</option></select></div>
@@ -800,7 +812,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </div>
 <div class="note">특정 계절·고객만 보고 싶을 때만 바꾸세요. 이 범위는 5단계 ‘선택 기간 분석’에 쓰이고, 맨 위 지금 결과와 4단계 결과는 항상 2025년 1년 전체 기준입니다.</div>
 </div>
-<div class="panel foldable is-folded g-card"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">고급 설정 · 기본요금 기준<span class="fold-hint">펼치기</span></h2>
+<div class="panel foldable is-folded g-card"><p class="eyebrow">Advanced</p><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">고급 설정 · 기본요금 기준<span class="fold-hint">펼치기</span></h2>
 <div class="rate-inline-section basic-inline">
 <div class="rate-inline-title"><b>기본요금 기준</b><span class="mini">맨 위 결과 · 최적 요금 찾기 · 4단계 결과에 적용 (5단계 선택 기간 분석은 전력량요금 기준)</span></div>
 <div class="basic-inline-grid">
@@ -813,11 +825,11 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="step-nav-bottom"><span></span><button type="button" class="primary step-next" data-go="2">다음: 요금제 설계 →</button></div>
 </section>
 <section class="step-sec" data-step="2">
-<div class="step-head"><span class="step-no">2단계</span><h2 class="step-title">히트펌프 요금제 설계하기</h2><p class="step-desc">시간대와 단가를 직접 정하거나, 한전 재무영향 목표만 넣고 자동으로 설계할 수 있어요.</p></div>
+<div class="step-head"><span class="step-no eyebrow">02 · Tariff Design</span><h2 class="step-title">히트펌프 요금제 설계하기</h2><p class="step-desc">시간대와 단가를 직접 정하거나, 한전 재무영향 목표만 넣고 자동으로 설계할 수 있어요.</p></div>
 <div class="d-tabs" role="tablist"><button type="button" class="d-tab active" data-tab="man" role="tab" aria-selected="true">직접 설계</button><button type="button" class="d-tab" data-tab="auto" role="tab" aria-selected="false">목표로 자동 설계</button></div>
 <div class="tab-pane active" data-tab="man">
 <div class="panel settings-card cosy-settings">
-<div class="statusline"><h2 style="margin:0">히트펌프 전용(Octopus형) 시나리오</h2><div class="cosy-head-actions"><span class="badge scenario" id="cosyUseBadge">시나리오 적용 중</span><button id="resetScenario">Octopus 기본 설정으로 초기화</button></div></div>
+<p class="eyebrow">Scenario</p><div class="statusline"><h2 style="margin:0">히트펌프 전용(Octopus형) 시나리오</h2><div class="cosy-head-actions"><span class="badge scenario" id="cosyUseBadge">시나리오 적용 중</span><button id="resetScenario">Octopus 기본 설정으로 초기화</button></div></div>
 <div class="grid controls" style="grid-template-columns:repeat(3,minmax(150px,1fr))">
 <div class="field"><label>요금 설정 방식</label><select id="cosyPriceMode"><option selected="" value="pct">비율 조정 (기본)</option><option value="fixed">직접 단가 입력 (원/kWh)</option></select></div>
 <div class="field"><label>할인시간</label><input disabled="" id="discountHours"/></div>
@@ -856,7 +868,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </div>
 <div class="tab-pane" data-tab="auto">
 <div class="panel opt-panel" id="optPanel">
-<div class="statusline"><h2>목표 재무영향으로 최적 요금 찾기</h2><span class="badge scenario">히트펌프 전용 요금제</span></div>
+<p class="eyebrow">Optimizer</p><div class="statusline"><h2>목표 재무영향으로 최적 요금 찾기</h2><span class="badge scenario">히트펌프 전용 요금제</span></div>
 <div class="note">한전 재무영향 목표를 넣으면, 목표를 맞추면서 고객 편익이 가장 큰 <b>할인·인상 시간대</b>와 <b>할인율·인상률</b>을 계산해 아래 시나리오에 바로 적용합니다.</div>
 <div class="opt-grid">
 <div class="field"><label>목표 한전 재무영향 (연간)</label><div class="target-input"><input id="optTarget" type="number" step="1" value="0"/><span>억원</span></div></div>
@@ -869,7 +881,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="note opt-basis" id="optBasis">-</div>
 <div class="opt-result" id="optResult"></div>
 </div>
-<div class="panel foldable is-folded guide-panel" id="guidePanel"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">쉽게 이해하기 · 최적 요금은 어떻게 정해지나요?<span class="fold-hint">펼치기</span></h2>
+<div class="panel foldable is-folded guide-panel" id="guidePanel"><p class="eyebrow">Guide</p><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">쉽게 이해하기 · 최적 요금은 어떻게 정해지나요?<span class="fold-hint">펼치기</span></h2>
 <div class="guide-lead">고객이 비싼 저녁 사용을 싼 새벽으로 옮기면 한전의 전기 구입비가 줄어듭니다. ‘최적 요금 찾기’는 이 절감분을 <b>고객과 한전이 어떻게 나눌지</b>, 그러려면 <b>요금을 어떻게 짜야 하는지</b>를 세 단계로 계산합니다. 아래 숫자는 지금 화면의 설정으로 계산한 값입니다.</div>
 <div class="guide-tabs" role="tablist"><button type="button" class="guide-tab active" data-g="1">① 시간대</button><button type="button" class="guide-tab" data-g="2">② 단가</button><button type="button" class="guide-tab" data-g="3">③ 기본요금</button></div>
 
@@ -922,9 +934,9 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="step-nav-bottom"><button type="button" class="step-prev" data-go="1">← 이전</button><button type="button" class="primary step-next" data-go="3">다음: 고객 반응 →</button></div>
 </section>
 <section class="step-sec" data-step="3">
-<div class="step-head"><span class="step-no">3단계</span><h2 class="step-title">고객이 사용 시간을 얼마나 옮길까요?</h2><p class="step-desc">요금이 바뀌면 고객은 비싼 시간 사용을 싼 시간으로 옮깁니다(부하이전). 하루 총 사용량은 그대로, 시간만 바뀝니다.</p></div>
+<div class="step-head"><span class="step-no eyebrow">03 · Customer Response</span><h2 class="step-title">고객이 사용 시간을 얼마나 옮길까요?</h2><p class="step-desc">요금이 바뀌면 고객은 비싼 시간 사용을 싼 시간으로 옮깁니다(부하이전). 하루 총 사용량은 그대로, 시간만 바뀝니다.</p></div>
 <div class="panel settings-card shift-settings">
-<div class="statusline"><h2 style="margin:0">부하이전 시나리오</h2><div class="shift-head-actions"><span class="badge off" id="shiftPanelBadge">부하이전 없음</span><button id="addShiftRule" type="button">+ 이전규칙 추가</button></div></div>
+<p class="eyebrow">Load Shift</p><div class="statusline"><h2 style="margin:0">부하이전 시나리오</h2><div class="shift-head-actions"><span class="badge off" id="shiftPanelBadge">부하이전 없음</span><button id="addShiftRule" type="button">+ 이전규칙 추가</button></div></div>
 <div class="shift-master-row">
 <div class="field"><label>부하이전 적용</label><select id="loadShiftMode"><option value="off">부하이전 없음</option><option selected="" value="on">부하이전 적용</option></select></div>
 <div class="note">복수 규칙을 동시에 적용할 수 있음. 각 규칙의 이전율은 <b>해당 원천시간대의 기존 사용량</b>을 기준으로 적용하며, 동일 원천시간이 여러 규칙에 중복되면 합계 100%를 초과하지 않도록 자동 제한함.</div>
@@ -943,7 +955,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="step-nav-bottom"><button type="button" class="step-prev" data-go="2">← 이전</button><button type="button" class="primary step-next" data-go="4">다음: 결과 보기 →</button></div>
 </section>
 <section class="step-sec" data-step="4">
-<div class="step-head"><span class="step-no">4단계</span><h2 class="step-title">결과 보기</h2><p class="step-desc">2025년 1년 전체, 1단계에서 정한 보급 규모 기준입니다.</p></div>
+<div class="step-head"><span class="step-no eyebrow">04 · Results</span><h2 class="step-title">결과 보기</h2><p class="step-desc">2025년 1년 전체, 1단계에서 정한 보급 규모 기준입니다.</p></div>
 <div class="panel result-story" id="resultStory">-</div>
 <div class="pane-heading results-heading">핵심 지표<span class="kpi-basis" id="heroBasis">2025년 연간 · 보급 확대 기준</span></div>
 <div class="hero-kpis" id="heroKpis">
@@ -956,12 +968,12 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="panel kpi"><div class="lbl">평균 판매단가</div><div class="val" id="hkRate">-</div><div class="sub" id="hkRateSub">-</div></div>
 <div class="panel kpi"><div class="lbl">동시피크 변화</div><div class="val" id="hkPeak">-</div><div class="sub" id="hkPeakSub">-</div></div>
 </div>
-<div class="panel g-card"><h2>4개 요금제 비교 <span class="mini" id="tariffBarsBasis">가구당 연간</span></h2><div class="tariff-bars" id="tariffBars"></div><div class="note" id="tariffBarsNote"></div></div>
-<div class="panel"><h2>24시간 평균 사용패턴</h2><div class="chartbox"><canvas id="hourlyChart"></canvas></div><div class="note" id="hourlyNote">부하이전 없음: 실제 사용패턴만 표시함.</div><div class="legendline" id="hourlyLegend"><span style="color:#2168df">— 실제 사용</span><span id="shiftedLegend" style="color:#0f766e;display:none">— 이전 후 사용</span></div></div>
+<div class="panel g-card"><p class="eyebrow">Comparison</p><h2>4개 요금제 비교 <span class="mini" id="tariffBarsBasis">가구당 연간</span></h2><div class="tariff-bars" id="tariffBars"></div><div class="note" id="tariffBarsNote"></div></div>
+<div class="panel"><p class="eyebrow">Hourly Profile</p><h2>24시간 평균 사용패턴</h2><div class="chartbox"><canvas id="hourlyChart"></canvas></div><div class="note" id="hourlyNote">부하이전 없음: 실제 사용패턴만 표시함.</div><div class="legendline" id="hourlyLegend"><span style="color:#2168df">— 실제 사용</span><span id="shiftedLegend" style="color:#0f766e;display:none">— 이전 후 사용</span></div></div>
 <div class="step-nav-bottom"><button type="button" class="step-prev" data-go="3">← 이전</button><button type="button" class="primary step-next" data-go="5">다음: 상세 분석 →</button></div>
 </section>
 <section class="step-sec" data-step="5">
-<div class="step-head"><span class="step-no">5단계</span><h2 class="step-title">상세 분석</h2><p class="step-desc">필요한 항목만 보세요. 1단계의 분석 범위(연도·고객·계절·월·요일)가 적용되는 선택 기간 분석과, 가구당·시간별·월별·고객별 표가 있습니다.</p></div>
+<div class="step-head"><span class="step-no eyebrow">05 · Detailed Analysis</span><h2 class="step-title">상세 분석</h2><p class="step-desc">필요한 항목만 보세요. 1단계의 분석 범위(연도·고객·계절·월·요일)가 적용되는 선택 기간 분석과, 가구당·시간별·월별·고객별 표가 있습니다.</p></div>
 <div class="pane-heading results-heading analysis-result-heading">분석 결과<span class="kpi-basis">선택한 연도·고객·계절·월·요일 기준 · 전력량요금</span></div><div class="grid kpis">
 <div class="panel kpi"><div class="lbl">분석 사용량</div><div class="val" id="kUsage">-</div><div class="sub" id="kCust">-</div></div>
 <div class="panel kpi"><div class="lbl" id="kBaseLabel">기준 요금제</div><div class="val" id="kBase">-</div><div class="sub">기준안 전력량요금</div></div>
@@ -1053,7 +1065,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </div>
 <div class="step-nav-bottom"><button type="button" class="step-prev" data-go="4">← 이전</button><span></span></div>
 </section>
-</main>
+<section class="panel faq-panel" id="faqPanel"><p class="eyebrow">FAQ</p><h2>자주 묻는 질문</h2><div class="note">처음 사용할 때 자주 생기는 궁금증을 모았습니다. 질문을 누르면 답이 펼쳐집니다.</div><div class="faq-group"><h3>기본 개념</h3><details class="faq-item"><summary>고객 편익과 한전 재무영향은 왜 늘 반대로 움직이나요?</summary><div class="faq-a"><p>고객이 덜 내는 요금이 곧 한전의 <b>판매수입 감소</b>이기 때문입니다. 둘 사이의 차이는 고객이 사용 시간을 옮겨서 줄어든 <b>전력구입비</b>뿐이고, 이 절감분만큼만 고객과 한전이 함께 이득을 볼 수 있습니다.</p><p>한전 재무영향 = 판매수입 변화 − 전력구입비 변화</p></div></details><details class="faq-item"><summary>‘재무중립(0원)’은 무슨 뜻인가요?</summary><div class="faq-a"><p>판매수입 감소와 전력구입비 절감이 같아져서 <b>한전 손익이 0</b>이 되는 상태입니다. 고객 요금이 내려간 만큼을 부하이전으로 아낀 전력구입비로 정확히 메운다는 뜻입니다.</p></div></details><details class="faq-item"><summary>한전 재무영향의 +, − 와 동시피크의 +, − 는 무슨 뜻인가요?</summary><div class="faq-a"><p>한전 재무영향은 <b>+가 이익, −가 손실</b>입니다. 동시피크 변화는 <b>+가 증가, −가 감소</b>입니다. 자동 설계의 목표값도 같은 기준이라 +30억은 “한전이 30억원 이익을 보도록”이라는 뜻입니다.</p></div></details></div><div class="faq-group"><h3>계산 방식</h3><details class="faq-item"><summary>16가구 자료로 어떻게 5만 가구의 효과를 구하나요?</summary><div class="faq-a"><p>16가구 각각의 2025년 시간별 실제 사용량에 기준 요금제와 히트펌프 요금제를 적용해 1년 요금과 전력구입비를 계산하고, 이를 평균해 <b>가구당 평균 효과</b>를 만듭니다. 여기에 1단계에서 정한 <b>가입 가구수</b>(보급 가구수 × 가입률)를 곱합니다.</p><p>예(기본 설정, 할인율 51%): 가구당 판매수입 −350,406원 × 50,000가구 = −175.2억원. 그래서 가입 가구수를 절반으로 줄이면 재무영향도 정확히 절반이 됩니다.</p></div></details><details class="faq-item"><summary>전력구입비 변화는 어떻게 계산하나요?</summary><div class="faq-a"><p>부하이전으로 생긴 <b>시간별 사용량 변화 × 그 시각의 2025년 제주 SMP</b>를 1년 동안 더합니다. 비싼 저녁 시간 사용이 줄고 싼 새벽·낮 시간 사용이 늘면 구입비가 줄어듭니다.</p></div></details><details class="faq-item"><summary>사용 시간을 옮기면 총 사용량도 줄어드나요?</summary><div class="faq-a"><p>아닙니다. 하루 총 사용량은 그대로이고 <b>쓰는 시간만 옮겨진다</b>고 가정합니다. 3단계에서 옮긴 양은 같은 날의 할인시간으로 다시 나눠집니다.</p></div></details><details class="faq-item"><summary>요금을 바꾸면 고객이 옮기는 양도 자동으로 바뀌나요?</summary><div class="faq-a"><p><b>아닙니다.</b> 고객이 옮기는 양(이전율)은 3단계에서 직접 정하는 가정값이고, 할인율이나 기본요금을 바꿔도 그대로입니다. 예를 들어 할인율을 51%에서 5%로 낮춰도 이전율 30%는 유지됩니다. 실제로는 할인이 작으면 옮기는 양도 줄 수 있으므로, 요금을 크게 바꿨다면 3단계 이전율도 함께 조정해 보세요.</p></div></details><details class="faq-item"><summary>SMP는 가입 규모에 따라 달라지지 않나요?</summary><div class="faq-a"><p>시뮬레이터는 <b>2025년 SMP 실적을 고정</b>해서 씁니다. 많은 가구가 같은 시간대로 사용을 옮겨 그 시간의 SMP가 오르는 효과는 반영하지 않으므로, 가입 규모가 클수록 구입비 절감은 다소 크게 나올 수 있습니다.</p></div></details><details class="faq-item"><summary>모든 가구가 같은 비율로 가입한다고 보나요?</summary><div class="faq-a"><p>네. 5만 가구가 평균적으로 표본 16가구와 같은 구성이라고 가정합니다. 선택형 요금제라면 요금이 내려가는 가구가 더 많이 가입할 수 있고, 그 경우 가구당 절감액이 커져 한전 재무영향은 결과보다 손실 쪽으로 기울 수 있습니다.</p></div></details></div><div class="faq-group"><h3>결과 해석</h3><details class="faq-item"><summary>평균으로는 절감인데 왜 요금이 오르는 집이 있나요?</summary><div class="faq-a"><p>평균은 절감폭이 큰 일부 가구에 끌려 올라갈 수 있습니다. 특히 기본요금을 <b>계약전력 기준에서 월 최대수요 기준</b>으로 바꾸면 가구마다 유불리가 갈립니다. 계약전력보다 실제 최대수요가 낮은 집은 기본요금이 크게 줄고, 매달 최대수요가 계약전력에 가까운 집은 늘어납니다. 가구별 결과는 5단계 ‘고객별 기준안·시나리오 비교’의 표 ②에서 볼 수 있습니다.</p></div></details><details class="faq-item"><summary>맨 위 결과와 5단계 고객별 표의 숫자가 왜 다른가요?</summary><div class="faq-a"><p>비교하는 요금과 기간이 다릅니다. 맨 위 결과와 표 ②는 <b>2025년 1년 · 전력량요금 + 기본요금</b> 기준이고, 표 ①은 <b>1단계에서 고른 기간 · 전력량요금만</b> 기준입니다. 그래서 표 ①에서는 모두 절감이어도 기본요금이 포함된 표 ②에서는 일부 가구가 오를 수 있습니다.</p></div></details><details class="faq-item"><summary>동시피크는 왜 늘어나나요?</summary><div class="faq-a"><p>할인시간이 시작되면 옮겨진 사용이 그 시간에 한꺼번에 몰리기 때문입니다. 4단계 24시간 그래프에서 ‘이전 후 사용’ 선이 할인시간 첫 시간에 솟는 것이 이 현상입니다.</p></div></details></div><div class="faq-group"><h3>요금제 설계</h3><details class="faq-item"><summary>자동 설계는 할인시간을 어떻게 고르나요?</summary><div class="faq-a"><p>24시간을 <b>2025년 제주 평균 SMP가 싼 순서</b>로 세워, 정한 개수만큼 가장 싼 시간을 할인시간으로, 가장 비싼 시간을 인상시간으로 고릅니다. 옮겨진 사용이 전기가 가장 싼 시간에 도착해야 전력구입비가 가장 많이 줄기 때문입니다. 자세한 설명은 2단계 ‘쉽게 이해하기’에 있습니다.</p></div></details><details class="faq-item"><summary>자동 설계가 추천한 단가가 유일한 정답인가요?</summary><div class="faq-a"><p>아닙니다. 같은 목표를 맞추는 할인율·인상률·기본요금 조합은 여러 가지입니다. 시뮬레이터는 그중 <b>요금이 오르는 가구의 부담과 가격 변화 폭이 가장 작은 조합</b>을 고르고, 다른 후보도 표로 보여줍니다.</p></div></details><details class="faq-item"><summary>기본요금 적정 단가(① ÷ ②)는 무슨 뜻이고, 왜 값이 바뀌나요?</summary><div class="faq-a"><p>기준 요금제로 걷던 기본요금(①)을 새 방식의 과금 kW(②, 매달 가장 많이 쓴 1시간의 kW를 1년 합한 값)로 나눈 값입니다. 이 단가를 쓰면 <b>기본요금으로 거두는 총액이 기준 요금제와 같아집니다.</b></p><p>시간대나 부하이전 설정을 바꾸면 가구의 월 최대수요(②)가 달라지므로 이 단가도 함께 바뀝니다.</p></div></details><details class="faq-item"><summary>월 최대수요 기본요금은 어떤 효과가 있나요?</summary><div class="faq-a"><p>같은 양을 쓰더라도 한 시간에 몰아 쓰면 그 달의 최대수요가 높아져 기본요금이 오릅니다. 그래서 고객이 <b>할인시간 안에서도 사용을 고르게 나누도록</b> 유도해 새 피크를 줄이는 신호가 됩니다.</p><p>다만 시뮬레이터는 이 행동 변화를 계산하지 않으므로, 결과의 동시피크 증가는 이런 분산 효과가 생기기 전의 값입니다.</p></div></details></div></section></main>
 <footer class="dashboard-footer">요금표 시점: 2026년 현행 한전 전력량요금 기준. 데이터: <span id="sourceFile"></span>. SMP 데이터: smpJeju_2022~2025.xlsx (제주; 2022·2023·2025 각 8,760시간, 2024 8,784시간). 이 도구는 정책 시나리오 비교용 분석 시스템이며 실제 청구서 재현용이 아님.</footer>
 </div>
 <script>
