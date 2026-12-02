@@ -579,7 +579,7 @@ body>header p{font-size:14px!important;line-height:1.45!important}
 .opt-basis{margin-top:8px}
 .opt-result{margin-top:14px;display:none}
 .opt-result.on{display:block}
-.opt-head{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.opt-head{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px}
 .opt-chip{background:#fff;border:1px solid #dbe5f3;border-radius:10px;padding:10px 12px;min-width:0}
 .opt-chip .ol{font-size:12.5px;color:#64748b}.opt-chip .ov{font-size:17px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt-chip .os{font-size:11.5px;color:#94a3b8;margin-top:2px;line-height:1.35}
@@ -643,12 +643,25 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 .deploy-subs .ds,.deploy-ref .ds{font-size:12px;color:#7c828d;line-height:1.4}
 .deploy-ref{align-self:stretch}
 @media(max-width:760px){.deploy-inline-grid{grid-template-columns:1fr}}
+
+.basic-inline-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.6fr);gap:12px;align-items:end}
+.basic-note{align-self:center;margin:0}
+.results-pane>.cosy-settings .controls.hp-basic-row,.hp-basic-row{grid-template-columns:minmax(0,1fr) minmax(0,3fr)!important;align-items:center}
+.hp-basic-note{margin:0}
+.opt-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.62fr) minmax(0,.62fr) minmax(0,.75fr) auto}
+.deployment-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end}
+.deployment-controls .field input,.deploy-ref-box{height:38px}
+.deploy-ref-box{display:flex;align-items:center;border:1px solid #c7d7f2;background:#eef4ff;border-radius:8px;padding:0 12px;font-size:15px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deployment-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-width:1180px){.basic-inline-grid{grid-template-columns:1fr 1fr}.basic-note{grid-column:1/-1}.opt-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.basic-inline-grid,.hp-basic-row,.deployment-controls,.deployment-kpis{grid-template-columns:1fr!important}}
+@media(max-width:760px){.results-pane>.cosy-settings .controls.hp-basic-row{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
 <header><h1>히트펌프 요금분석 시뮬레이터(PRAS - Heatpump)</h1><p>Pricing and Revenue Analysis Simulator - Heatpump</p></header>
 <div class="wrap"><div class="dashboard-shell"><aside class="settings-pane"><div class="pane-heading">분석 조건</div><div class="panel settings-card analysis-settings">
-<div class="statusline"><div><span class="badge off" id="loadShiftBadge">부하이전 미적용</span> <span class="badge">전력량요금만 비교</span></div></div>
+<div class="statusline"><div><span class="badge off" id="loadShiftBadge">부하이전 미적용</span> <span class="badge" id="billScopeBadge">기본요금 포함</span></div></div>
 <div class="grid controls analysis-grid-v24">
 <div class="field"><label>분석연도</label><select id="year"></select></div>
 <div class="field"><label>고객</label><select id="customer"><option value="all">전체 고객</option></select></div>
@@ -665,12 +678,20 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="deploy-subs"><div class="dl">예상 가입가구</div><div class="dv" id="subsTop">-</div><div class="ds" id="subsTopFormula">목표 보급 가구수 × 가입률</div></div>
 </div>
 </div>
+<div class="rate-inline-section basic-inline">
+<div class="rate-inline-title"><b>기본요금 기준</b><span class="mini">핵심 지표 · 최적 요금 찾기 · 가구당 효과에 적용 (아래 선택 기간 분석은 전력량요금 기준)</span></div>
+<div class="basic-inline-grid">
+<div class="field"><label>비교 요금 범위</label><select id="billScope"><option value="all" selected>전력량요금 + 기본요금</option><option value="energy">전력량요금만</option></select></div>
+<div class="field"><label>계약전력 가정 (일반용·주택용 TOU)</label><select id="contractMode"><option value="auto" selected>고객별 연간 최대수요 (올림, 최소 3kW)</option><option value="3">일괄 3kW</option><option value="5">일괄 5kW</option><option value="7">일괄 7kW</option><option value="10">일괄 10kW</option></select></div>
+<div class="note basic-note">일반용(갑)Ⅰ 저압 <b>6,160원/kW</b>, 제주 주택용 TOU <b>4,310원/kW</b>는 계약전력 기준, 주택용 누진은 월 사용량 구간별 <b>910 / 1,600 / 7,300원/호</b>. 16가구의 계약전력 자료가 없어 위 가정으로 계산함.</div>
+</div>
+</div>
 <div class="rate-inline-section">
-<div class="rate-inline-title"><b>2026년 적용 요금표</b><span class="mini">전력량요금 기준</span></div>
+<div class="rate-inline-title"><b>2026년 적용 요금표</b><span class="mini">2026.4.16 시행 · 전력량요금·기본요금</span></div>
 <div class="rate-inline-grid">
-<div class="rates"><b>일반용(갑)Ⅰ 저압</b><br/>여름 132.4원/kWh · 봄·가을 91.9원/kWh · 겨울 119.0원/kWh</div>
-<div class="rates"><b>제주 주택용 TOU</b><br/>봄·가을 125.8 / 153.8 / 172.4 · 여름·겨울 138.7 / 184.7 / 220.5원/kWh<br/><span class="mini">경부하 / 중간부하 / 최대부하 · 월 1,000kWh 초과분 별도 반영</span></div>
-<div class="rates"><b>주택용 저압 누진</b><br/>120.0 / 214.6 / 307.3원/kWh<br/><span class="mini">하계 300·450kWh, 기타 200·400kWh 구간</span></div>
+<div class="rates"><b>일반용(갑)Ⅰ 저압</b><br/>여름 132.4원/kWh · 봄·가을 91.9원/kWh · 겨울 119.0원/kWh<br/><span class="mini">기본요금 6,160원/kW (계약전력)</span></div>
+<div class="rates"><b>제주 주택용 TOU</b><br/>봄·가을 125.8 / 153.8 / 172.4 · 여름·겨울 138.7 / 184.7 / 220.5원/kWh<br/><span class="mini">경부하 / 중간부하 / 최대부하 · 월 1,000kWh 초과분 별도 반영 · 기본요금 4,310원/kW (계약전력)</span></div>
+<div class="rates"><b>주택용 저압 누진</b><br/>120.0 / 214.6 / 307.3원/kWh<br/><span class="mini">하계 300·450kWh, 기타 200·400kWh 구간 · 기본요금 910 / 1,600 / 7,300원/호</span></div>
 </div>
 </div>
 </div></aside><main class="results-pane"><div class="pane-heading results-heading">핵심 지표<span class="kpi-basis" id="heroBasis">2025년 연간 · 보급 확대 기준</span></div>
@@ -692,6 +713,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="field"><label>찾을 범위</label><select id="optMode"><option value="full" selected>시간대 + 단가 모두</option><option value="price">현재 시간대 유지, 단가만</option></select></div>
 <div class="field"><label>할인시간 수</label><select id="optDiscN"></select></div>
 <div class="field"><label>인상시간 수</label><select id="optPeakN"></select></div>
+<div class="field"><label>기본요금</label><select id="optBasic"><option value="opt" selected>함께 찾기</option><option value="keep">현재 값 유지</option></select></div>
 <button class="primary" id="optRun" type="button">최적 요금 계산·적용</button>
 </div>
 <div class="note opt-basis" id="optBasis">-</div>
@@ -712,6 +734,10 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="field"><label>할인시간 단가 (원/kWh)</label><input id="fixedDiscRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
 <div class="field"><label>일반시간 단가 (원/kWh)</label><input id="fixedNormalRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
 <div class="field"><label>인상시간 단가 (원/kWh)</label><input id="fixedPeakRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
+</div>
+<div class="grid controls hp-basic-row" style="margin-top:10px">
+<div class="field"><label>기본요금 (원/kW·월, 월 최대수요 기준)</label><div class="rate-input-row"><input id="hpBasicRate" min="0" step="10" type="number" value="6160"/><div class="rate-preview" id="hpBasicPreview">계산 중</div></div></div>
+<div class="note hp-basic-note">매달 <b>가장 많이 쓴 1시간의 사용량(kW)</b>에 단가를 곱해 기본요금을 매김. 할인시간에 사용이 한꺼번에 몰리면 기본요금이 오르는 구조라, 새로 생기는 피크를 억제하는 신호가 됨. 기본값 6,160원/kW는 일반용(갑)Ⅰ 저압 단가를 계약전력 대신 실제 최대수요에 적용한 값.</div>
 </div>
 <div class="modehint">
 <div class="hourlegend"><span><i class="swatch disc"></i>할인</span><span><i class="swatch normal"></i>일반</span><span><i class="swatch peak"></i>인상</span></div>
@@ -744,7 +770,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="shift-stat"><div class="sl">규칙 구성</div><div class="sv" id="shiftDistDisplay">부하이전 없음</div></div>
 <div class="shift-stat"><div class="sl">사용량 보존 검증</div><div class="sv" id="shiftConservation">-</div></div>
 </div>
-</div><div class="pane-heading results-heading analysis-result-heading">분석 결과</div><div class="grid kpis">
+</div><div class="pane-heading results-heading analysis-result-heading">분석 결과<span class="kpi-basis">선택한 연도·고객·계절·월·요일 기준 · 전력량요금</span></div><div class="grid kpis">
 <div class="panel kpi"><div class="lbl">분석 사용량</div><div class="val" id="kUsage">-</div><div class="sub" id="kCust">-</div></div>
 <div class="panel kpi"><div class="lbl" id="kBaseLabel">기준 요금제</div><div class="val" id="kBase">-</div><div class="sub">기준안 전력량요금</div></div>
 <div class="panel kpi"><div class="lbl" id="kScenarioLabel">시나리오 요금제</div><div class="val" id="kScenario">-</div><div class="sub">시나리오 전력량요금</div></div>
@@ -781,15 +807,11 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="sep"></div>
 <h3 style="margin:0 0 4px;font-size:17px">보급 확대 가정</h3>
 <div class="deployment-controls">
-<div class="deploy-ref"><div class="dl">보급 확대 가정</div><div class="dv" id="deployRefText">-</div><div class="ds">목표 보급 가구수·가입률은 위 <b>분석 조건</b>에서 설정하며, 핵심 지표·최적 요금 찾기와 같은 값을 씁니다.</div></div>
+<div class="field deploy-ref-field"><label>보급 확대 가정 <span class="mini">위 분석 조건에서 설정</span></label><div class="deploy-ref-box" id="deployRefText">-</div></div>
 <div class="field"><label>CO₂ 배출계수 (kgCO₂/kWh)</label><input id="co2Factor" type="number" min="0" step="0.0001" value="0.4149"/></div>
 </div>
 <div class="deployment-kpis">
-<div class="deployment-card"><div class="dl">예상 가입가구</div><div class="dv" id="subscriberHouseholds">-</div><div class="ds" id="subscriberFormula">목표 보급가구 × 가입률</div></div>
-<div class="deployment-card"><div class="dl">가입자 총 요금 절감액</div><div class="dv" id="totalBillSaving">-</div><div class="ds">연간 · 가구당 효과 선형 확대</div></div>
-<div class="deployment-card"><div class="dl">한전 재무영향</div><div class="dv" id="totalKepcoImpact">-</div><div class="ds">판매수입 변화 − SMP 기반 구입비 변화 · 양수=한전 이익</div></div><div class="deployment-card"><div class="dl">가입자 총 SMP 기반 구입비 영향</div><div class="dv" id="totalSmpImpact">-</div><div class="ds">연간 · 2025 표본의 가구당 영향 선형 확대 · 음수=절감</div></div>
 <div class="deployment-card"><div class="dl">가입자 총 전력절감량</div><div class="dv" id="totalEnergySaving">-</div><div class="ds">연간 사용량 감소분</div><div class="zero-meaning">0kWh이면 에너지 절감은 없고, 동일 사용량의 시간대 이동만 발생한 것으로 해석</div></div>
-<div class="deployment-card"><div class="dl">가입자 총 피크 절감량</div><div class="dv" id="totalPeakSaving">-</div><div class="ds">2025 표본의 동시피크 효과 선형 확대</div></div>
 <div class="deployment-card"><div class="dl">CO₂ 절감량</div><div class="dv" id="totalCo2Saving">-</div><div class="ds">전력절감량 × 배출계수</div></div>
 </div>
 <div class="note" id="deploymentNote" style="margin-top:10px">현재 부하이전은 에너지를 절감하지 않고 시간대만 이동하므로 연간 전력절감량과 고정 배출계수 기준 CO₂ 절감량은 0이 원칙임.</div>
@@ -863,6 +885,7 @@ const SN={spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'};
 const COLORS={g:'#475569',p:'#7c3aed',t:'#d97706',o:'#0f766e'};
 const TARIFF_NAMES={g:'일반용(저압)',p:'주택용 누진제',t:'주택용 TOU',o:'히트펌프 전용 요금제'};
 const $=id=>document.getElementById(id);
+const $s=id=>document.getElementById(id)||{style:{},textContent:'',className:'',innerHTML:''};
 const parseCommaNumber=v=>{const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:0;};
 const fmtCommaInteger=v=>Math.round(Number(v)||0).toLocaleString('ko-KR');
 const fmtWon=x=>Number.isFinite(x)?Math.round(x).toLocaleString('ko-KR')+'원':'-';
@@ -892,7 +915,7 @@ function updatePctRatePreview(){const d=Math.max(0,Math.min(100,+$('discountPct'
 function updatePriceModeUI(){const fixed=$('cosyPriceMode').value==='fixed';$('pctRateControls').style.display=fixed?'none':'grid';$('fixedRateControls').style.display=fixed?'grid':'none';$('pctPriceNote').style.display=fixed?'none':'inline';$('fixedPriceNote').style.display=fixed?'inline':'none';$('peakHours').value=summarizeHours('peak');updatePctRatePreview()}
 function progBill(m,kwh){const summer=[7,8].includes(m),b1=summer?300:200,b2=summer?450:400;let x=kwh,b=0,a=Math.min(x,b1);b+=a*120;x-=a;if(x>0){a=Math.min(x,b2-b1);b+=a*214.6;x-=a}if(x>0){if([1,2,7,8,12].includes(m)){a=Math.min(x,Math.max(0,1000-b2));b+=a*307.3;x-=a;if(x>0)b+=x*736.2}else b+=x*307.3}return b}
 function matchFilters(r, ignoreWeekday=false){const [c,y,m,d,w]=r;const Y=$('year').value,M=$('month').value,C=$('customer').value,S=$('season').value,W=$('weekday').value;if(Y!=='all'&&+Y!==y)return false;if(M!=='all'&&+M!==m)return false;if(C!=='all'&&C!==c)return false;if(S!=='all'&&seasonOf(m)!==S)return false;if(!ignoreWeekday&&W!=='all'){if(W==='weekday'&&w>4)return false;if(W==='weekend'&&w<5)return false;if(/^[0-6]$/.test(W)&&+W!==w)return false}return true}
-function buildMonthParams(){const totals=new Map();for(const r of RAW){if(!matchFilters(r,true))continue;const key=r[0]+'|'+r[1]+'|'+r[2];let u=totals.get(key)||0;for(let h=0;h<24;h++){const v=r[5+h];if(v!=null)u+=v}totals.set(key,u)}const progEff=new Map(),touSuperFrac=new Map();for(const [k,u] of totals){const m=+k.split('|')[2];progEff.set(k,u>0?progBill(m,u)/u:0);const superMonth=[1,2,7,8,12].includes(m);touSuperFrac.set(k,superMonth&&u>1000?(u-1000)/u:0)}return {progEff,touSuperFrac}}
+function buildMonthParams(){const totals=new Map();for(const r of RAW){if(!matchFilters(r,true))continue;const key=r[0]+'|'+r[1]+'|'+r[2];let u=totals.get(key)||0;for(let h=0;h<24;h++){const v=r[5+h];if(v!=null)u+=v}totals.set(key,u)}const progEff=new Map(),touSuperFrac=new Map();for(const [k,u] of totals){const m=+k.split('|')[2];progEff.set(k,u>0?progBill(m,u)/u:0);const superMonth=[1,2,6,7,8,11,12].includes(m);touSuperFrac.set(k,superMonth&&u>1000?(u-1000)/u:0)}return {progEff,touSuperFrac}}
 function tariffValue(x,key){return x?.[key]??0}
 function shiftEnabled(){return $('loadShiftMode').value==='on'&&shiftRules.length>0}
 const SHIFT_GROUP_OPTIONS=[
@@ -1061,26 +1084,42 @@ function buildAnnual2025MonthParams(){
  const totals=new Map();
  for(const r of RAW){if(r[1]!==2025)continue;const key=r[0]+'|'+r[2];let u=totals.get(key)||0;for(let h=0;h<24;h++){const v=r[5+h];if(v!=null)u+=v}totals.set(key,u)}
  const progEff=new Map(),touSuperFrac=new Map();
- for(const [k,u] of totals){const m=+k.split('|')[1];progEff.set(k,u>0?progBill(m,u)/u:0);const superMonth=[1,2,7,8,12].includes(m);touSuperFrac.set(k,superMonth&&u>1000?(u-1000)/u:0)}
+ for(const [k,u] of totals){const m=+k.split('|')[1];progEff.set(k,u>0?progBill(m,u)/u:0);const superMonth=[1,2,6,7,8,11,12].includes(m);touSuperFrac.set(k,superMonth&&u>1000?(u-1000)/u:0)}
  return {progEff,touSuperFrac};
 }
+/* ===== v32: 기본요금 (2026.4.16 시행 요금표) ===== */
+const BASIC_KW={g:6160,t:4310};
+function progBasic(m,kwh){const summer=[7,8].includes(m),b1=summer?300:200,b2=summer?450:400;return kwh<=b1?910:kwh<=b2?1600:7300}
+function basicIncluded(){const e=$('billScope');return !e||e.value==='all'}
+function hpBasicRate(){return Math.max(0,+($('hpBasicRate')?.value)||0)}
+function contractKw(annualMax){const v=$('contractMode')?.value||'auto';return v==='auto'?Math.max(3,Math.ceil(annualMax-1e-9)):+v}
+/* cm: {months:Map(m→{u,mx,smx}), amax} → 고객 1명의 연간 기본요금 */
+function annualBasicFor(key,cm){if(!cm)return 0;let sum=0;const n=cm.months.size;
+ if(key==='g')return n*BASIC_KW.g*contractKw(cm.amax);
+ if(key==='t')return n*BASIC_KW.t*contractKw(cm.amax);
+ if(key==='p'){for(const [m,z] of cm.months)sum+=progBasic(m,z.u);return sum}
+ if(key==='o'){for(const z of cm.months.values())sum+=z.smx;return sum*hpBasicRate()}
+ return 0}
+function trackMonth(cm,m,v,sv){let z=cm.months.get(m);if(!z){z={u:0,mx:0,smx:0};cm.months.set(m,z)}z.u+=v;if(v>z.mx)z.mx=v;if(sv>z.smx)z.smx=sv;if(v>cm.amax)cm.amax=v}
 function calculateAnnual2025Sample(){
  const baseKey=$('baseTariff').value,scenarioKey=$('scenarioTariff').value,{progEff,touSuperFrac}=buildAnnual2025MonthParams();
- const custSet=new Set(),tot={u:0,su:0,g:0,p:0,t:0,o:0,smpBase:0,smpScenario:0,smpDecreaseEffect:0,smpIncreaseEffect:0},clock=new Map(),hourly=Array.from({length:24},()=>({b:0,s:0,n:0}));const custBills=new Map();
+ const custSet=new Set(),tot={u:0,su:0,g:0,p:0,t:0,o:0,smpBase:0,smpScenario:0,smpDecreaseEffect:0,smpIncreaseEffect:0},clock=new Map(),hourly=Array.from({length:24},()=>({b:0,s:0,n:0}));const custBills=new Map(),custMon=new Map();
  for(const r of RAW){
   if(r[1]!==2025)continue;
-  const [c,y,m,d,w]=r;custSet.add(c);const keyCM=c+'|'+m,pe=progEff.get(keyCM)||0,tf=touSuperFrac.get(keyCM)||0,gr=generalRate(m);let cb=custBills.get(c);if(!cb){cb={g:0,p:0,t:0,o:0};custBills.set(c,cb)}
+  const [c,y,m,d,w]=r;custSet.add(c);const keyCM=c+'|'+m,pe=progEff.get(keyCM)||0,tf=touSuperFrac.get(keyCM)||0,gr=generalRate(m);let cb=custBills.get(c);if(!cb){cb={g:0,p:0,t:0,o:0};custBills.set(c,cb)}let cm=custMon.get(c);if(!cm){cm={months:new Map(),amax:0};custMon.set(c,cm)}
   const vals=Array.from({length:24},(_,h)=>r[5+h]);const shifted=shiftDailyValues(vals);const useShift=scenarioKey==='o'&&shiftEnabled();
   for(let h=0;h<24;h++){
    const v=vals[h];if(v==null)continue;const sv=useShift?(shifted.values[h]==null?v:shifted.values[h]):v;
-   const hg=v*gr,hp=v*pe,ht=v*((1-tf)*touRate(m,h)+tf*736.2),ho=sv*cosyRate(m,h);tot.u+=v;tot.su+=sv;tot.g+=hg;tot.p+=hp;tot.t+=ht;tot.o+=ho;cb.g+=hg;cb.p+=hp;cb.t+=ht;cb.o+=ho;const sr=smpRate(2025,m,d,h);if(Number.isFinite(sr)){const dk=sv-v,effect=dk*sr;tot.smpBase+=v*sr;tot.smpScenario+=sv*sr;if(dk<0)tot.smpDecreaseEffect+=effect;else if(dk>0)tot.smpIncreaseEffect+=effect}
+   trackMonth(cm,m,v,sv);const hg=v*gr,hp=v*pe,ht=v*((1-tf)*touRate(m,h)+tf*736.2),ho=sv*cosyRate(m,h);tot.u+=v;tot.su+=sv;tot.g+=hg;tot.p+=hp;tot.t+=ht;tot.o+=ho;cb.g+=hg;cb.p+=hp;cb.t+=ht;cb.o+=ho;const sr=smpRate(2025,m,d,h);if(Number.isFinite(sr)){const dk=sv-v,effect=dk*sr;tot.smpBase+=v*sr;tot.smpScenario+=sv*sr;if(dk<0)tot.smpDecreaseEffect+=effect;else if(dk>0)tot.smpIncreaseEffect+=effect}
    const tk=`${m}-${d}-${h}`;let z=clock.get(tk);if(!z){z={b:0,s:0,n:0};clock.set(tk,z)}z.b+=v;z.s+=sv;z.n++;const hz=hourly[h];hz.b+=v;hz.s+=sv;hz.n++;
   }
  }
+ const basicOn=basicIncluded(),basicTot={g:0,p:0,t:0,o:0};let smxSum=0,monSum=0;
+ for(const [c,cm] of custMon){const cb=custBills.get(c);for(const k of ['g','p','t','o']){const b=annualBasicFor(k,cm);basicTot[k]+=b;if(basicOn){cb[k]+=b;tot[k]+=b}}for(const z of cm.months.values()){smxSum+=z.smx;monSum++}}
  const nCust=custSet.size||1,baseBill=tariffValue(tot,baseKey),scenarioBill=tariffValue(tot,scenarioKey);
  let basePeak=0,scenarioPeak=0;
  for(const z of clock.values()){if(!z.n)continue;basePeak=Math.max(basePeak,z.b/z.n);scenarioPeak=Math.max(scenarioPeak,z.s/z.n)}
- return {nCust,baseBill:baseBill/nCust,scenarioBill:scenarioBill/nCust,baseEnergy:tot.u/nCust,scenarioEnergy:tot.su/nCust,basePeak,scenarioPeak,baseSmp:tot.smpBase/nCust,scenarioSmp:tot.smpScenario/nCust,smpDecreaseEffect:tot.smpDecreaseEffect/nCust,smpIncreaseEffect:tot.smpIncreaseEffect/nCust,smpNetEffect:(tot.smpDecreaseEffect+tot.smpIncreaseEffect)/nCust,hourly:hourly.map(z=>({baseAnnual:z.b/nCust,scenarioAnnual:z.s/nCust,deltaAnnual:(z.s-z.b)/nCust})),cust:[...custBills.entries()].map(([c,b])=>({c,base:tariffValue(b,baseKey),scenario:tariffValue(b,scenarioKey)}))};
+ return {nCust,basicOn,baseBasic:basicTot[baseKey]/nCust,scenarioBasic:basicTot[scenarioKey]/nCust,avgMonthlyPeak:monSum?smxSum/monSum:NaN,baseBill:baseBill/nCust,scenarioBill:scenarioBill/nCust,baseEnergy:tot.u/nCust,scenarioEnergy:tot.su/nCust,basePeak,scenarioPeak,baseSmp:tot.smpBase/nCust,scenarioSmp:tot.smpScenario/nCust,smpDecreaseEffect:tot.smpDecreaseEffect/nCust,smpIncreaseEffect:tot.smpIncreaseEffect/nCust,smpNetEffect:(tot.smpDecreaseEffect+tot.smpIncreaseEffect)/nCust,hourly:hourly.map(z=>({baseAnnual:z.b/nCust,scenarioAnnual:z.s/nCust,deltaAnnual:(z.s-z.b)/nCust})),cust:[...custBills.entries()].map(([c,b])=>({c,base:tariffValue(b,baseKey),scenario:tariffValue(b,scenarioKey)}))};
 }
 function renderDeploymentEffects(){
  if(!$('householdEffectTable'))return;
@@ -1090,7 +1129,7 @@ function renderDeploymentEffects(){
  $('hhEnergyChange').textContent=(energyDelta>0?'+':'')+fmtKwh(energyDelta);$('hhEnergyChange').className='dv '+(energyDelta<0?'good':energyDelta>0?'bad':'');
  $('hhPeakSaving').textContent=fmtPower(peakSaving);$('hhPeakSaving').className='dv '+(peakSaving>0?'good':peakSaving<0?'bad':'');
  const rows=[
-  ['연간 전력량요금',fmtWon(x.baseBill),fmtWon(x.scenarioBill),fmtWon(billDelta),fmtPct(billPct),billDelta],
+  [x.basicOn?'연간 전기요금(기본+전력량)':'연간 전력량요금',fmtWon(x.baseBill),fmtWon(x.scenarioBill),fmtWon(billDelta),fmtPct(billPct),billDelta],
   ['연간 전력사용량',fmtKwh(x.baseEnergy),fmtKwh(x.scenarioEnergy),(energyDelta>0?'+':'')+fmtKwh(energyDelta),fmtPct(energyPct),energyDelta],
   ['연간 동시피크',fmtPower(x.basePeak),fmtPower(x.scenarioPeak),(peakDelta>0?'+':'')+fmtPower(peakDelta),fmtPct(peakPct),peakDelta]
  ];
@@ -1099,13 +1138,13 @@ function renderDeploymentEffects(){
  const target=Math.max(0,Math.min(200000,parseCommaNumber($('targetHouseholds').value))),part=Math.max(0,Math.min(100,+$('participationRate').value||0)),subs=Math.round(target*part/100),co2=Math.max(0,+$('co2Factor').value||0);
  renderHourlyUsageSummary(LAST_BY_HOUR,LAST_SCENARIO_KEY,x.hourly,subs);
  $('subsTop').textContent=subs.toLocaleString()+'가구';$('subsTopFormula').textContent=`${Math.round(target).toLocaleString()}가구 × ${part.toFixed(1)}%`;$('deployRefText').textContent=`${Math.round(target).toLocaleString()}가구 × ${part.toFixed(1)}% = ${subs.toLocaleString()}가구`;
- $('subscriberHouseholds').textContent=subs.toLocaleString()+'가구';$('subscriberFormula').textContent=`${Math.round(target).toLocaleString()}가구 × ${part.toFixed(1)}%`;
- const totBill=billSaving*subs,smpImpactHH=x.smpNetEffect,totSmpImpact=smpImpactHH*subs,totEnergy=energySaving*subs,totPeak=peakSaving*subs,totCo2=totEnergy*co2;
- const totKepco=(billDelta-smpImpactHH)*subs;$('totalKepcoImpact').textContent=fmtSignedEok(totKepco);$('totalKepcoImpact').className='dv '+(totKepco>0?'good':totKepco<0?'bad':'');
+ $s('subscriberHouseholds').textContent=subs.toLocaleString()+'가구';$s('subscriberFormula').textContent=`${Math.round(target).toLocaleString()}가구 × ${part.toFixed(1)}%`;
+ const totBill=billSaving*subs,smpImpactHH=x.smpNetEffect,totSmpImpact=smpImpactHH*subs,totEnergy=(Math.abs(energySaving*subs)<0.5?0:energySaving*subs),totPeak=peakSaving*subs,totCo2=totEnergy*co2;
+ const totKepco=(billDelta-smpImpactHH)*subs;$s('totalKepcoImpact').textContent=fmtSignedEok(totKepco);$s('totalKepcoImpact').className='dv '+(totKepco>0?'good':totKepco<0?'bad':'');
  renderHeroKpis(x,subs,target,part);
- $('totalBillSaving').textContent=fmtEokWon(totBill);$('totalBillSaving').className='dv '+(totBill>0?'good':totBill<0?'bad':'');$('totalSmpImpact').textContent=fmtEokWon(totSmpImpact);$('totalSmpImpact').className='dv '+(totSmpImpact<0?'good':totSmpImpact>0?'bad':'');
+ $s('totalBillSaving').textContent=fmtEokWon(totBill);$s('totalBillSaving').className='dv '+(totBill>0?'good':totBill<0?'bad':'');$s('totalSmpImpact').textContent=fmtEokWon(totSmpImpact);$s('totalSmpImpact').className='dv '+(totSmpImpact<0?'good':totSmpImpact>0?'bad':'');
  $('totalEnergySaving').textContent=fmtKwh(totEnergy);$('totalEnergySaving').className='dv '+(totEnergy>0?'good':totEnergy<0?'bad':'');
- $('totalPeakSaving').textContent=fmtPower(totPeak);$('totalPeakSaving').className='dv '+(totPeak>0?'good':totPeak<0?'bad':'');
+ $s('totalPeakSaving').textContent=fmtPower(totPeak);$s('totalPeakSaving').className='dv '+(totPeak>0?'good':totPeak<0?'bad':'');
  $('totalCo2Saving').textContent=fmtCo2Kg(totCo2);$('totalCo2Saving').className='dv '+(totCo2>0?'good':totCo2<0?'bad':'');
  const energyNearZero=Math.abs(energyDelta)<1e-7;
  $('deploymentNote').innerHTML=`2025년 ${x.nCust}개 고객 표본을 가구당 평균으로 환산한 뒤 가입가구수에 선형 확대함. SMP 기반 구입비 영향도 2025년 표본에서 시간별 사용량 변동분×해당 시각 SMP를 합산한 가구당 순 영향(${fmtWon(smpImpactHH)}/가구·년)을 가입가구수에 선형 확대함. ${energyNearZero?'<b>전력절감량 0kWh는 오류가 아니라, 같은 전력량을 다른 시간대로 이동했을 뿐 총 에너지사용량은 줄지 않았다는 의미임. 요금 절감과 피크 변화는 별도로 발생할 수 있으며, 고정 연평균 배출계수 기준 CO₂ 절감량도 0임.</b>':'전력사용량 변화에 입력한 CO₂ 배출계수를 곱해 배출량 변화를 산정함.'} CO₂ 계수 기본값 0.4149 kgCO₂/kWh는 2023년 소비단 전력 CO₂ 배출계수 기준이며 사용자가 수정 가능함.`;
@@ -1115,6 +1154,7 @@ function renderDeploymentEffects(){
 function fmtSignedEok(v){if(!Number.isFinite(v))return '-';let e=v/1e8;if(Math.abs(e)<0.05)e=0;return (e>0?'+':'')+e.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})+'억원'}
 function fmtSignedWon(v){if(!Number.isFinite(v))return '-';return (v>0.5?'+':'')+Math.round(v).toLocaleString('ko-KR')+'원'}
 function clsOf(v){return v>0?'good':v<0?'bad':''}
+function clsEok(v){return Math.abs(v)<5e6?'':clsOf(v)}
 function shiftRuleText(){if(!shiftEnabled())return '부하이전 없음';return shiftRules.map(r=>`${shiftGroupLabel(r.source)}→${shiftGroupLabel(r.dest)} ${Number(r.rate).toFixed(0)}%`).join(', ')}
 function renderHeroKpis(x,subs,target,part){
  if(!$('hkKepco'))return;
@@ -1137,7 +1177,7 @@ function renderHeroKpis(x,subs,target,part){
  const peak=(x.basePeak-x.scenarioPeak)*subs;$('hkPeak').textContent=fmtPower(peak);$('hkPeak').className='val '+clsOf(peak);
  $('hkPeakSub').textContent=`가구당 ${fmtPower(x.basePeak-x.scenarioPeak)} × 가입가구`;
  ['hkKepco','hkHH','hkCust','hkWin','hkRev','hkCost','hkRate','hkPeak'].forEach(kpiSplit);
- [['hkKepcoSub'],['hkHHSub'],['hkCustSub'],['hkCostSub'],['hkRateSub'],['hkPeakSub']].forEach(([i])=>{const e=$(i);if(e)delete e.dataset.base});
+ [['hkKepcoSub'],['hkHHSub'],['hkCustSub'],['hkWinSub'],['hkCostSub'],['hkRateSub'],['hkPeakSub']].forEach(([i])=>{const e=$(i);if(e)delete e.dataset.base});
  kpiDir('hkKepco',kepco,'한전 이익','한전 손실','재무 중립',5e6);
  kpiDir('hkHH',hhBenefit,'요금 절감','요금 증가','변화 없음');
  kpiDir('hkCust',hhBenefit*subs,'고객 이익','고객 부담','변화 없음',5e6);
@@ -1145,7 +1185,9 @@ function renderHeroKpis(x,subs,target,part){
  kpiDir('hkRev',revDelta,'수입 증가','수입 감소','변화 없음',5e6);
  kpiDir('hkCost',-costDelta,'구입비 절감','구입비 증가','변화 없음',5e6);
  kpiDir('hkPeak',peak,'피크 감소','피크 증가','변화 없음',0.005);
- $('heroBasis').textContent=`2025년 연간 · 가입 ${subs.toLocaleString('ko-KR')}가구 (보급 ${Math.round(target).toLocaleString('ko-KR')} × ${part.toFixed(1)}%) · ${TARIFF_NAMES[baseKey]} → ${TARIFF_NAMES[scenarioKey]} · 전력량요금 기준`;
+ $('heroBasis').textContent=`2025년 연간 · 가입 ${subs.toLocaleString('ko-KR')}가구 (보급 ${Math.round(target).toLocaleString('ko-KR')} × ${part.toFixed(1)}%) · ${TARIFF_NAMES[baseKey]} → ${TARIFF_NAMES[scenarioKey]} · ${x.basicOn?'전력량요금+기본요금':'전력량요금'} 기준`;
+ $('billScopeBadge').textContent=x.basicOn?'기본요금 포함 (연간 지표)':'전력량요금만 비교';
+ if($('hpBasicPreview'))$('hpBasicPreview').textContent=Number.isFinite(x.avgMonthlyPeak)?`월 최대수요 평균 ${x.avgMonthlyPeak.toFixed(2)}kW → 가구당 월 약 ${Math.round(x.avgMonthlyPeak*hpBasicRate()).toLocaleString('ko-KR')}원${x.basicOn?'':' (비교 범위에서 제외 중)'}`:'-';
  $('optBasis').innerHTML=`계산 기준: 2025년 ${x.nCust}가구 표본을 가입 <b>${subs.toLocaleString('ko-KR')}가구</b>로 확대 · 기준 요금제 <b>${TARIFF_NAMES[baseKey]}</b> · 부하이전 <b>${shiftRuleText()}</b> 고정(가격에 따른 추가 반응 미반영) · 일반시간 단가는 일반용(갑)Ⅰ 저압 계절 단가 · 보급 가정은 위 분석 조건의 ‘보급 확대 가정’에서 바꿀 수 있음`;
 }
 function kpiSplit(id){const el=$(id);if(!el)return;const t=el.textContent.trim(),m=t.match(/^([+\-−]?[\d,.]+(?:\s*\/\s*[\d,.]+)?)\s*(.*)$/);if(m)el.innerHTML=m[1]+(m[2]?`<small>${m[2]}</small>`:'')}
@@ -1159,35 +1201,41 @@ function annualComponents(hours){
  try{
   const baseKey=$('baseTariff').value,{progEff,touSuperFrac}=buildAnnual2025MonthParams(),cust=new Map();let Dk=0,Pk=0,moved=0,movedSrcSmp=0,movedDstSmp=0;
   for(const r of RAW){
-   if(r[1]!==2025)continue;const [c,y,m,d]=r;let z=cust.get(c);if(!z){z={c,B:0,N:0,D:0,P:0,dC:0};cust.set(c,z)}
+   if(r[1]!==2025)continue;const [c,y,m,d]=r;let z=cust.get(c);if(!z){z={c,B:0,N:0,D:0,P:0,dC:0,Bb:0,Mx:0,cm:{months:new Map(),amax:0}};cust.set(c,z)}
    const keyCM=c+'|'+m,pe=progEff.get(keyCM)||0,tf=touSuperFrac.get(keyCM)||0,gr=generalRate(m);
    const vals=Array.from({length:24},(_,h)=>r[5+h]),sh=shiftDailyValues(vals);
    for(let h=0;h<24;h++){const v=vals[h];if(v==null)continue;const sv=sh.values[h]==null?v:sh.values[h];
-    const br=baseKey==='p'?pe:baseKey==='t'?((1-tf)*touRate(m,h)+tf*736.2):gr;z.B+=v*br;
+    trackMonth(z.cm,m,v,sv);const br=baseKey==='p'?pe:baseKey==='t'?((1-tf)*touRate(m,h)+tf*736.2):gr;z.B+=v*br;
     const st=cosyHours[h],amt=sv*gr;if(st==='disc'){z.D+=amt;Dk+=sv}else if(st==='peak'){z.P+=amt;Pk+=sv}else z.N+=amt;
     const sr=smpRate(2025,m,d,h);if(Number.isFinite(sr)){const dk=sv-v;z.dC+=dk*sr;if(dk<0){moved+=-dk;movedSrcSmp+=-dk*sr}else if(dk>0)movedDstSmp+=dk*sr}}
   }
+  const basicOn=basicIncluded();for(const z of cust.values()){if(basicOn){z.Bb=annualBasicFor(baseKey,z.cm);let mx=0;for(const q of z.cm.months.values())mx+=q.smx;z.Mx=mx}delete z.cm}
   const list=[...cust.values()],sum=k=>list.reduce((a,z)=>a+z[k],0);
-  return {list,n:list.length,B:sum('B'),N:sum('N'),D:sum('D'),P:sum('P'),dC:sum('dC'),Dk,Pk,moved,srcSmp:moved?movedSrcSmp/moved:NaN,dstSmp:moved?movedDstSmp/moved:NaN};
+  return {list,n:list.length,basicOn,B:sum('B'),N:sum('N'),D:sum('D'),P:sum('P'),dC:sum('dC'),Bb:sum('Bb'),Mx:sum('Mx'),Dk,Pk,moved,srcSmp:moved?movedSrcSmp/moved:NaN,dstSmp:moved?movedDstSmp/moved:NaN};
  }finally{cosyHours=saved}
 }
 const OPT_DMAX=0.9,OPT_UMAX=2.0;
-/* 목표(원, 가입자 합계)를 맞추는 할인율 d·인상률 u 중 '요금이 오르는 가구의 부담 합계 최소 → 단가 조정 폭(할인·인상으로 바뀌는 요금액) 최소' 조합 */
-function solvePrices(comp,targetWon,scale){
- const S0=comp.N+comp.D+comp.P-comp.B-comp.dC,Kt=targetWon/scale;
- const kAt=(d,u)=>(S0-d*comp.D+u*comp.P)*scale;
- const evalAt=(d,u)=>{let losers=0,loss=0,minB=Infinity,minC='';for(const z of comp.list){const b=z.B-(z.N+z.D*(1-d)+z.P*(1+u));if(b<-0.5){losers++;loss+=-b}if(b<minB){minB=b;minC=z.c}}return {d,u,losers,loss:loss*scale,minB,minC,k:kAt(d,u),dist:(d*comp.D+u*comp.P)*scale,cust:(comp.B-(comp.N+comp.D*(1-d)+comp.P*(1+u)))*scale}};
+/* 목표(원, 가입자 합계)를 맞추는 할인율 d·인상률 u·기본요금 b 중 '요금이 오르는 가구의 부담 합계 + 요금 조정 폭(할인·인상·기본요금으로 바뀌는 요금액)'이 가장 작은 조합 */
+function solvePrices(comp,targetWon,scale,bOpts){
+ const Kt=targetWon/scale,bRef=comp.Mx>1e-9?comp.Bb/comp.Mx:0;bOpts=(comp.Mx>1e-9&&bOpts&&bOpts.length)?bOpts:[hpBasicRate()];
+ const S0b=b=>comp.N+comp.D+comp.P+b*comp.Mx-comp.B-comp.Bb-comp.dC;
+ const kAt=(d,u,b)=>(S0b(b)-d*comp.D+u*comp.P)*scale;
+ const evalAt=(d,u,b)=>{let losers=0,loss=0,minB=Infinity,minC='';for(const z of comp.list){const bb=(z.B+z.Bb)-(z.N+z.D*(1-d)+z.P*(1+u)+b*z.Mx);if(bb<-0.5){losers++;loss+=-bb}if(bb<minB){minB=bb;minC=z.c}}
+  return {d,u,b,losers,loss:loss*scale,minB,minC,k:kAt(d,u,b),dist:(d*comp.D+u*comp.P+Math.abs(b-bRef)*comp.Mx)*scale}};
  const cands=[];
- for(let i=0;i<=900;i++){const d=i/1000;let u;
-  if(comp.P>1e-9)u=(Kt-S0+d*comp.D)/comp.P;else{ if(Math.abs(S0-d*comp.D-Kt)>Math.abs(comp.D)*0.0006)continue;u=0}
-  if(u<-1e-9||u>OPT_UMAX+1e-9)continue;cands.push(evalAt(d,Math.max(0,u)))}
- /* 경계점(인상 0% 또는 할인 0%)은 격자와 별도로 정확히 넣는다 */
- if(comp.D>1e-9){const d0=(S0-Kt)/comp.D;if(d0>=0&&d0<=OPT_DMAX)cands.push(evalAt(d0,0))}
- if(comp.P>1e-9){const u0=(Kt-S0)/comp.P;if(u0>=0&&u0<=OPT_UMAX)cands.push(evalAt(0,u0))}
- const kMax=kAt(0,comp.P>1e-9?OPT_UMAX:0),kMin=kAt(OPT_DMAX,0);
- if(!cands.length){const hi=targetWon>kMax;const r=hi?evalAt(0,comp.P>1e-9?OPT_UMAX:0):evalAt(OPT_DMAX,0);r.infeasible=hi?'high':'low';return {best:r,cands:[r],kMax,kMin}}
- const best=cands.slice().sort((a,b)=>Math.round(a.loss/1e4)-Math.round(b.loss/1e4)||a.dist-b.dist||a.losers-b.losers)[0];cands.sort((a,b)=>a.d-b.d);
- return {best,cands,kMax,kMin,evalAt};
+ for(const b of bOpts){const S0=S0b(b);
+  for(let i=0;i<=450;i++){const d=i/500;let u;
+   if(comp.P>1e-9)u=(Kt-S0+d*comp.D)/comp.P;else{if(Math.abs(S0-d*comp.D-Kt)>Math.abs(comp.D)*0.0012)continue;u=0}
+   if(u<-1e-9||u>OPT_UMAX+1e-9)continue;cands.push(evalAt(d,Math.max(0,u),b))}
+  if(comp.D>1e-9){const d0=(S0-Kt)/comp.D;if(d0>=0&&d0<=OPT_DMAX)cands.push(evalAt(d0,0,b))}
+  if(comp.P>1e-9){const u0=(Kt-S0)/comp.P;if(u0>=0&&u0<=OPT_UMAX)cands.push(evalAt(0,u0,b))}
+ }
+ const bHi=Math.max(...bOpts),bLo=Math.min(...bOpts);
+ const kMax=kAt(0,comp.P>1e-9?OPT_UMAX:0,bHi),kMin=kAt(OPT_DMAX,0,bLo);
+ if(!cands.length){const hi=targetWon>kMax;const r=hi?evalAt(0,comp.P>1e-9?OPT_UMAX:0,bHi):evalAt(OPT_DMAX,0,bLo);r.infeasible=hi?'high':'low';return {best:r,cands:[r],kMax,kMin,bRef}}
+ const best=cands.slice().sort((a,b)=>Math.round((a.loss+a.dist)/1e4)-Math.round((b.loss+b.dist)/1e4)||a.loss-b.loss||a.losers-b.losers)[0];
+ const line=cands.filter(c=>Math.abs(c.b-best.b)<1e-6).sort((a,b)=>a.d-b.d);
+ return {best,cands:line.length>1?line:cands,kMax,kMin,evalAt,bRef};
 }
 function hoursFromSmp(nDisc,nPeak){const avg=smpHourAvg(),order=[...Array(24).keys()].sort((a,b)=>avg[a]-avg[b]),hrs=Array(24).fill('normal');order.slice(0,nDisc).forEach(h=>hrs[h]='disc');order.slice().reverse().filter(h=>hrs[h]==='normal').slice(0,nPeak).forEach(h=>hrs[h]='peak');return hrs}
 function hoursText(hrs,st){const ranges=[];let a=null;for(let h=0;h<=24;h++){const on=h<24&&hrs[h]===st;if(on&&a===null)a=h;if(!on&&a!==null){ranges.push([a,h]);a=null}}return ranges.length?ranges.map(([x,y])=>String(x).padStart(2,'0')+'~'+String(y).padStart(2,'0')+'시').join(', '):'없음'}
@@ -1201,45 +1249,50 @@ function runOptimizer(){
  const targetEok=+$('optTarget').value||0,targetWon=targetEok*1e8,keep=$('optMode').value==='price';
  const curHours=cosyHours.slice(),curComp=annualComponents(curHours),scale=subs/curComp.n;
  const hours=keep?curHours:hoursFromSmp(+$('optDiscN').value,+$('optPeakN').value);
- const comp=keep?curComp:annualComponents(hours),sol=solvePrices(comp,targetWon,scale),best=sol.best;
- const curSol=keep?null:solvePrices(curComp,targetWon,scale);
+ const optB=$('optBasic').value==='opt'&&basicIncluded(),bOpts=optB?Array.from({length:151},(_,i)=>i*100):[hpBasicRate()];
+ const comp=keep?curComp:annualComponents(hours),sol=solvePrices(comp,targetWon,scale,bOpts),best=sol.best;
+ const curSol=keep?null:solvePrices(curComp,targetWon,scale,bOpts);
  // 0.1% 단위로 맞춘 뒤 인상률을 다시 맞춰 목표 오차를 줄인다
- let d=Math.round(best.d*1000)/1000,u=best.u;if(!best.infeasible&&comp.P>1e-9){const S0=comp.N+comp.D+comp.P-comp.B-comp.dC;u=(targetWon/scale-S0+d*comp.D)/comp.P}u=Math.max(0,Math.min(OPT_UMAX,Math.round(u*1000)/1000));
+ const bApplied=Math.round(best.b/10)*10;let d=Math.round(best.d*10000)/10000,u=best.u;if(!best.infeasible&&comp.P>1e-9){const S0=comp.N+comp.D+comp.P+bApplied*comp.Mx-comp.B-comp.Bb-comp.dC;u=(targetWon/scale-S0+d*comp.D)/comp.P}u=Math.max(0,Math.min(OPT_UMAX,Math.round(u*10000)/10000));
+ if(!best.infeasible&&u===0&&comp.D>1e-9){const S0=comp.N+comp.D+comp.P+bApplied*comp.Mx-comp.B-comp.Bb-comp.dC;const dx=(S0-targetWon/scale)/comp.D;if(dx>=0&&dx<=OPT_DMAX)d=Math.round(dx*10000)/10000}
  // 적용
- cosyHours=hours.slice();$('cosyPriceMode').value='pct';$('discountPct').value=(d*100).toFixed(1);$('upliftPct').value=(u*100).toFixed(1);
+ cosyHours=hours.slice();$('cosyPriceMode').value='pct';$('hpBasicRate').value=String(bApplied);$('discountPct').value=String(+(d*100).toFixed(2));$('upliftPct').value=String(+(u*100).toFixed(2));
  renderTariffStrip();updatePriceModeUI();updateShiftUI();calculate();
  const x=calculateAnnual2025Sample(),hhB=x.baseBill-x.scenarioBill,kepco=(-hhB-x.smpNetEffect)*subs,custTot=hhB*subs,win=x.cust.filter(c=>c.scenario<c.base-0.5).length;
- renderOptResult({targetWon,keep,hours,comp,sol,best,d,u,curComp,curSol,curHours,kepco,custTot,win,n:x.cust.length,subs,scale,x});
+ renderOptResult({targetWon,keep,hours,comp,sol,best,d,u,b:bApplied,optB,curComp,curSol,curHours,kepco,custTot,win,n:x.cust.length,subs,scale,x});
 }
 function renderOptResult(o){
- const {targetWon,keep,hours,comp,sol,best,d,u,curComp,curSol,curHours,kepco,custTot,win,n,subs,scale}=o;
+ const {targetWon,keep,hours,comp,sol,best,d,u,b,optB,curComp,curSol,curHours,kepco,custTot,win,n,subs,scale,x}=o;
  const avg=smpHourAvg(),mx=Math.max(...avg),mn=Math.min(...avg);
  const discP=comp.Dk?comp.D/comp.Dk*(1-d):NaN,peakP=comp.Pk?comp.P/comp.Pk*(1+u):NaN;
  const sD=bandSmp(hours,'disc'),sP=bandSmp(hours,'peak'),sN=bandSmp(hours,'normal');
  const costSave=-comp.dC*scale;
  let h='<div class="opt-head">';
- h+=`<div class="opt-chip"><div class="ol">적용 후 한전 재무영향</div><div class="ov ${clsOf(kepco)}">${fmtSignedEok(kepco)}</div><div class="os">목표 ${fmtSignedEok(targetWon)} · 오차 ${fmtSignedEok(kepco-targetWon)}</div></div>`;
- h+=`<div class="opt-chip"><div class="ol">고객 편익 (가입자 합계)</div><div class="ov ${clsOf(custTot)}">${fmtSignedEok(custTot)}</div><div class="os">편익 가구 ${win}/${n} · 가구당 ${fmtSignedWon(custTot/subs)}</div></div>`;
+ h+=`<div class="opt-chip"><div class="ol">적용 후 한전 재무영향</div><div class="ov ${clsEok(kepco)}">${fmtSignedEok(kepco)}</div><div class="os">목표 ${fmtSignedEok(targetWon)} · 오차 ${fmtSignedEok(kepco-targetWon)}</div></div>`;
+ h+=`<div class="opt-chip"><div class="ol">고객 편익 (가입자 합계)</div><div class="ov ${clsEok(custTot)}">${fmtSignedEok(custTot)}</div><div class="os">편익 가구 ${win}/${n} · 가구당 ${fmtSignedWon(custTot/subs)}</div></div>`;
  h+=`<div class="opt-chip"><div class="ol">할인시간 · 할인율</div><div class="ov">${(d*100).toFixed(1)}%</div><div class="os">${hoursText(hours,'disc')} · 약 ${fmtRate(discP)}</div></div>`;
  h+=`<div class="opt-chip"><div class="ol">인상시간 · 인상률</div><div class="ov">${(u*100).toFixed(1)}%</div><div class="os">${hoursText(hours,'peak')}${Number.isFinite(peakP)?' · 약 '+fmtRate(peakP):''}</div></div>`;
+ if(comp.basicOn&&comp.Mx>0)h+=`<div class="opt-chip"><div class="ol">기본요금 (월 최대수요 kW당)</div><div class="ov">${Math.round(b).toLocaleString('ko-KR')}원</div><div class="os">가구당 월평균 약 ${Math.round(b*comp.Mx/comp.n/12).toLocaleString('ko-KR')}원 · 기준 요금제 환산 ${Math.round(sol.bRef).toLocaleString('ko-KR')}원/kW</div></div>`;
  h+='</div><div class="opt-why">';
  if(best.infeasible){h+=`<div class="why warnbox"><b class="t">목표를 그대로 맞출 수는 없습니다</b>할인율 0~${OPT_DMAX*100}%, 인상률 0~${OPT_UMAX*100}% 범위에서 이 시간대로 낼 수 있는 한전 재무영향은 <b>${fmtSignedEok(sol.kMin)} ~ ${fmtSignedEok(sol.kMax)}</b>입니다. 목표에 가장 가까운 조합을 적용했습니다. ${best.infeasible==='high'?'인상시간 수를 늘리거나 보급 가구를 늘리면 범위가 넓어집니다.':'할인시간 수를 늘리면 범위가 넓어집니다.'}</div>`}
  // 1. 원리
- h+=`<div class="why"><b class="t">① 목표가 정해지면 고객 몫의 크기도 정해집니다</b>한전 재무영향 = 판매수입 변화 − 전력구입비 변화이고, 고객 편익 = −판매수입 변화입니다. 그래서 <b>고객 편익 합계 = 전력구입비 절감액 − 목표 재무영향</b>이 됩니다. 이번 조건에서는 구입비 절감 ${fmtSignedEok(costSave).replace('+','')} − 목표 ${fmtSignedEok(targetWon)} = 고객 편익 <b>${fmtSignedEok(costSave-targetWon)}</b>입니다. 따라서 최적화는 (가) 구입비 절감이 가장 큰 시간대를 고르고, (나) 그 몫을 나눌 때 요금이 오르는 가구의 부담이 가장 작은 단가를 고르는 두 단계로 이뤄집니다.</div>`;
+ h+=`<div class="why"><b class="t">① 목표가 정해지면 고객 몫의 크기도 정해집니다</b>한전 재무영향 = 판매수입 변화 − 전력구입비 변화이고, 고객 편익 = −판매수입 변화입니다. 그래서 <b>고객 편익 합계 = 전력구입비 절감액 − 목표 재무영향</b>이 됩니다. 이번 조건에서는 구입비 절감 ${fmtSignedEok(costSave).replace('+','')} − 목표 ${fmtSignedEok(targetWon)} = 고객 편익 <b>${fmtSignedEok(costSave-targetWon)}</b>입니다. 따라서 최적화는 (가) 구입비 절감이 가장 큰 시간대를 고르고, (나) 그 몫을 나눌 때 요금이 오르는 가구의 부담이 작고 현행 요금에서 덜 벗어나는 단가를 고르는 두 단계로 이뤄집니다.</div>`;
  // 2. 시간대
  let bars='<div class="smp-bars">'+avg.map((v,hh)=>`<i class="${hours[hh]==='disc'?'disc':hours[hh]==='peak'?'peak':''}" style="height:${Math.max(8,(v-mn*0.9)/(mx-mn*0.9)*100)}%" title="${hh}시 평균 SMP ${v.toFixed(1)}원/kWh"></i>`).join('')+'</div><div class="smp-axis">'+avg.map((v,hh)=>`<span>${hh}</span>`).join('')+'</div>';
  if(keep){h+=`<div class="why"><b class="t">② 시간대: 현재 설정 유지</b>요청에 따라 시간대는 그대로 두고 단가만 계산했습니다. 할인시간 평균 SMP ${sD.toFixed(1)}원/kWh, 인상시간 ${Number.isFinite(sP)?sP.toFixed(1)+'원/kWh':'없음'}, 일반시간 ${sN.toFixed(1)}원/kWh입니다.${bars}<span class="mini">막대: 2025년 제주 시간별 평균 SMP · <span style="color:#2563eb">■</span> 할인 <span style="color:#dc2626">■</span> 인상</span></div>`}
  else{const curSave=-curComp.dC*scale,gain=costSave-curSave;
-  h+=`<div class="why"><b class="t">② 시간대: SMP가 가장 싼 ${hours.filter(x=>x==='disc').length}시간을 할인, 가장 비싼 ${hours.filter(x=>x==='peak').length}시간을 인상</b>할인시간은 부하이전으로 사용량이 모이는 시간이므로, <b>전력 구입단가(SMP)가 가장 낮은 시간</b>일수록 같은 양을 옮겨도 구입비가 많이 줄어듭니다. 2025년 제주 SMP 평균은 할인시간 <b>${sD.toFixed(1)}원</b>, 일반시간 ${sN.toFixed(1)}원, 인상시간 <b>${Number.isFinite(sP)?sP.toFixed(1)+'원':'없음'}</b>/kWh입니다. 옮겨지는 사용량의 출발 시간 평균 SMP는 ${Number.isFinite(comp.srcSmp)?comp.srcSmp.toFixed(1):'-'}원, 도착 시간은 ${Number.isFinite(comp.dstSmp)?comp.dstSmp.toFixed(1):'-'}원으로 kWh당 약 ${Number.isFinite(comp.srcSmp-comp.dstSmp)?(comp.srcSmp-comp.dstSmp).toFixed(1):'-'}원을 아낍니다. 현재 시간대(할인 ${hoursText(curHours,'disc')})보다 구입비 절감이 <b>${fmtSignedEok(gain)}</b> 크고, 같은 목표에서 그만큼 고객 편익이 커집니다.${bars}<span class="mini">막대: 2025년 제주 시간별 평균 SMP · <span style="color:#2563eb">■</span> 할인 <span style="color:#dc2626">■</span> 인상</span></div>`}
+  h+=`<div class="why"><b class="t">② 시간대: SMP가 가장 싼 ${hours.filter(x=>x==='disc').length}시간을 할인, 가장 비싼 ${hours.filter(x=>x==='peak').length}시간을 인상</b>할인시간은 부하이전으로 사용량이 모이는 시간이므로, <b>전력 구입단가(SMP)가 가장 낮은 시간</b>일수록 같은 양을 옮겨도 구입비가 많이 줄어듭니다. 2025년 제주 SMP 평균은 할인시간 <b>${sD.toFixed(1)}원</b>, 일반시간 ${sN.toFixed(1)}원, 인상시간 <b>${Number.isFinite(sP)?sP.toFixed(1)+'원':'없음'}</b>/kWh입니다. 옮겨지는 사용량의 출발 시간 평균 SMP는 ${Number.isFinite(comp.srcSmp)?comp.srcSmp.toFixed(1):'-'}원, 도착 시간은 ${Number.isFinite(comp.dstSmp)?comp.dstSmp.toFixed(1):'-'}원으로 kWh당 약 ${Number.isFinite(comp.srcSmp-comp.dstSmp)?(comp.srcSmp-comp.dstSmp).toFixed(1):'-'}원을 아낍니다. ${Math.abs(gain)<5e6?'현재 시간대가 이미 이 기준에 맞는 배치입니다.':`현재 시간대(할인 ${hoursText(curHours,'disc')})보다 구입비 절감이 <b>${fmtSignedEok(gain)}</b> 크고, 같은 목표에서 그만큼 고객 편익이 커집니다.`}${bars}<span class="mini">막대: 2025년 제주 시간별 평균 SMP · <span style="color:#2563eb">■</span> 할인 <span style="color:#dc2626">■</span> 인상</span></div>`}
  // 3. 단가
  if(!best.infeasible){
   const uTxt=u<0.0005?'인상 없이 할인만으로 목표를 맞출 수 있어 인상률은 0%로 두었습니다. 인상시간 사용이 많은 가구의 부담이 늘지 않고, 이 경우 인상시간 구분은 요금에 영향을 주지 않습니다.':(d<0.0005?'할인을 주면 그만큼 인상 폭이 커져야 하므로, 할인 없이 인상만으로 목표를 맞추는 쪽이 요금 변화 폭이 가장 작습니다.':`인상률 ${(u*100).toFixed(1)}%는 목표 재무영향을 정확히 맞추도록 할인율에 맞춰 계산한 값입니다.`);
-  h+=`<div class="why"><b class="t">③ 단가: 요금이 오르는 가구의 부담이 가장 작고, 현행 단가에서 가장 덜 벗어나는 조합</b>목표를 맞추는 할인율·인상률 조합은 여러 개이고, 어느 조합이든 고객 편익 합계는 같습니다(①). 다만 가구마다 사용 시간이 달라 누가 이익·손해를 보는지는 조합마다 다릅니다. 그래서 표본 ${n}가구 각각의 연간 요금을 계산해 먼저 <b>요금이 오르는 가구들의 부담 합계가 가장 작은</b> 조합을 찾고, 그중에서 <b>할인·인상 폭이 가장 작은</b>(일반용 단가에서 가장 덜 벗어나 요금 충격이 작은) 조합을 골랐습니다. 이 조합에서 ${n}가구 중 <b>${win}가구</b>의 요금이 내려가고, ${best.losers?`요금이 오르는 ${best.losers}가구의 부담은 가입자 기준 연 ${fmtEokWon(best.loss)}, 가장 불리한 가구(${best.minC})는 연 ${fmtSignedWon(best.minB)}입니다.`:`요금이 오르는 가구는 없습니다. 가장 적게 혜택을 받는 가구(${best.minC})도 연 ${fmtSignedWon(best.minB)} 절감합니다.`} ${uTxt}</div>`;
+  h+=`<div class="why"><b class="t">③ 단가: 요금이 오르는 가구의 부담과 요금 변화 폭을 함께 가장 작게 하는 조합</b>목표를 맞추는 할인율·인상률 조합은 여러 개이고, 어느 조합이든 고객 편익 합계는 같습니다(①). 다만 가구마다 사용 시간이 달라 누가 이익·손해를 보는지는 조합마다 다릅니다. 그래서 표본 ${n}가구 각각의 연간 요금을 계산해 <b>요금이 오르는 가구들의 부담 합계</b>와 <b>현행 요금에서 바뀌는 폭</b>(할인·인상·기본요금 조정으로 바뀌는 요금액)을 더한 값이 가장 작은 조합을 골랐습니다. 부담만 줄이려 하면 표본 몇 가구에 맞춘 극단적인 단가가 나오기 쉬워, 요금 충격이 작은 쪽을 함께 따졌습니다. 이 조합에서 ${n}가구 중 <b>${win}가구</b>의 요금이 내려가고, ${best.losers?`요금이 오르는 ${best.losers}가구의 부담은 가입자 기준 연 ${fmtEokWon(best.loss)}, 가장 불리한 가구(${best.minC})는 연 ${fmtSignedWon(best.minB)}입니다.`:`요금이 오르는 가구는 없습니다. 가장 적게 혜택을 받는 가구(${best.minC})도 연 ${fmtSignedWon(best.minB)} 절감합니다.`} ${uTxt}</div>`;
   // 대안표
-  const cs=sol.cands;if(cs.length>1&&sol.evalAt){const picks=[0,.25,.5,.75,1].map(f=>cs[Math.round(f*(cs.length-1))]);const uniq=[];for(const c of [...picks,best])if(!uniq.some(q=>Math.abs(q.d-c.d)<1e-6))uniq.push(c);uniq.sort((a,b)=>a.d-b.d);
-   h+='<div class="opt-alt"><div class="mini" style="margin-bottom:4px">같은 목표를 맞추는 다른 조합과 비교</div><div class="tablewrap"><table><thead><tr><th>할인율</th><th>인상률</th><th>요금이 내려가는 가구</th><th>오르는 가구 부담 합계</th><th>가장 불리한 가구</th><th>단가 조정 폭</th></tr></thead><tbody>'+uniq.map(c=>`<tr class="${c===best?'chosen':''}"><td>${(c.d*100).toFixed(1)}%${c===best?' ✓':''}</td><td>${(c.u*100).toFixed(1)}%</td><td>${n-c.losers} / ${n}</td><td class="${c.loss>0?'bad':''}">${fmtEokWon(c.loss)}</td><td class="${clsOf(c.minB)}">${fmtSignedWon(c.minB)} (${c.minC})</td><td>${fmtEokWon(c.dist)}</td></tr>`).join('')+'</tbody></table></div></div>'}
+  const cs=sol.cands;if(cs.length>1&&sol.evalAt){const picks=[0,.25,.5,.75,1].map(f=>cs[Math.round(f*(cs.length-1))]);const uniq=[];for(const c of [...picks,best])if(!uniq.some(q=>Math.abs(q.d-c.d)<1e-6&&Math.abs(q.b-c.b)<1e-6))uniq.push(c);uniq.sort((a,b)=>a.d-b.d);
+   h+='<div class="opt-alt"><div class="mini" style="margin-bottom:4px">같은 목표를 맞추는 다른 조합과 비교</div><div class="tablewrap"><table><thead><tr><th>할인율</th><th>인상률</th>'+(comp.basicOn&&comp.Mx>0?'<th>기본요금</th>':'')+'<th>요금이 내려가는 가구</th><th>오르는 가구 부담 합계</th><th>가장 불리한 가구</th><th>단가 조정 폭</th></tr></thead><tbody>'+uniq.map(c=>`<tr class="${c===best?'chosen':''}"><td>${(c.d*100).toFixed(1)}%${c===best?' ✓':''}</td><td>${(c.u*100).toFixed(1)}%</td>${comp.basicOn&&comp.Mx>0?`<td>${Math.round(c.b).toLocaleString('ko-KR')}원</td>`:''}<td>${n-c.losers} / ${n}</td><td class="${c.loss>0?'bad':''}">${fmtEokWon(c.loss)}</td><td class="${clsOf(c.minB)}">${fmtSignedWon(c.minB)} (${c.minC})</td><td>${fmtEokWon(c.dist)}</td></tr>`).join('')+'</tbody></table></div></div>'}
  }
- h+=`<div class="why" style="border-left-color:#94a3b8"><b class="t">계산 가정</b>2025년 표본 ${n}가구의 시간별 실측 사용량을 가입 ${subs.toLocaleString('ko-KR')}가구로 선형 확대 · 전력량요금만 비교(기본요금·기후환경요금·연료비조정요금 제외) · 부하이전 규칙(${shiftRuleText()})은 고정, 가격 수준에 따른 추가 반응은 반영하지 않음 · 전력구입비는 2025년 제주 시각별 SMP로 계산하고 수요 이동에 따른 SMP 변화는 없다고 가정 · 할인율 0~${OPT_DMAX*100}%, 인상률 0~${OPT_UMAX*100}% 범위에서 탐색.</div>`;
+ if(comp.basicOn&&comp.Mx>0){const avgPk=comp.Mx/comp.n/12;
+  h+=`<div class="why"><b class="t">④ 기본요금: 월 최대수요 kW당 ${Math.round(b).toLocaleString('ko-KR')}원</b>매달 가장 많이 쓴 1시간의 사용량(가구 평균 약 ${avgPk.toFixed(2)}kW)에 단가를 곱합니다. 기준 요금제(${TARIFF_NAMES[$('baseTariff').value]})의 기본요금을 같은 최대수요 kW당으로 환산하면 <b>${Math.round(sol.bRef).toLocaleString('ko-KR')}원</b>입니다. ${optB?`기본요금도 0~15,000원 범위에서 할인율·인상률과 함께 찾았고, ③과 같은 원칙(오르는 가구의 부담 + 요금 변화 폭 최소)으로 정했습니다. ${Math.abs(b-sol.bRef)<60?'기준 요금제와 같은 수준이 유지되어, 기본요금은 고객 부담을 바꾸지 않고 구조만 최대수요 기준으로 바뀝니다.':b>sol.bRef?'기준보다 높게 정해져, 사용이 한 시간에 몰리는 가구가 더 부담하는 대신 전력량요금을 덜 올려도 목표를 맞춥니다.':'기준보다 낮게 정해져, 고정 부담을 줄이고 그만큼을 전력량요금에서 회수합니다.'}`:'기본요금은 현재 입력값으로 고정하고 할인율·인상률만 찾았습니다.'} 기본요금을 계약전력 기준에서 월 최대수요 기준으로 바꾸면 가구별 유불리가 갈립니다. 매달 최대수요가 계약전력에 가까운 가구는 부담이 늘고, 최대수요가 낮은 달이 많은 가구는 줄어듭니다. 최대수요 기반 기본요금은 할인시간에 사용이 한꺼번에 몰려 생기는 새 피크를 억제하는 신호가 되지만, 이 시뮬레이터는 가격에 따른 사용 변화를 반영하지 않아 피크 감소 효과는 계산에 포함하지 않았습니다.</div>`}
+ h+=`<div class="why" style="border-left-color:#94a3b8"><b class="t">계산 가정</b>2025년 표본 ${n}가구의 시간별 실측 사용량을 가입 ${subs.toLocaleString('ko-KR')}가구로 선형 확대 · ${comp.basicOn?'전력량요금+기본요금 비교(2026.4.16 시행 요금표, 일반용·주택용 TOU 계약전력은 분석 조건의 가정 적용 · 기후환경요금·연료비조정요금 제외)':'전력량요금만 비교(기본요금·기후환경요금·연료비조정요금 제외)'} · 부하이전 규칙(${shiftRuleText()})은 고정, 가격 수준에 따른 추가 반응은 반영하지 않음 · 전력구입비는 2025년 제주 시각별 SMP로 계산하고 수요 이동에 따른 SMP 변화는 없다고 가정 · 할인율 0~${OPT_DMAX*100}%, 인상률 0~${OPT_UMAX*100}% 범위에서 탐색.</div>`;
  h+='</div>';
  $('optResult').innerHTML=h;$('optResult').className='opt-result on';
 }
@@ -1257,7 +1310,8 @@ function setup(){
  $('targetHouseholds').addEventListener('input',()=>syncTarget(false));$('targetHouseholds').addEventListener('blur',()=>syncTarget(false));$('targetHouseholdsSlider').addEventListener('input',()=>syncTarget(true));
  const syncPart=(fromSlider=false)=>{if(fromSlider)$('participationRate').value=(+$('participationRateSlider').value||0).toFixed(1);else{const v=Math.max(0,Math.min(100,+$('participationRate').value||0));$('participationRate').value=v.toFixed(1);$('participationRateSlider').value=v}renderDeploymentEffects()};
  $('participationRate').addEventListener('input',()=>syncPart(false));$('participationRateSlider').addEventListener('input',()=>syncPart(true));$('co2Factor').addEventListener('input',renderDeploymentEffects);
- $('resetScenario').onclick=()=>{$('cosyPriceMode').value='pct';$('discountPct').value='51.0';$('upliftPct').value='50.0';$('fixedDiscRate').value='';$('fixedNormalRate').value='';$('fixedPeakRate').value='';$('loadShiftMode').value='on';resetCosyHours();resetShiftRules();renderTariffStrip();updatePriceModeUI();updateShiftUI();fillOptCounts();syncOptMode();$('optResult').className='opt-result';calculate()};
+ $('resetScenario').onclick=()=>{$('cosyPriceMode').value='pct';$('discountPct').value='51.0';$('upliftPct').value='50.0';$('fixedDiscRate').value='';$('fixedNormalRate').value='';$('fixedPeakRate').value='';$('hpBasicRate').value='6160';$('loadShiftMode').value='on';resetCosyHours();resetShiftRules();renderTariffStrip();updatePriceModeUI();updateShiftUI();fillOptCounts();syncOptMode();$('optResult').className='opt-result';calculate()};
+ for(const id of ['billScope','contractMode'])$(id).addEventListener('change',calculate);$('hpBasicRate').addEventListener('input',calculate);
  fillOptCounts();syncOptMode();$('optMode').addEventListener('change',syncOptMode);$('optRun').addEventListener('click',runOptimizer);
  $('exportCsv').onclick=exportCsv;updateCoverage();calculate();
 }
