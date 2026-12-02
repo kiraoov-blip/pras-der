@@ -690,6 +690,11 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 .opt-why .why .smp-bars{background:#fff;border-radius:8px;padding:6px 6px 0}
 
 /* v35: 단계별 안내 구성 */
+body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-main td,.g-main th{word-break:keep-all;overflow-wrap:break-word}
+.nb{white-space:nowrap}
+.cust-why{background:#eef4ff;border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.65;color:var(--navy);margin-bottom:10px}
+.cust-sub{font-size:14px;font-weight:800;color:var(--navy);margin:2px 0 8px}
+#customerAnnualTable{min-width:560px}
 .sum-bar{position:sticky;top:0;z-index:60;background:rgba(243,246,250,.97);border-bottom:1px solid #e2e5ea;backdrop-filter:blur(4px)}
 .sum-in{max-width:1480px;margin:0 auto;padding:9px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sum-label{display:flex;flex-direction:column;gap:1px;min-width:180px;font-size:12px;color:#64748b}.sum-label b{font-size:12px;letter-spacing:.06em;color:#2168df}
@@ -1026,7 +1031,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 </div>
 <div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">월별 기준안·시나리오 비교<span class="fold-hint">펼치기</span></h2><div class="chartbox"><canvas id="monthlyChart"></canvas></div><div class="legend"><span id="legendBase" style="color:#475569">기준안</span><span id="legendScenario" style="color:#0f766e">시나리오</span></div></div><div class="grid two">
 <div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">주택용 TOU · 계절/요일별 분석<span class="fold-hint">펼치기</span></h2><div class="note" style="margin-bottom:8px">제주 주택용 TOU의 시간대 구분은 요일에 따라 달라지지 않음. 아래 표는 동일 요금체계를 실제 사용량 기준으로 계절·요일별 분해한 결과임.</div><div class="tablewrap" style="max-height:420px"><table id="touBreakTable"><thead><tr><th>계절</th><th>요일</th><th>사용량</th><th>TOU 요금</th><th>평균단가</th></tr></thead><tbody></tbody></table></div></div>
-<div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">고객별 기준안·시나리오 비교<span class="fold-hint">펼치기</span></h2><div class="actions" style="margin-bottom:9px"><button id="exportCsv">분석결과 CSV 내보내기</button></div><div class="tablewrap" style="max-height:420px"><table id="customerTable"><thead><tr><th>고객ID</th><th>사용량</th><th>기준요금</th><th>시나리오요금</th><th>증감액</th><th>증감률</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">고객별 기준안·시나리오 비교<span class="fold-hint">펼치기</span></h2><div class="cust-why" id="custWhy"></div><div class="cust-sub">① 선택 기간 · 전력량요금 기준</div><div class="actions" style="margin-bottom:9px"><button id="exportCsv">분석결과 CSV 내보내기</button></div><div class="tablewrap" style="max-height:420px"><table id="customerTable"><thead><tr><th>고객ID</th><th>사용량</th><th>기준요금</th><th>시나리오요금</th><th>증감액</th><th>증감률</th></tr></thead><tbody></tbody></table></div><div id="custAnnualWrap"><div class="cust-sub" style="margin-top:14px">② 2025년 연간 · 전력량요금 + 기본요금 기준 (맨 위 결과와 같은 기준)</div><div class="tablewrap" style="max-height:420px"><table id="customerAnnualTable"><thead><tr><th>고객ID</th><th>기준 연간요금</th><th>시나리오 연간요금</th><th>증감액</th><th>증감률</th></tr></thead><tbody></tbody></table></div></div></div>
 </div>
 <div class="panel"><h2>분석 기준 및 해석</h2>
 <div class="interpret-list">
@@ -1094,7 +1099,7 @@ function cosyMult(h){const d=Math.max(0,Math.min(100,+$('discountPct').value||0)
 function nonnegInput(id,fallback){const raw=$(id).value.trim();if(raw==='')return fallback;const v=Number(raw);return Number.isFinite(v)&&v>=0?v:fallback}
 function cosyRate(m,h){const gr=generalRate(m);if($('cosyPriceMode').value==='fixed'){if(isDiscountHour(h))return nonnegInput('fixedDiscRate',gr);if(isPeakHour(h))return nonnegInput('fixedPeakRate',gr);return nonnegInput('fixedNormalRate',gr)}return gr*cosyMult(h)}
 function weightedGeneralRateForState(state){let weighted=0,usage=0;for(const r of RAW){if(!matchFilters(r))continue;const m=r[2],gr=generalRate(m);for(let h=0;h<24;h++){if(cosyHours[h]!==state)continue;const v=r[5+h];if(v==null||!Number.isFinite(+v)||+v<=0)continue;weighted+=(+v)*gr;usage+=+v}}return usage>0?weighted/usage:NaN}
-function updatePctRatePreview(){const d=Math.max(0,Math.min(100,+$('discountPct').value||0)),u=Math.max(0,+$('upliftPct').value||0),fmt=x=>Number.isFinite(x)?x.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1}):'-';const discBase=weightedGeneralRateForState('disc'),peakBase=weightedGeneralRateForState('peak');const discRate=Number.isFinite(discBase)?discBase*(1-d/100):NaN,peakRate=Number.isFinite(peakBase)?peakBase*(1+u/100):NaN;$('discountRatePreview').textContent='사용량 가중평균 적용단가 · '+fmt(discRate)+' 원/kWh';$('upliftRatePreview').textContent='사용량 가중평균 적용단가 · '+fmt(peakRate)+' 원/kWh'}
+function updatePctRatePreview(){const d=Math.max(0,Math.min(100,+$('discountPct').value||0)),u=Math.max(0,+$('upliftPct').value||0),fmt=x=>Number.isFinite(x)?x.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1}):'-';const discBase=weightedGeneralRateForState('disc'),peakBase=weightedGeneralRateForState('peak');const discRate=Number.isFinite(discBase)?discBase*(1-d/100):NaN,peakRate=Number.isFinite(peakBase)?peakBase*(1+u/100):NaN;$('discountRatePreview').innerHTML='<span>사용량 가중평균 적용단가 · <span class="nb">'+fmt(discRate)+'원/kWh</span></span>';$('upliftRatePreview').innerHTML='<span>사용량 가중평균 적용단가 · <span class="nb">'+fmt(peakRate)+'원/kWh</span></span>'}
 function updatePriceModeUI(){const fixed=$('cosyPriceMode').value==='fixed';$('pctRateControls').style.display=fixed?'none':'grid';$('fixedRateControls').style.display=fixed?'grid':'none';$('pctPriceNote').style.display=fixed?'none':'inline';$('fixedPriceNote').style.display=fixed?'inline':'none';$('peakHours').value=summarizeHours('peak');updatePctRatePreview()}
 function progBill(m,kwh){const summer=[7,8].includes(m),b1=summer?300:200,b2=summer?450:400;let x=kwh,b=0,a=Math.min(x,b1);b+=a*120;x-=a;if(x>0){a=Math.min(x,b2-b1);b+=a*214.6;x-=a}if(x>0){if([1,2,7,8,12].includes(m)){a=Math.min(x,Math.max(0,1000-b2));b+=a*307.3;x-=a;if(x>0)b+=x*736.2}else b+=x*307.3}return b}
 function matchFilters(r, ignoreWeekday=false){const [c,y,m,d,w]=r;const Y=$('year').value,M=$('month').value,C=$('customer').value,S=$('season').value,W=$('weekday').value;if(Y!=='all'&&+Y!==y)return false;if(M!=='all'&&+M!==m)return false;if(C!=='all'&&C!==c)return false;if(S!=='all'&&seasonOf(m)!==S)return false;if(!ignoreWeekday&&W!=='all'){if(W==='weekday'&&w>4)return false;if(W==='weekend'&&w<5)return false;if(/^[0-6]$/.test(W)&&+W!==w)return false}return true}
@@ -1371,7 +1376,7 @@ function renderHeroKpis(x,subs,target,part){
  renderGuided(x,subs,kepco,hhBenefit,win,n);
  $('heroBasis').textContent=`2025년 연간 · 가입 ${subs.toLocaleString('ko-KR')}가구 (보급 ${Math.round(target).toLocaleString('ko-KR')} × ${part.toFixed(1)}%) · ${TARIFF_NAMES[baseKey]} → ${TARIFF_NAMES[scenarioKey]} · ${x.basicOn?'전력량요금+기본요금':'전력량요금'} 기준`;
  $('billScopeBadge').textContent=x.basicOn?'기본요금 포함 (연간 지표)':'전력량요금만 비교';
- if($('hpBasicPreview'))$('hpBasicPreview').textContent=Number.isFinite(x.avgMonthlyPeak)?`월 최대수요 평균 ${x.avgMonthlyPeak.toFixed(2)}kW → 가구당 월 약 ${Math.round(x.avgMonthlyPeak*hpBasicRate()).toLocaleString('ko-KR')}원${x.basicOn?'':' (비교 범위에서 제외 중)'}`:'-';
+ if($('hpBasicPreview'))$('hpBasicPreview').innerHTML=Number.isFinite(x.avgMonthlyPeak)?`<span>월 최대수요 평균 <span class="nb">${x.avgMonthlyPeak.toFixed(2)}kW</span> → <span class="nb">가구당 월 약 ${Math.round(x.avgMonthlyPeak*hpBasicRate()).toLocaleString('ko-KR')}원</span>${x.basicOn?'':' (비교 범위에서 제외 중)'}</span>`:'-';
  $('optBasis').innerHTML=`계산 기준: 2025년 ${x.nCust}가구 표본을 가입 <b>${subs.toLocaleString('ko-KR')}가구</b>로 확대 · 기준 요금제 <b>${TARIFF_NAMES[baseKey]}</b> · 부하이전 <b>${shiftRuleText()}</b> 고정(가격에 따른 추가 반응 미반영) · 일반시간 단가는 일반용(갑)Ⅰ 저압 계절 단가 · 보급 가정은 1단계 ‘보급 규모’에서 바꿀 수 있음`;
 }
 function kpiSplit(id){const el=$(id);if(!el)return;const t=el.textContent.trim(),m=t.match(/^([+\-−]?[\d,.]+(?:\s*\/\s*[\d,.]+)?)\s*(.*)$/);if(m)el.innerHTML=m[1]+(m[2]?`<small>${m[2]}</small>`:'')}
@@ -1408,7 +1413,17 @@ function renderGuided(x,subs,kepco,hhBenefit,win,n){
  const pTxt=Math.abs(peakChg)<0.005?'동시피크는 변하지 않습니다':peakChg>0?`할인시간에 사용이 몰려 <b>동시피크가 ${fmtPower(peakChg)} 늘어납니다</b>`:`<b>동시피크가 ${fmtPower(-peakChg)} 줄어듭니다</b>`;
  $('resultStory').innerHTML=`${TARIFF_SHORT[scenarioKey]}로 ${subs.toLocaleString('ko-KR')}가구가 가입하면 ${cTxt}, ${kTxt}(판매수입 ${fmtSignedEok(revD)}, 전력구입비 ${fmtSignedEok(costD)}). ${losers===0?`표본 <b>${n}가구 모두 요금이 내려갑니다</b>.`:win===0?`표본 <b>${n}가구 모두 요금이 오릅니다</b>.`:`표본 ${n}가구 중 <b>${win}가구는 요금이 내려가고, ${losers}가구는 오릅니다</b>.`} ${pTxt}.`;
  const sn=$('snShift');if(sn)sn.textContent=shiftEnabled()?shiftRules.map(r=>`${Number(r.rate).toFixed(0)}% 이동`).join(' · '):'부하이전 없음';
- renderBasicWhy();
+ renderBasicWhy();renderCustAnnual(x);
+}
+
+function renderCustAnnual(x){
+ const box=$('custWhy'),tb=document.querySelector('#customerAnnualTable tbody'),wrap=$('custAnnualWrap');if(!box||!tb)return;
+ const rows=x.cust.slice().sort((a,b)=>a.c.localeCompare(b.c)),win=rows.filter(c=>c.scenario<c.base-0.5).length,n=rows.length;
+ tb.innerHTML=rows.map(c=>{const d=c.scenario-c.base,pc=c.base?d/c.base*100:0,cl=d<-0.5?'good':d>0.5?'bad':'';return `<tr><td>${c.c}</td><td>${Math.round(c.base).toLocaleString('ko-KR')}원</td><td>${Math.round(c.scenario).toLocaleString('ko-KR')}원</td><td class="${cl}">${d>0?'+':''}${Math.round(d).toLocaleString('ko-KR')}원</td><td class="${cl}">${pc>0?'+':''}${pc.toFixed(1)}%</td></tr>`}).join('');
+ const sel=($('season')?.value&&$('season').value!=='all')||($('customer')?.value&&$('customer').value!=='all');
+ box.innerHTML=x.basicOn
+  ?`표 ①은 ${sel?'선택한 기간·고객의 ':''}<b>전력량요금만</b> 비교하고, 표 ②는 맨 위 결과와 같이 <b>2025년 1년 치 전력량요금 + 기본요금</b>을 비교합니다. 기본요금 방식이 바뀌면(계약전력 기준 → 월 최대수요 기준) 가구마다 유불리가 달라서, 표 ①에서는 모두 절감이어도 표 ②에서는 일부 가구 요금이 오를 수 있습니다. 표 ② 기준으로 <b>${n}가구 중 ${win}가구 절감</b>입니다.`
+  :`비교 범위가 ‘전력량요금만’이라 표 ②도 전력량요금 기준입니다. 표 ②는 맨 위 결과와 같은 2025년 1년 치 기준이고, 표 ①은 ${sel?'선택한 기간·고객':'선택 기간'} 기준입니다. 표 ② 기준 <b>${n}가구 중 ${win}가구 절감</b>.`;
 }
 function renderBasicWhy(){
  const box=$('basicWhy');if(!box||!RAW.length)return;
