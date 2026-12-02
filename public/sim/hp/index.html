@@ -117,19 +117,19 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 .dashboard-shell{grid-template-columns:minmax(300px,25%) minmax(0,1fr);gap:16px}
 .settings-pane{max-height:calc(100vh - 24px)}
 .dashboard-footer{margin-left:calc(25% + 16px)}
-.results-pane>.cosy-settings,.results-pane>.shift-settings{width:100%;min-width:0;padding:15px 16px}
-.results-pane>.cosy-settings .controls{grid-template-columns:repeat(4,minmax(0,1fr))}
-.results-pane>.cosy-settings #fixedRateControls{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.results-pane>.cosy-settings #fixedRateControls .field:last-child{grid-column:auto}
-.results-pane>.cosy-settings .tariff-row,.results-pane>.shift-settings .tariff-row{grid-template-columns:110px minmax(0,1fr)}
-.results-pane>.cosy-settings .tariff-strip,.results-pane>.shift-settings .tariff-strip{grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
-.results-pane>.cosy-settings .hour{height:42px}
-.results-pane>.cosy-settings .hour .hn{font-size:10px}
-.results-pane>.cosy-settings .hour .hs{font-size:9px;display:block}
-.results-pane>.shift-settings .shift-controls{grid-template-columns:repeat(4,minmax(0,1fr))}
-.results-pane>.shift-settings .sliderpair{grid-template-columns:92px minmax(0,1fr)}
-.results-pane>.shift-settings .source-hour{height:37px;font-size:10px}
-.results-pane>.shift-settings .shift-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.results-pane .cosy-settings,.results-pane .shift-settings{width:100%;min-width:0;padding:15px 16px}
+.results-pane .cosy-settings .controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+.results-pane .cosy-settings #fixedRateControls{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.results-pane .cosy-settings #fixedRateControls .field:last-child{grid-column:auto}
+.results-pane .cosy-settings .tariff-row,.results-pane .shift-settings .tariff-row{grid-template-columns:110px minmax(0,1fr)}
+.results-pane .cosy-settings .tariff-strip,.results-pane .shift-settings .tariff-strip{grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
+.results-pane .cosy-settings .hour{height:42px}
+.results-pane .cosy-settings .hour .hn{font-size:10px}
+.results-pane .cosy-settings .hour .hs{font-size:9px;display:block}
+.results-pane .shift-settings .shift-controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+.results-pane .shift-settings .sliderpair{grid-template-columns:92px minmax(0,1fr)}
+.results-pane .shift-settings .source-hour{height:37px;font-size:10px}
+.results-pane .shift-settings .shift-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
 .analysis-result-heading{margin-top:2px;padding-top:4px;border-top:1px solid #e2e8f0}
 .settings-pane .analysis-settings .controls{grid-template-columns:1fr}
 .settings-pane .analysis-settings .field:nth-child(7){grid-column:auto}
@@ -137,25 +137,25 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 @media(max-width:1280px){
  .dashboard-shell{grid-template-columns:minmax(290px,28%) minmax(0,1fr)}
  .dashboard-footer{margin-left:calc(28% + 16px)}
- .results-pane>.cosy-settings .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
- .results-pane>.shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
- .results-pane>.cosy-settings .hour .hs{display:none}
+ .results-pane .cosy-settings .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .results-pane .shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .results-pane .cosy-settings .hour .hs{display:none}
 }
 @media(max-width:980px){
  .dashboard-shell{grid-template-columns:1fr}
  .dashboard-footer{margin-left:0}
  .settings-pane .analysis-settings .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
- .results-pane>.cosy-settings .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
- .results-pane>.shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .results-pane .cosy-settings .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .results-pane .shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
- .settings-pane .analysis-settings .controls,.results-pane>.cosy-settings .controls,.results-pane>.shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .results-pane>.cosy-settings .tariff-row,.results-pane>.shift-settings .tariff-row{grid-template-columns:1fr;gap:4px}
- .results-pane>.cosy-settings .tariff-row-label,.results-pane>.shift-settings .tariff-row-label{text-align:left}
- .results-pane>.shift-settings .shift-summary{grid-template-columns:1fr}
+ .settings-pane .analysis-settings .controls,.results-pane .cosy-settings .controls,.results-pane .shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .results-pane .cosy-settings .tariff-row,.results-pane .shift-settings .tariff-row{grid-template-columns:1fr;gap:4px}
+ .results-pane .cosy-settings .tariff-row-label,.results-pane .shift-settings .tariff-row-label{text-align:left}
+ .results-pane .shift-settings .shift-summary{grid-template-columns:1fr}
 }
 @media(max-width:520px){
- .settings-pane .analysis-settings .controls,.results-pane>.cosy-settings .controls,.results-pane>.shift-settings .shift-controls,.results-pane>.cosy-settings #fixedRateControls{grid-template-columns:1fr!important}
+ .settings-pane .analysis-settings .controls,.results-pane .cosy-settings .controls,.results-pane .shift-settings .shift-controls,.results-pane .cosy-settings #fixedRateControls{grid-template-columns:1fr!important}
 }
 
 
@@ -171,13 +171,13 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 }
 
 /* 2) Give the fixed baseline label enough room so tariff names are never clipped. */
-.results-pane>.cosy-settings .tariff-row,
-.results-pane>.shift-settings .tariff-row{
+.results-pane .cosy-settings .tariff-row,
+.results-pane .shift-settings .tariff-row{
   grid-template-columns:minmax(168px,190px) minmax(0,1fr)!important;
   gap:10px;
 }
-.results-pane>.cosy-settings .tariff-row-label,
-.results-pane>.shift-settings .tariff-row-label{
+.results-pane .cosy-settings .tariff-row-label,
+.results-pane .shift-settings .tariff-row-label{
   white-space:normal!important;
   overflow:visible!important;
   text-overflow:unset!important;
@@ -201,18 +201,18 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 #customerTable{min-width:680px}
 
 @media(max-width:1180px){
-  .results-pane>.cosy-settings .tariff-row,
-  .results-pane>.shift-settings .tariff-row{
+  .results-pane .cosy-settings .tariff-row,
+  .results-pane .shift-settings .tariff-row{
     grid-template-columns:minmax(150px,175px) minmax(0,1fr)!important;
   }
 }
 @media(max-width:760px){
-  .results-pane>.cosy-settings .tariff-row,
-  .results-pane>.shift-settings .tariff-row{
+  .results-pane .cosy-settings .tariff-row,
+  .results-pane .shift-settings .tariff-row{
     grid-template-columns:1fr!important;
   }
-  .results-pane>.cosy-settings .tariff-row-label,
-  .results-pane>.shift-settings .tariff-row-label{
+  .results-pane .cosy-settings .tariff-row-label,
+  .results-pane .shift-settings .tariff-row-label{
     text-align:left;
   }
   #touBreakTable,#customerTable{min-width:620px}
@@ -221,8 +221,8 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 
 /* v12: TOU band labels + load-band summary + bill-effect decomposition */
 .hour .tb{font-size:8px;line-height:1;font-weight:800;opacity:.82;margin-top:1px}
-.results-pane>.cosy-settings .hour{height:48px!important}
-.results-pane>.cosy-settings .hour .tb{display:block}
+.results-pane .cosy-settings .hour{height:48px!important}
+.results-pane .cosy-settings .hour .tb{display:block}
 .effect-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
 .effect-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:10px 11px;min-width:0}
 .effect-stat .el{font-size:12.5px;color:#64748b}
@@ -251,8 +251,8 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 #hourlyChangeTable th:nth-child(n+3),#hourlyDeploymentTable th:nth-child(n+3){width:20%}
 @media(max-width:1180px){.load-band-split{grid-template-columns:1fr}.load-band-box h4{font-size:14px}}
 .effect-note{margin-top:8px}
-@media(max-width:1280px){.results-pane>.cosy-settings .hour{height:44px!important}.results-pane>.cosy-settings .hour .tb{font-size:8px}}
-@media(max-width:760px){.results-pane>.cosy-settings .hour{height:36px!important}.results-pane>.cosy-settings .hour .tb{font-size:6.5px}.effect-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1280px){.results-pane .cosy-settings .hour{height:44px!important}.results-pane .cosy-settings .hour .tb{font-size:8px}}
+@media(max-width:760px){.results-pane .cosy-settings .hour{height:36px!important}.results-pane .cosy-settings .hour .tb{font-size:6.5px}.effect-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.effect-summary{grid-template-columns:1fr}}
 
 
@@ -348,15 +348,15 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 .hourly-scroll{max-height:300px!important}
 
 /* Scenario blocks can use the full page width as well. */
-.results-pane>.cosy-settings .controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.results-pane>.shift-settings .shift-controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.results-pane>.cosy-settings .tariff-row,
-.results-pane>.shift-settings .tariff-row{grid-template-columns:minmax(180px,210px) minmax(0,1fr)!important}
-.results-pane>.cosy-settings .hour{height:50px!important}
-.results-pane>.cosy-settings .hour .hn{font-size:11px!important}
-.results-pane>.cosy-settings .hour .hs{font-size:9.5px!important}
-.results-pane>.cosy-settings .hour .tb{font-size:9px!important}
-.results-pane>.shift-settings .source-hour{height:40px!important;font-size:11px!important}
+.results-pane .cosy-settings .controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.results-pane .shift-settings .shift-controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.results-pane .cosy-settings .tariff-row,
+.results-pane .shift-settings .tariff-row{grid-template-columns:minmax(180px,210px) minmax(0,1fr)!important}
+.results-pane .cosy-settings .hour{height:50px!important}
+.results-pane .cosy-settings .hour .hn{font-size:11px!important}
+.results-pane .cosy-settings .hour .hs{font-size:9.5px!important}
+.results-pane .cosy-settings .hour .tb{font-size:9px!important}
+.results-pane .shift-settings .source-hour{height:40px!important;font-size:11px!important}
 
 @media(max-width:1380px){
   .settings-pane .analysis-settings .controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -364,23 +364,23 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 }
 @media(max-width:980px){
   .settings-pane .analysis-settings .controls{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  .results-pane>.cosy-settings .controls{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  .results-pane>.shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .results-pane .cosy-settings .controls{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .results-pane .shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .results-pane .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .load-band-split{grid-template-columns:1fr!important}
 }
 @media(max-width:760px){
   .settings-pane .analysis-settings .controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .settings-pane .rates-settings .rategrid{grid-template-columns:1fr!important}
-  .results-pane>.cosy-settings .controls,
-  .results-pane>.shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .results-pane>.cosy-settings .tariff-row,
-  .results-pane>.shift-settings .tariff-row{grid-template-columns:1fr!important}
+  .results-pane .cosy-settings .controls,
+  .results-pane .shift-settings .shift-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .results-pane .cosy-settings .tariff-row,
+  .results-pane .shift-settings .tariff-row{grid-template-columns:1fr!important}
 }
 @media(max-width:520px){
   .settings-pane .analysis-settings .controls,
-  .results-pane>.cosy-settings .controls,
-  .results-pane>.shift-settings .shift-controls{grid-template-columns:1fr!important}
+  .results-pane .cosy-settings .controls,
+  .results-pane .shift-settings .shift-controls{grid-template-columns:1fr!important}
   .results-pane .kpis{grid-template-columns:1fr!important}
 }
 
@@ -477,7 +477,7 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
   .rate-inline-grid .rates{font-size:13px!important;line-height:1.5!important}
 
   /* Scenario controls: do not squeeze labels and values into the same narrow line. */
-  .results-pane>.cosy-settings .controls,.results-pane>.shift-settings .shift-controls{grid-template-columns:1fr!important}
+  .results-pane .cosy-settings .controls,.results-pane .shift-settings .shift-controls{grid-template-columns:1fr!important}
   .rate-input-row{grid-template-columns:1fr!important;gap:5px!important}
   .rate-preview{font-size:13px!important;min-height:34px!important}
   .shift-master-row,.shift-rule-grid{grid-template-columns:1fr!important}
@@ -486,13 +486,13 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
   .shift-rule .sliderpair{grid-template-columns:80px minmax(0,1fr)!important}
 
   /* 24-hour tariff bars: 12x2 rather than 24 tiny columns. */
-  .results-pane>.cosy-settings .tariff-row,.results-pane>.shift-settings .tariff-row{grid-template-columns:1fr!important;gap:5px!important}
-  .results-pane>.cosy-settings .tariff-row-label,.results-pane>.shift-settings .tariff-row-label{text-align:left!important;font-size:13px!important;line-height:1.35!important}
-  .results-pane>.cosy-settings .tariff-strip,.results-pane>.shift-settings .tariff-strip{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:3px!important}
-  .results-pane>.cosy-settings .hour{height:42px!important;border-radius:4px!important}
-  .results-pane>.cosy-settings .hour .hn{font-size:10px!important}
-  .results-pane>.cosy-settings .hour .hs{font-size:8.5px!important;display:block!important}
-  .results-pane>.cosy-settings .hour .tb{font-size:8px!important;display:block!important}
+  .results-pane .cosy-settings .tariff-row,.results-pane .shift-settings .tariff-row{grid-template-columns:1fr!important;gap:5px!important}
+  .results-pane .cosy-settings .tariff-row-label,.results-pane .shift-settings .tariff-row-label{text-align:left!important;font-size:13px!important;line-height:1.35!important}
+  .results-pane .cosy-settings .tariff-strip,.results-pane .shift-settings .tariff-strip{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:3px!important}
+  .results-pane .cosy-settings .hour{height:42px!important;border-radius:4px!important}
+  .results-pane .cosy-settings .hour .hn{font-size:10px!important}
+  .results-pane .cosy-settings .hour .hs{font-size:8.5px!important;display:block!important}
+  .results-pane .cosy-settings .hour .tb{font-size:8px!important;display:block!important}
   .source-hour{height:34px!important;font-size:10px!important}
   .hourlegend,.legendline{gap:8px!important;font-size:12px!important}
 
@@ -540,8 +540,8 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 
 @media(max-width:480px){
   .settings-pane .analysis-settings .analysis-grid-v24{grid-template-columns:1fr!important}
-  .results-pane>.cosy-settings .tariff-strip,.results-pane>.shift-settings .tariff-strip{grid-template-columns:repeat(8,minmax(0,1fr))!important}
-  .results-pane>.cosy-settings .hour{height:44px!important}
+  .results-pane .cosy-settings .tariff-strip,.results-pane .shift-settings .tariff-strip{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+  .results-pane .cosy-settings .hour{height:44px!important}
   .results-pane .kpis{grid-template-columns:1fr!important}
   .effect-summary{grid-template-columns:1fr!important}
   .summary-tabs{width:100%}
@@ -646,7 +646,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 
 .basic-inline-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.6fr);gap:12px;align-items:end}
 .basic-note{align-self:center;margin:0}
-.results-pane>.cosy-settings .controls.hp-basic-row,.hp-basic-row{grid-template-columns:minmax(0,1fr) minmax(0,3fr)!important;align-items:center}
+.results-pane .cosy-settings .controls.hp-basic-row,.hp-basic-row{grid-template-columns:minmax(0,1fr) minmax(0,3fr)!important;align-items:center}
 .hp-basic-note{margin:0}
 .opt-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.62fr) minmax(0,.62fr) minmax(0,.75fr) auto}
 .deployment-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end}
@@ -655,7 +655,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 .deployment-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media(max-width:1180px){.basic-inline-grid{grid-template-columns:1fr 1fr}.basic-note{grid-column:1/-1}.opt-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.basic-inline-grid,.hp-basic-row,.deployment-controls,.deployment-kpis{grid-template-columns:1fr!important}}
-@media(max-width:760px){.results-pane>.cosy-settings .controls.hp-basic-row{grid-template-columns:1fr!important}}
+@media(max-width:760px){.results-pane .cosy-settings .controls.hp-basic-row{grid-template-columns:1fr!important}}
 
 .guide-panel{border-color:#c7d7f2}
 .guide-lead{background:#eef4ff;border:1px solid #c7d7f2;border-radius:12px;padding:12px 14px;line-height:1.65;font-size:14px;color:#1f2430}
@@ -688,35 +688,83 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 .opt-why .why.warnbox{background:#fff6e0}
 .opt-why .why.basis{background:#f3f4f6}
 .opt-why .why .smp-bars{background:#fff;border-radius:8px;padding:6px 6px 0}
+
+/* v35: 단계별 안내 구성 */
+.sum-bar{position:sticky;top:0;z-index:60;background:rgba(243,246,250,.97);border-bottom:1px solid #e2e5ea;backdrop-filter:blur(4px)}
+.sum-in{max-width:1480px;margin:0 auto;padding:9px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sum-label{display:flex;flex-direction:column;gap:1px;min-width:180px;font-size:12px;color:#64748b}.sum-label b{font-size:12px;letter-spacing:.06em;color:#2168df}
+.sum-best{color:#087f68;font-weight:700}
+.sum-grid{flex:1 1 620px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sum-k{background:#eef4ff;border:1px solid #c7d7f2;border-radius:12px;padding:7px 12px;display:flex;flex-direction:column;min-width:0}
+.sk-l{font-size:12px;font-weight:700;color:#676c77}.sk-v{font-size:18px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-v small{font-size:12px;font-weight:700;margin-left:4px}.sk-v .up{color:var(--good)}.sk-v .dn{color:var(--bad)}
+.sum-go{height:40px;font-weight:700}
+.g-wrap{padding-top:14px!important}
+.g-main{display:flex!important;flex-direction:column!important;gap:16px!important}
+.step-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.step-btn{height:auto!important;min-height:58px;display:flex;gap:10px;align-items:center;padding:9px 12px!important;border-radius:14px!important;border:1px solid #e2e5ea!important;background:#fff!important;text-align:left;color:var(--navy)!important}
+.step-btn .sn{flex:none;width:30px;height:30px;border-radius:50%;background:#e9eef5;color:#475569;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.step-btn .st{display:flex;flex-direction:column;gap:1px;min-width:0}.step-btn .st b{font-size:15px}.step-btn .st small{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step-btn.active{border:2px solid #2168df!important;background:#eef4ff!important}.step-btn.active .sn{background:#2168df;color:#fff}
+.step-btn.done .sn{background:#087f68;color:#fff}
+.step-sec{display:none;flex-direction:column;gap:16px}.step-sec.active{display:flex}
+.step-head{display:flex;flex-direction:column;gap:3px;margin-top:4px}.step-no{font-size:13px;font-weight:800;color:#2168df}
+.step-title{margin:0;font-size:24px;font-weight:800;color:var(--navy);letter-spacing:-.03em}.step-desc{margin:0;font-size:14px;color:#64748b;line-height:1.55}
+.step-nav-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:4px}.step-nav-bottom button{height:44px;padding:0 18px;font-size:15px;font-weight:700}
+.d-tabs{display:inline-flex;gap:6px;background:#e9eef5;border-radius:14px;padding:5px;align-self:flex-start}
+.d-tab{height:42px!important;border:0!important;border-radius:10px!important;padding:0 18px!important;font-size:15px;font-weight:800;background:transparent!important;color:#475569!important}
+.d-tab.active{background:#fff!important;color:#12385f!important;box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.tab-pane{display:none;flex-direction:column;gap:16px}.tab-pane.active{display:flex}
+.g-card h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q{width:22px;height:22px!important;border-radius:50%!important;border:1px solid #c7d7f2!important;background:#eef4ff!important;color:#2168df!important;font-size:12px;font-weight:800;padding:0!important;cursor:help}
+.g-tariff{grid-template-columns:minmax(0,1fr)!important;margin-top:10px}
+.g-range{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.result-story{background:#eef4ff;border-color:#c7d7f2;font-size:16px;line-height:1.75;color:var(--navy)}
+.tariff-bars{display:flex;flex-direction:column;gap:9px}
+.tb-row{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.tb-bar{height:14px;border-radius:7px;background:#eef1f5;position:relative;overflow:hidden}.tb-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.tb-tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px}.tb-best{color:#087f68;background:#ecfdf5}.tb-base{color:#475569;background:#f1f5f9}
+.basic-why{margin-top:10px;background:#f7faff;border:1px solid #dbe5f3;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:9px}
+.basic-why .bw-t{font-size:15px;font-weight:800;color:var(--navy)}
+.bw-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bw-c{background:#fff;border-radius:12px;padding:10px 12px;min-width:0}.bw-c .l{font-size:12.5px;font-weight:750;color:#676c77}.bw-c .v{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-.03em}.bw-c .v small{font-size:12px;color:#717782;margin-left:3px}.bw-c .s{font-size:12px;color:#7c828d}
+.rule-sentence{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;line-height:1.8}
+.rule-sentence select,.rule-sentence input[type=number]{height:38px!important;width:auto!important;font-size:14.5px!important}
+.rule-sentence input[type=number]{width:78px!important;text-align:right}
+.rule-sentence input[type=range]{width:140px}
+@media(max-width:1100px){.step-btn .st small{display:none}.g-range{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){.sum-in{padding:8px 12px}.sum-label{min-width:0;flex-basis:100%}.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:100%}.sum-go{display:none}
+.step-nav{display:flex;overflow-x:auto;padding-bottom:4px}.step-btn{min-width:150px;flex:none}.step-btn .st small{display:block}
+.g-range{grid-template-columns:repeat(2,minmax(0,1fr))!important}.bw-cards{grid-template-columns:1fr}.tb-row{grid-template-columns:1fr auto}.tb-row .tb-bar{grid-column:1/-1;order:3}
+.step-title{font-size:21px}.rule-sentence{font-size:14.5px}.rule-sentence select{width:100%!important}}
 </style>
 </head>
 <body>
 <header><h1>히트펌프 요금분석 시뮬레이터(PRAS - Heatpump)</h1><p>Pricing and Revenue Analysis Simulator - Heatpump</p></header>
-<div class="wrap"><div class="dashboard-shell"><aside class="settings-pane"><div class="pane-heading">분석 조건</div><div class="panel settings-card analysis-settings">
+<div class="sum-bar" id="sumBar"><div class="sum-in">
+<div class="sum-label"><b>지금 결과</b><span id="sbBasis">-</span><span class="sum-best" id="sbBest">-</span></div>
+<div class="sum-grid">
+<div class="sum-k"><span class="sk-l">한전 재무영향</span><span class="sk-v" id="sbKepco">-</span></div>
+<div class="sum-k"><span class="sk-l">고객 편익 (가구당·연)</span><span class="sk-v" id="sbHH">-</span></div>
+<div class="sum-k"><span class="sk-l">요금이 내려가는 집</span><span class="sk-v" id="sbWin">-</span></div>
+<div class="sum-k"><span class="sk-l">동시피크 변화</span><span class="sk-v" id="sbPeak">-</span></div>
+</div>
+<button type="button" class="sum-go" data-go="4">결과 자세히</button>
+</div></div>
+<div class="wrap g-wrap"><main class="results-pane g-main">
+<nav class="step-nav" id="stepNav" aria-label="단계">
+<button type="button" class="step-btn active" data-step="1"><span class="sn">1</span><span class="st"><b>기준 정하기</b><small>요금제 · 보급 규모</small></span></button>
+<button type="button" class="step-btn" data-step="2"><span class="sn">2</span><span class="st"><b>요금제 설계</b><small>시간대 · 단가 · 기본요금</small></span></button>
+<button type="button" class="step-btn" data-step="3"><span class="sn">3</span><span class="st"><b>고객 반응</b><small id="snShift">부하이전</small></span></button>
+<button type="button" class="step-btn" data-step="4"><span class="sn">4</span><span class="st"><b>결과 보기</b><small>핵심 지표 · 그래프</small></span></button>
+<button type="button" class="step-btn" data-step="5"><span class="sn">5</span><span class="st"><b>상세 분석</b><small>기간·시간별·월별·고객별</small></span></button>
+</nav>
+<section class="step-sec active" data-step="1">
+<div class="step-head"><span class="step-no">1단계</span><h2 class="step-title">무엇과 비교할지 정하기</h2><p class="step-desc">지금 내는 요금(기준)과 새로 만들 요금(시나리오), 그리고 몇 가구가 가입할지를 정합니다.</p></div>
+<div class="panel g-card"><h2>비교할 요금제 <button type="button" class="q" title="기준은 고객이 지금 내는 요금, 시나리오는 새로 설계하는 요금입니다. 히트펌프 전용 요금제를 고르면 2단계에서 시간대와 단가를 설계합니다." aria-label="도움말">?</button></h2>
 <div class="statusline"><div><span class="badge off" id="loadShiftBadge">부하이전 미적용</span> <span class="badge" id="billScopeBadge">기본요금 포함</span></div></div>
-<div class="grid controls analysis-grid-v24">
-<div class="field"><label>분석연도</label><select id="year"></select></div>
-<div class="field"><label>고객</label><select id="customer"><option value="all">전체 고객</option></select></div>
-<div class="field"><label>계절</label><select id="season"><option value="all">전체</option><option value="spring">봄 (3~5월)</option><option value="summer">여름 (6~8월)</option><option value="autumn">가을 (9~10월)</option><option value="winter">겨울 (11~2월)</option></select></div>
-<div class="field"><label>분석월</label><select id="month"><option value="all">전체</option></select></div>
-<div class="field"><label>요일</label><select id="weekday"><option value="all">전체</option><option value="weekday">평일(월~금)</option><option value="weekend">주말(토·일)</option><option value="0">월요일</option><option value="1">화요일</option><option value="2">수요일</option><option value="3">목요일</option><option value="4">금요일</option><option value="5">토요일</option><option value="6">일요일</option></select></div>
-<div class="field tariff-compare-field"><label>요금제 비교</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
-</div>
-<div class="rate-inline-section deploy-inline">
-<div class="rate-inline-title"><b>보급 확대 가정</b><span class="mini">핵심 지표 · 최적 요금 찾기 · 보급 확대 분석에 함께 적용</span></div>
-<div class="deploy-inline-grid">
-<div class="field"><label>목표 보급 가구수</label><div class="sliderpair"><input id="targetHouseholds" type="text" inputmode="numeric" value="100,000" aria-label="목표 보급 가구수"/><input id="targetHouseholdsSlider" type="range" min="0" max="200000" step="100" value="100000"/></div></div>
-<div class="field"><label>가입률 (%)</label><div class="sliderpair"><input id="participationRate" type="number" min="0" max="100" step="0.1" value="50.0"/><input id="participationRateSlider" type="range" min="0" max="100" step="0.1" value="50"/></div></div>
-<div class="deploy-subs"><div class="dl">예상 가입가구</div><div class="dv" id="subsTop">-</div><div class="ds" id="subsTopFormula">목표 보급 가구수 × 가입률</div></div>
-</div>
-</div>
-<div class="rate-inline-section basic-inline">
-<div class="rate-inline-title"><b>기본요금 기준</b><span class="mini">핵심 지표 · 최적 요금 찾기 · 가구당 효과에 적용 (아래 선택 기간 분석은 전력량요금 기준)</span></div>
-<div class="basic-inline-grid">
-<div class="field"><label>비교 요금 범위</label><select id="billScope"><option value="all" selected>전력량요금 + 기본요금</option><option value="energy">전력량요금만</option></select></div>
-<div class="field"><label>계약전력 가정 (일반용·주택용 TOU)</label><select id="contractMode"><option value="auto" selected>고객별 연간 최대수요 (올림, 최소 3kW)</option><option value="3">일괄 3kW</option><option value="5">일괄 5kW</option><option value="7">일괄 7kW</option><option value="10">일괄 10kW</option></select></div>
-<div class="note basic-note">일반용(갑)Ⅰ 저압 <b>6,160원/kW</b>, 제주 주택용 TOU <b>4,310원/kW</b>는 계약전력 기준, 주택용 누진은 월 사용량 구간별 <b>910 / 1,600 / 7,300원/호</b>. 16가구의 계약전력 자료가 없어 위 가정으로 계산함.</div>
-</div>
+<div class="grid controls g-tariff">
+<div class="field tariff-compare-field"><label>비교할 두 요금제</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
 </div>
 <div class="rate-inline-section">
 <div class="rate-inline-title"><b>2026년 적용 요금표</b><span class="mini">2026.4.16 시행 · 전력량요금·기본요금</span></div>
@@ -726,17 +774,82 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="rates"><b>주택용 저압 누진</b><br/>120.0 / 214.6 / 307.3원/kWh<br/><span class="mini">하계 300·450kWh, 기타 200·400kWh 구간 · 기본요금 910 / 1,600 / 7,300원/호</span></div>
 </div>
 </div>
-</div></aside><main class="results-pane"><div class="pane-heading results-heading">핵심 지표<span class="kpi-basis" id="heroBasis">2025년 연간 · 보급 확대 기준</span></div>
-<div class="hero-kpis" id="heroKpis">
-<div class="panel kpi lead"><div class="lbl">한전 재무영향</div><div class="val" id="hkKepco">-</div><div class="sub" id="hkKepcoSub">판매수입 변화 − 전력구입비 변화</div></div>
-<div class="panel kpi lead"><div class="lbl">고객 편익 (가구당)</div><div class="val" id="hkHH">-</div><div class="sub" id="hkHHSub">연간 전력량요금 절감액</div></div>
-<div class="panel kpi lead"><div class="lbl">고객 편익 (가입자 합계)</div><div class="val" id="hkCust">-</div><div class="sub" id="hkCustSub">가구당 편익 × 가입가구</div></div>
-<div class="panel kpi lead"><div class="lbl">편익 가구 비율</div><div class="val" id="hkWin">-</div><div class="sub" id="hkWinSub">표본 가구 중 요금이 내려가는 가구</div></div>
-<div class="panel kpi"><div class="lbl">판매수입 변화</div><div class="val" id="hkRev">-</div><div class="sub">시나리오 요금 − 기준 요금 (가입자 합계)</div></div>
-<div class="panel kpi"><div class="lbl">전력구입비 변화 (SMP)</div><div class="val" id="hkCost">-</div><div class="sub" id="hkCostSub">사용 시간 이동 × 시각별 SMP · 음수=절감</div></div>
-<div class="panel kpi"><div class="lbl">평균 판매단가</div><div class="val" id="hkRate">-</div><div class="sub" id="hkRateSub">-</div></div>
-<div class="panel kpi"><div class="lbl">동시피크 변화</div><div class="val" id="hkPeak">-</div><div class="sub" id="hkPeakSub">-</div></div>
 </div>
+<div class="panel g-card"><h2>보급 규모 <button type="button" class="q" title="표본 16가구의 결과를 가입 가구 수만큼 키워서 한전 전체 영향을 계산합니다." aria-label="도움말">?</button></h2>
+<div class="rate-inline-section deploy-inline">
+<div class="rate-inline-title"><b>보급 확대 가정</b><span class="mini">맨 위 결과 · 최적 요금 찾기 · 4단계 결과에 함께 적용</span></div>
+<div class="deploy-inline-grid">
+<div class="field"><label>목표 보급 가구수</label><div class="sliderpair"><input id="targetHouseholds" type="text" inputmode="numeric" value="100,000" aria-label="목표 보급 가구수"/><input id="targetHouseholdsSlider" type="range" min="0" max="200000" step="100" value="100000"/></div></div>
+<div class="field"><label>가입률 (%)</label><div class="sliderpair"><input id="participationRate" type="number" min="0" max="100" step="0.1" value="50.0"/><input id="participationRateSlider" type="range" min="0" max="100" step="0.1" value="50"/></div></div>
+<div class="deploy-subs"><div class="dl">예상 가입가구</div><div class="dv" id="subsTop">-</div><div class="ds" id="subsTopFormula">목표 보급 가구수 × 가입률</div></div>
+</div>
+</div>
+</div>
+<div class="panel g-card"><h2>분석 범위 <span class="badge scenario">보통은 그대로</span></h2>
+<div class="grid controls g-range">
+<div class="field"><label>분석연도</label><select id="year"></select></div>
+<div class="field"><label>고객</label><select id="customer"><option value="all">전체 고객</option></select></div>
+<div class="field"><label>계절</label><select id="season"><option value="all">전체</option><option value="spring">봄 (3~5월)</option><option value="summer">여름 (6~8월)</option><option value="autumn">가을 (9~10월)</option><option value="winter">겨울 (11~2월)</option></select></div>
+<div class="field"><label>분석월</label><select id="month"><option value="all">전체</option></select></div>
+<div class="field"><label>요일</label><select id="weekday"><option value="all">전체</option><option value="weekday">평일(월~금)</option><option value="weekend">주말(토·일)</option><option value="0">월요일</option><option value="1">화요일</option><option value="2">수요일</option><option value="3">목요일</option><option value="4">금요일</option><option value="5">토요일</option><option value="6">일요일</option></select></div>
+</div>
+<div class="note">특정 계절·고객만 보고 싶을 때만 바꾸세요. 이 범위는 5단계 ‘선택 기간 분석’에 쓰이고, 맨 위 지금 결과와 4단계 결과는 항상 2025년 1년 전체 기준입니다.</div>
+</div>
+<div class="panel foldable is-folded g-card"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">고급 설정 · 기본요금 기준<span class="fold-hint">펼치기</span></h2>
+<div class="rate-inline-section basic-inline">
+<div class="rate-inline-title"><b>기본요금 기준</b><span class="mini">맨 위 결과 · 최적 요금 찾기 · 4단계 결과에 적용 (5단계 선택 기간 분석은 전력량요금 기준)</span></div>
+<div class="basic-inline-grid">
+<div class="field"><label>비교 요금 범위</label><select id="billScope"><option value="all" selected>전력량요금 + 기본요금</option><option value="energy">전력량요금만</option></select></div>
+<div class="field"><label>계약전력 가정 (일반용·주택용 TOU)</label><select id="contractMode"><option value="auto" selected>고객별 연간 최대수요 (올림, 최소 3kW)</option><option value="3">일괄 3kW</option><option value="5">일괄 5kW</option><option value="7">일괄 7kW</option><option value="10">일괄 10kW</option></select></div>
+<div class="note basic-note">일반용(갑)Ⅰ 저압 <b>6,160원/kW</b>, 제주 주택용 TOU <b>4,310원/kW</b>는 계약전력 기준, 주택용 누진은 월 사용량 구간별 <b>910 / 1,600 / 7,300원/호</b>. 16가구의 계약전력 자료가 없어 위 가정으로 계산함.</div>
+</div>
+</div>
+</div>
+<div class="step-nav-bottom"><span></span><button type="button" class="primary step-next" data-go="2">다음: 요금제 설계 →</button></div>
+</section>
+<section class="step-sec" data-step="2">
+<div class="step-head"><span class="step-no">2단계</span><h2 class="step-title">히트펌프 요금제 설계하기</h2><p class="step-desc">시간대와 단가를 직접 정하거나, 한전 재무영향 목표만 넣고 자동으로 설계할 수 있어요.</p></div>
+<div class="d-tabs" role="tablist"><button type="button" class="d-tab active" data-tab="man" role="tab" aria-selected="true">직접 설계</button><button type="button" class="d-tab" data-tab="auto" role="tab" aria-selected="false">목표로 자동 설계</button></div>
+<div class="tab-pane active" data-tab="man">
+<div class="panel settings-card cosy-settings">
+<div class="statusline"><h2 style="margin:0">히트펌프 전용(Octopus형) 시나리오</h2><div class="cosy-head-actions"><span class="badge scenario" id="cosyUseBadge">시나리오 적용 중</span><button id="resetScenario">Octopus 기본 설정으로 초기화</button></div></div>
+<div class="grid controls" style="grid-template-columns:repeat(3,minmax(150px,1fr))">
+<div class="field"><label>요금 설정 방식</label><select id="cosyPriceMode"><option selected="" value="pct">비율 조정 (기본)</option><option value="fixed">직접 단가 입력 (원/kWh)</option></select></div>
+<div class="field"><label>할인시간</label><input disabled="" id="discountHours"/></div>
+<div class="field"><label>인상시간</label><input disabled="" id="peakHours"/></div>
+</div>
+<div class="grid controls" id="pctRateControls" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px">
+<div class="field"><label>할인율 (%)</label><div class="rate-input-row"><input id="discountPct" max="100" min="0" step="0.1" type="number" value="51.0"/><div class="rate-preview" id="discountRatePreview">적용단가 계산 중</div></div></div>
+<div class="field"><label>인상률 (%)</label><div class="rate-input-row"><input id="upliftPct" min="0" step="0.1" type="number" value="50.0"/><div class="rate-preview" id="upliftRatePreview">적용단가 계산 중</div></div></div>
+</div>
+<div class="grid controls" id="fixedRateControls" style="grid-template-columns:repeat(3,minmax(150px,1fr));margin-top:10px;display:none">
+<div class="field"><label>할인시간 단가 (원/kWh)</label><input id="fixedDiscRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
+<div class="field"><label>일반시간 단가 (원/kWh)</label><input id="fixedNormalRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
+<div class="field"><label>인상시간 단가 (원/kWh)</label><input id="fixedPeakRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
+</div>
+<div class="grid controls hp-basic-row" style="margin-top:10px">
+<div class="field"><label>기본요금 (원/kW·월, 월 최대수요 기준)</label><div class="rate-input-row"><input id="hpBasicRate" min="0" step="10" type="number" value="6160"/><div class="rate-preview" id="hpBasicPreview">계산 중</div></div></div>
+<div class="note hp-basic-note">매달 <b>가장 많이 쓴 1시간의 사용량(kW)</b>에 단가를 곱해 기본요금을 매김. 할인시간에 사용이 한꺼번에 몰리면 기본요금이 오르는 구조라, 새로 생기는 피크를 억제하는 신호가 됨. 기본값 6,160원/kW는 일반용(갑)Ⅰ 저압 단가를 계약전력 대신 실제 최대수요에 적용한 값.</div>
+</div>
+<div class="basic-why" id="basicWhy"></div>
+<div class="modehint">
+<div class="hourlegend"><span><i class="swatch disc"></i>할인</span><span><i class="swatch normal"></i>일반</span><span><i class="swatch peak"></i>인상</span></div>
+<div class="mini">시나리오 시간 블록 클릭 시 <b>할인 → 일반 → 인상 → 할인</b> 순으로 변경</div>
+</div>
+<div class="tariff-compare">
+<div class="tariff-row">
+<div class="tariff-row-label" id="baselineTimeLabel">현행 기준 시간대</div>
+<div class="tariff-strip" id="baselineTariffStrip"></div>
+</div>
+<div class="tariff-row">
+<div class="tariff-row-label">시나리오 시간대</div>
+<div class="tariff-strip" id="tariffStrip"></div>
+</div>
+</div>
+<div class="note" id="cosyPriceNote" style="margin-top:8px">위 행은 선택한 <b>기준 요금제의 현행 시간대</b>를 고정 표시하고, 아래 행만 클릭하여 변경함. <span id="pctPriceNote">비율 조정 방식에서는 일반용(갑)Ⅰ 저압의 해당 계절 전력량단가를 기준으로 할인시간 <b id="discMultTxt">49%</b>, 인상시간 <b id="upMultTxt">150%</b>, 일반시간 100%를 적용함.</span><span id="fixedPriceNote" style="display:none">직접 단가 방식에서는 사용자가 입력한 할인·일반·인상 시간대별 고정단가(원/kWh)를 계절과 관계없이 적용함. 비어 있는 단가는 해당 계절 일반용(저압) 단가로 처리함.</span></div>
+</div>
+</div>
+<div class="tab-pane" data-tab="auto">
 <div class="panel opt-panel" id="optPanel">
 <div class="statusline"><h2>목표 재무영향으로 최적 요금 찾기</h2><span class="badge scenario">히트펌프 전용 요금제</span></div>
 <div class="note">한전 재무영향 목표를 넣으면, 목표를 맞추면서 고객 편익이 가장 큰 <b>할인·인상 시간대</b>와 <b>할인율·인상률</b>을 계산해 아래 시나리오에 바로 적용합니다.</div>
@@ -800,42 +913,12 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="guide-analogy">이 시뮬레이터는 고객이 요금에 반응해 사용을 바꾸는 효과는 계산하지 않습니다. 그래서 ‘피크 억제 효과’는 숫자에 들어가 있지 않고, 기본요금의 <b>설계 취지</b>로 이해하면 됩니다.</div></div></div>
 </section>
 </div>
-<div class="pane-heading results-heading">시나리오 설정</div><div class="panel settings-card cosy-settings">
-<div class="statusline"><h2 style="margin:0">히트펌프 전용(Octopus형) 시나리오</h2><div class="cosy-head-actions"><span class="badge scenario" id="cosyUseBadge">시나리오 적용 중</span><button id="resetScenario">Octopus 기본 설정으로 초기화</button></div></div>
-<div class="grid controls" style="grid-template-columns:repeat(3,minmax(150px,1fr))">
-<div class="field"><label>요금 설정 방식</label><select id="cosyPriceMode"><option selected="" value="pct">비율 조정 (기본)</option><option value="fixed">직접 단가 입력 (원/kWh)</option></select></div>
-<div class="field"><label>할인시간</label><input disabled="" id="discountHours"/></div>
-<div class="field"><label>인상시간</label><input disabled="" id="peakHours"/></div>
 </div>
-<div class="grid controls" id="pctRateControls" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px">
-<div class="field"><label>할인율 (%)</label><div class="rate-input-row"><input id="discountPct" max="100" min="0" step="0.1" type="number" value="51.0"/><div class="rate-preview" id="discountRatePreview">적용단가 계산 중</div></div></div>
-<div class="field"><label>인상률 (%)</label><div class="rate-input-row"><input id="upliftPct" min="0" step="0.1" type="number" value="50.0"/><div class="rate-preview" id="upliftRatePreview">적용단가 계산 중</div></div></div>
-</div>
-<div class="grid controls" id="fixedRateControls" style="grid-template-columns:repeat(3,minmax(150px,1fr));margin-top:10px;display:none">
-<div class="field"><label>할인시간 단가 (원/kWh)</label><input id="fixedDiscRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
-<div class="field"><label>일반시간 단가 (원/kWh)</label><input id="fixedNormalRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
-<div class="field"><label>인상시간 단가 (원/kWh)</label><input id="fixedPeakRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
-</div>
-<div class="grid controls hp-basic-row" style="margin-top:10px">
-<div class="field"><label>기본요금 (원/kW·월, 월 최대수요 기준)</label><div class="rate-input-row"><input id="hpBasicRate" min="0" step="10" type="number" value="6160"/><div class="rate-preview" id="hpBasicPreview">계산 중</div></div></div>
-<div class="note hp-basic-note">매달 <b>가장 많이 쓴 1시간의 사용량(kW)</b>에 단가를 곱해 기본요금을 매김. 할인시간에 사용이 한꺼번에 몰리면 기본요금이 오르는 구조라, 새로 생기는 피크를 억제하는 신호가 됨. 기본값 6,160원/kW는 일반용(갑)Ⅰ 저압 단가를 계약전력 대신 실제 최대수요에 적용한 값.</div>
-</div>
-<div class="modehint">
-<div class="hourlegend"><span><i class="swatch disc"></i>할인</span><span><i class="swatch normal"></i>일반</span><span><i class="swatch peak"></i>인상</span></div>
-<div class="mini">시나리오 시간 블록 클릭 시 <b>할인 → 일반 → 인상 → 할인</b> 순으로 변경</div>
-</div>
-<div class="tariff-compare">
-<div class="tariff-row">
-<div class="tariff-row-label" id="baselineTimeLabel">현행 기준 시간대</div>
-<div class="tariff-strip" id="baselineTariffStrip"></div>
-</div>
-<div class="tariff-row">
-<div class="tariff-row-label">시나리오 시간대</div>
-<div class="tariff-strip" id="tariffStrip"></div>
-</div>
-</div>
-<div class="note" id="cosyPriceNote" style="margin-top:8px">위 행은 선택한 <b>기준 요금제의 현행 시간대</b>를 고정 표시하고, 아래 행만 클릭하여 변경함. <span id="pctPriceNote">비율 조정 방식에서는 일반용(갑)Ⅰ 저압의 해당 계절 전력량단가를 기준으로 할인시간 <b id="discMultTxt">49%</b>, 인상시간 <b id="upMultTxt">150%</b>, 일반시간 100%를 적용함.</span><span id="fixedPriceNote" style="display:none">직접 단가 방식에서는 사용자가 입력한 할인·일반·인상 시간대별 고정단가(원/kWh)를 계절과 관계없이 적용함. 비어 있는 단가는 해당 계절 일반용(저압) 단가로 처리함.</span></div>
-</div><div class="panel settings-card shift-settings">
+<div class="step-nav-bottom"><button type="button" class="step-prev" data-go="1">← 이전</button><button type="button" class="primary step-next" data-go="3">다음: 고객 반응 →</button></div>
+</section>
+<section class="step-sec" data-step="3">
+<div class="step-head"><span class="step-no">3단계</span><h2 class="step-title">고객이 사용 시간을 얼마나 옮길까요?</h2><p class="step-desc">요금이 바뀌면 고객은 비싼 시간 사용을 싼 시간으로 옮깁니다(부하이전). 하루 총 사용량은 그대로, 시간만 바뀝니다.</p></div>
+<div class="panel settings-card shift-settings">
 <div class="statusline"><h2 style="margin:0">부하이전 시나리오</h2><div class="shift-head-actions"><span class="badge off" id="shiftPanelBadge">부하이전 없음</span><button id="addShiftRule" type="button">+ 이전규칙 추가</button></div></div>
 <div class="shift-master-row">
 <div class="field"><label>부하이전 적용</label><select id="loadShiftMode"><option value="off">부하이전 없음</option><option selected="" value="on">부하이전 적용</option></select></div>
@@ -851,7 +934,30 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="shift-stat"><div class="sl">규칙 구성</div><div class="sv" id="shiftDistDisplay">부하이전 없음</div></div>
 <div class="shift-stat"><div class="sl">사용량 보존 검증</div><div class="sv" id="shiftConservation">-</div></div>
 </div>
-</div><div class="pane-heading results-heading analysis-result-heading">분석 결과<span class="kpi-basis">선택한 연도·고객·계절·월·요일 기준 · 전력량요금</span></div><div class="grid kpis">
+</div>
+<div class="step-nav-bottom"><button type="button" class="step-prev" data-go="2">← 이전</button><button type="button" class="primary step-next" data-go="4">다음: 결과 보기 →</button></div>
+</section>
+<section class="step-sec" data-step="4">
+<div class="step-head"><span class="step-no">4단계</span><h2 class="step-title">결과 보기</h2><p class="step-desc">2025년 1년 전체, 1단계에서 정한 보급 규모 기준입니다.</p></div>
+<div class="panel result-story" id="resultStory">-</div>
+<div class="pane-heading results-heading">핵심 지표<span class="kpi-basis" id="heroBasis">2025년 연간 · 보급 확대 기준</span></div>
+<div class="hero-kpis" id="heroKpis">
+<div class="panel kpi lead"><div class="lbl">한전 재무영향</div><div class="val" id="hkKepco">-</div><div class="sub" id="hkKepcoSub">판매수입 변화 − 전력구입비 변화</div></div>
+<div class="panel kpi lead"><div class="lbl">고객 편익 (가구당)</div><div class="val" id="hkHH">-</div><div class="sub" id="hkHHSub">연간 전력량요금 절감액</div></div>
+<div class="panel kpi lead"><div class="lbl">고객 편익 (가입자 합계)</div><div class="val" id="hkCust">-</div><div class="sub" id="hkCustSub">가구당 편익 × 가입가구</div></div>
+<div class="panel kpi lead"><div class="lbl">편익 가구 비율</div><div class="val" id="hkWin">-</div><div class="sub" id="hkWinSub">표본 가구 중 요금이 내려가는 가구</div></div>
+<div class="panel kpi"><div class="lbl">판매수입 변화</div><div class="val" id="hkRev">-</div><div class="sub">시나리오 요금 − 기준 요금 (가입자 합계)</div></div>
+<div class="panel kpi"><div class="lbl">전력구입비 변화 (SMP)</div><div class="val" id="hkCost">-</div><div class="sub" id="hkCostSub">사용 시간 이동 × 시각별 SMP · 음수=절감</div></div>
+<div class="panel kpi"><div class="lbl">평균 판매단가</div><div class="val" id="hkRate">-</div><div class="sub" id="hkRateSub">-</div></div>
+<div class="panel kpi"><div class="lbl">동시피크 변화</div><div class="val" id="hkPeak">-</div><div class="sub" id="hkPeakSub">-</div></div>
+</div>
+<div class="panel g-card"><h2>4개 요금제 비교 <span class="mini" id="tariffBarsBasis">가구당 연간</span></h2><div class="tariff-bars" id="tariffBars"></div><div class="note" id="tariffBarsNote"></div></div>
+<div class="panel"><h2>24시간 평균 사용패턴</h2><div class="chartbox"><canvas id="hourlyChart"></canvas></div><div class="note" id="hourlyNote">부하이전 없음: 실제 사용패턴만 표시함.</div><div class="legendline" id="hourlyLegend"><span style="color:#2168df">— 실제 사용</span><span id="shiftedLegend" style="color:#0f766e;display:none">— 이전 후 사용</span></div></div>
+<div class="step-nav-bottom"><button type="button" class="step-prev" data-go="3">← 이전</button><button type="button" class="primary step-next" data-go="5">다음: 상세 분석 →</button></div>
+</section>
+<section class="step-sec" data-step="5">
+<div class="step-head"><span class="step-no">5단계</span><h2 class="step-title">상세 분석</h2><p class="step-desc">필요한 항목만 보세요. 1단계의 분석 범위(연도·고객·계절·월·요일)가 적용되는 선택 기간 분석과, 가구당·시간별·월별·고객별 표가 있습니다.</p></div>
+<div class="pane-heading results-heading analysis-result-heading">분석 결과<span class="kpi-basis">선택한 연도·고객·계절·월·요일 기준 · 전력량요금</span></div><div class="grid kpis">
 <div class="panel kpi"><div class="lbl">분석 사용량</div><div class="val" id="kUsage">-</div><div class="sub" id="kCust">-</div></div>
 <div class="panel kpi"><div class="lbl" id="kBaseLabel">기준 요금제</div><div class="val" id="kBase">-</div><div class="sub">기준안 전력량요금</div></div>
 <div class="panel kpi"><div class="lbl" id="kScenarioLabel">시나리오 요금제</div><div class="val" id="kScenario">-</div><div class="sub">시나리오 전력량요금</div></div>
@@ -866,7 +972,6 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="note" id="smpCostNote" style="margin-top:8px">핵심 산식은 <b>Σ[(시나리오 사용량−기준 사용량)×해당 시각 SMP]</b>이며, 수요이전에 따른 SMP 자체 변화는 없다고 가정함.</div>
 </div><div class="panel"><h2>요금제별 비교</h2><div class="tablewrap"><table id="summaryTable"><thead><tr><th>요금제</th><th>전력량요금</th><th>기준 대비</th><th>증감률</th><th>평균단가</th></tr></thead><tbody></tbody></table></div></div>
 </div>
-<div class="panel"><h2>24시간 평균 사용패턴</h2><div class="chartbox"><canvas id="hourlyChart"></canvas></div><div class="note" id="hourlyNote">부하이전 없음: 실제 사용패턴만 표시함.</div><div class="legendline" id="hourlyLegend"><span style="color:#2168df">— 실제 사용</span><span id="shiftedLegend" style="color:#0f766e;display:none">— 이전 후 사용</span></div></div>
 <div class="panel"><h2>요금 변화 효과 분해</h2>
 <div class="chartbox" style="height:300px"><canvas id="effectChart"></canvas></div>
 <div class="effect-summary">
@@ -888,7 +993,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="sep"></div>
 <h3 style="margin:0 0 4px;font-size:17px">보급 확대 가정</h3>
 <div class="deployment-controls">
-<div class="field deploy-ref-field"><label>보급 확대 가정 <span class="mini">위 분석 조건에서 설정</span></label><div class="deploy-ref-box" id="deployRefText">-</div></div>
+<div class="field deploy-ref-field"><label>보급 확대 가정 <span class="mini">1단계에서 설정</span></label><div class="deploy-ref-box" id="deployRefText">-</div></div>
 <div class="field"><label>CO₂ 배출계수 (kgCO₂/kWh)</label><input id="co2Factor" type="number" min="0" step="0.0001" value="0.4149"/></div>
 </div>
 <div class="deployment-kpis">
@@ -922,7 +1027,8 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">월별 기준안·시나리오 비교<span class="fold-hint">펼치기</span></h2><div class="chartbox"><canvas id="monthlyChart"></canvas></div><div class="legend"><span id="legendBase" style="color:#475569">기준안</span><span id="legendScenario" style="color:#0f766e">시나리오</span></div></div><div class="grid two">
 <div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">주택용 TOU · 계절/요일별 분석<span class="fold-hint">펼치기</span></h2><div class="note" style="margin-bottom:8px">제주 주택용 TOU의 시간대 구분은 요일에 따라 달라지지 않음. 아래 표는 동일 요금체계를 실제 사용량 기준으로 계절·요일별 분해한 결과임.</div><div class="tablewrap" style="max-height:420px"><table id="touBreakTable"><thead><tr><th>계절</th><th>요일</th><th>사용량</th><th>TOU 요금</th><th>평균단가</th></tr></thead><tbody></tbody></table></div></div>
 <div class="panel foldable is-folded"><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">고객별 기준안·시나리오 비교<span class="fold-hint">펼치기</span></h2><div class="actions" style="margin-bottom:9px"><button id="exportCsv">분석결과 CSV 내보내기</button></div><div class="tablewrap" style="max-height:420px"><table id="customerTable"><thead><tr><th>고객ID</th><th>사용량</th><th>기준요금</th><th>시나리오요금</th><th>증감액</th><th>증감률</th></tr></thead><tbody></tbody></table></div></div>
-</div><div class="panel"><h2>분석 기준 및 해석</h2>
+</div>
+<div class="panel"><h2>분석 기준 및 해석</h2>
 <div class="interpret-list">
 <div class="interpret-item"><b>① 분석대상</b> 히트펌프 별도계량 사용량만 사용하며 기본요금·기후환경요금·연료비조정요금·부가가치세·전력산업기반기금은 제외함.</div>
 <div class="interpret-item"><b>② 요금제 선택</b> 기준요금제는 주택용 누진제·주택용 TOU·일반용(저압) 중 선택하며, 시나리오 요금제는 세 현행 요금제와 히트펌프 전용요금 중 선택함.</div>
@@ -939,14 +1045,10 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="interpret-item"><b>⑬ 전력절감량·CO₂ 해석</b> 현재 부하이전은 총 kWh를 보존하는 시간대 이동 모델이므로 전력절감량은 원칙적으로 0임. 따라서 고정 연평균 배출계수를 사용하는 현재 방식에서는 CO₂ 절감량도 0이 됨. 이는 절감효과가 없다는 뜻이 아니라 요금·피크 효과는 발생하되 총 에너지사용량 자체는 줄지 않았다는 의미임. 시간대별 한계배출계수에 따른 배출저감 효과는 현재 포함하지 않음.</div>
 <div class="interpret-item"><b>⑭ SMP 기반 구입비 영향</b> 2022~2025년 제주 SMP의 1h~24h를 각 연도 히트펌프 H01~H24와 날짜·시간별로 매칭하고, 각 시간의 사용량 변동분(시나리오−기준)에 해당 시각의 원래 SMP를 곱해 합산함. 사용량이 감소한 시간은 구입비 감소효과(음수), 증가한 시간은 구입비 증가효과(양수)로 반영하며 두 효과의 합이 순 SMP 기반 구입비 영향임. 수요이전으로 SMP 자체가 변하지 않는다고 가정함. 상단 값은 현재 선택한 연도·고객 표본의 영향이며, 하단 보급확대 값은 2025년 16가구 고정 표본의 가구당 순 영향을 가입가구수에 선형 확대함.</div>
 </div>
-</div></main></div>
-
-
-
-
-
-
-
+</div>
+<div class="step-nav-bottom"><button type="button" class="step-prev" data-go="4">← 이전</button><span></span></div>
+</section>
+</main>
 <footer class="dashboard-footer">요금표 시점: 2026년 현행 한전 전력량요금 기준. 데이터: <span id="sourceFile"></span>. SMP 데이터: smpJeju_2022~2025.xlsx (제주; 2022·2023·2025 각 8,760시간, 2024 8,784시간). 이 도구는 정책 시나리오 비교용 분석 시스템이며 실제 청구서 재현용이 아님.</footer>
 </div>
 <script>
@@ -1007,7 +1109,7 @@ function shiftGroupLabel(key){return Object.fromEntries(SHIFT_GROUP_OPTIONS)[key
 function hoursForShiftGroup(key,vals){const out=[];for(let h=0;h<24;h++){if(vals&&vals[h]==null)continue;let on=false;if(key==='touOff')on=h>=22||h<8;else if(key==='touMid')on=h>=8&&h<16;else if(key==='touPeak')on=h>=16&&h<22;else if(key==='cosyDisc')on=cosyHours[h]==='disc';else if(key==='cosyNormal')on=cosyHours[h]==='normal';else if(key==='cosyPeak')on=cosyHours[h]==='peak';if(on)out.push(h)}return out}
 function summarizeShiftGroup(key){const mask=Array(24).fill(false);for(const h of hoursForShiftGroup(key,null))mask[h]=true;const ranges=[];let st=null;for(let h=0;h<=24;h++){const on=h<24&&mask[h];if(on&&st===null)st=h;if(!on&&st!==null){ranges.push([st,h]);st=null}}return ranges.length?ranges.map(([a,b])=>String(a).padStart(2,'0')+'~'+String(b).padStart(2,'0')).join(' / '):'없음'}
 function shiftRuleOptions(selected){return SHIFT_GROUP_OPTIONS.map(([v,l])=>`<option value="${v}" ${v===selected?'selected':''}>${l}</option>`).join('')}
-function renderShiftRules(){const box=$('shiftRules');if(!box)return;box.innerHTML='';const enabled=$('loadShiftMode').value==='on';shiftRules.forEach((r,idx)=>{const el=document.createElement('div');el.className='shift-rule';el.dataset.ruleId=r.id;el.innerHTML=`<div class="shift-rule-head"><div class="shift-rule-title">이전규칙 ${idx+1}</div><button class="shift-rule-delete" type="button" data-action="delete" ${shiftRules.length<=1?'disabled':''}>삭제</button></div><div class="shift-rule-grid"><div class="field"><label>원천 시간대</label><select data-field="source" ${enabled?'':'disabled'}>${shiftRuleOptions(r.source)}</select></div><div class="field"><label>목적 시간대</label><select data-field="dest" ${enabled?'':'disabled'}>${shiftRuleOptions(r.dest)}</select></div><div class="field"><label>이전율 (%)</label><div class="sliderpair"><input data-field="rate" type="number" min="0" max="100" step="0.1" value="${Number(r.rate).toFixed(1)}" ${enabled?'':'disabled'}/><input data-field="rateSlider" type="range" min="0" max="100" step="0.1" value="${Number(r.rate)}" ${enabled?'':'disabled'}/></div></div><div class="field"><label>목적시간 배분</label><select data-field="distribution" ${enabled?'':'disabled'}><option value="equal" ${r.distribution==='equal'?'selected':''}>균등배분</option><option value="pattern" ${r.distribution==='pattern'?'selected':''}>기존 패턴 비례</option></select></div></div><div class="shift-rule-summary">${shiftGroupLabel(r.source)} (${summarizeShiftGroup(r.source)}) → ${shiftGroupLabel(r.dest)} (${summarizeShiftGroup(r.dest)}) · ${Number(r.rate).toFixed(1)}%</div>`;box.appendChild(el)});
+function renderShiftRules(){const box=$('shiftRules');if(!box)return;box.innerHTML='';const enabled=$('loadShiftMode').value==='on';shiftRules.forEach((r,idx)=>{const el=document.createElement('div');el.className='shift-rule';el.dataset.ruleId=r.id;el.innerHTML=`<div class="shift-rule-head"><div class="shift-rule-title">규칙 ${idx+1}</div><button class="shift-rule-delete" type="button" data-action="delete" ${shiftRules.length<=1?'disabled':''}>삭제</button></div><div class="rule-sentence"><select data-field="source" aria-label="원천 시간대" ${enabled?'':'disabled'}>${shiftRuleOptions(r.source)}</select><span>에 쓰던 양의</span><input data-field="rate" type="number" min="0" max="100" step="0.1" value="${Number(r.rate).toFixed(1)}" aria-label="이전율" ${enabled?'':'disabled'}/><span>%를</span><input data-field="rateSlider" type="range" min="0" max="100" step="0.1" value="${Number(r.rate)}" aria-label="이전율 조절" ${enabled?'':'disabled'}/><select data-field="dest" aria-label="목적 시간대" ${enabled?'':'disabled'}>${shiftRuleOptions(r.dest)}</select><span>으로 옮긴다</span><select data-field="distribution" aria-label="목적시간 배분" ${enabled?'':'disabled'}><option value="equal" ${r.distribution==='equal'?'selected':''}>균등 배분</option><option value="pattern" ${r.distribution==='pattern'?'selected':''}>기존 패턴 비례 배분</option></select></div><div class="shift-rule-summary">${shiftGroupLabel(r.source)} (${summarizeShiftGroup(r.source)}) → ${shiftGroupLabel(r.dest)} (${summarizeShiftGroup(r.dest)}) · ${Number(r.rate).toFixed(1)}%</div>`;box.appendChild(el)});
  box.querySelectorAll('.shift-rule').forEach(el=>{const id=+el.dataset.ruleId,r=shiftRules.find(x=>x.id===id);if(!r)return;el.querySelector('[data-action="delete"]')?.addEventListener('click',()=>{if(shiftRules.length<=1)return;shiftRules=shiftRules.filter(x=>x.id!==id);renderShiftRules();calculate()});for(const f of ['source','dest','distribution'])el.querySelector(`[data-field="${f}"]`)?.addEventListener('change',e=>{r[f]=e.target.value;renderShiftRules();calculate()});const n=el.querySelector('[data-field="rate"]'),sl=el.querySelector('[data-field="rateSlider"]');n?.addEventListener('input',()=>{r.rate=Math.max(0,Math.min(100,+n.value||0));sl.value=r.rate;el.querySelector('.shift-rule-summary').textContent=`${shiftGroupLabel(r.source)} (${summarizeShiftGroup(r.source)}) → ${shiftGroupLabel(r.dest)} (${summarizeShiftGroup(r.dest)}) · ${Number(r.rate).toFixed(1)}%`;calculate()});sl?.addEventListener('input',()=>{r.rate=+sl.value;n.value=Number(r.rate).toFixed(1);el.querySelector('.shift-rule-summary').textContent=`${shiftGroupLabel(r.source)} (${summarizeShiftGroup(r.source)}) → ${shiftGroupLabel(r.dest)} (${summarizeShiftGroup(r.dest)}) · ${Number(r.rate).toFixed(1)}%`;calculate()})})
  $('addShiftRule').disabled=!enabled;
 }
@@ -1200,7 +1302,7 @@ function calculateAnnual2025Sample(){
  const nCust=custSet.size||1,baseBill=tariffValue(tot,baseKey),scenarioBill=tariffValue(tot,scenarioKey);
  let basePeak=0,scenarioPeak=0;
  for(const z of clock.values()){if(!z.n)continue;basePeak=Math.max(basePeak,z.b/z.n);scenarioPeak=Math.max(scenarioPeak,z.s/z.n)}
- return {nCust,basicOn,baseBasic:basicTot[baseKey]/nCust,scenarioBasic:basicTot[scenarioKey]/nCust,avgMonthlyPeak:monSum?smxSum/monSum:NaN,baseBill:baseBill/nCust,scenarioBill:scenarioBill/nCust,baseEnergy:tot.u/nCust,scenarioEnergy:tot.su/nCust,basePeak,scenarioPeak,baseSmp:tot.smpBase/nCust,scenarioSmp:tot.smpScenario/nCust,smpDecreaseEffect:tot.smpDecreaseEffect/nCust,smpIncreaseEffect:tot.smpIncreaseEffect/nCust,smpNetEffect:(tot.smpDecreaseEffect+tot.smpIncreaseEffect)/nCust,hourly:hourly.map(z=>({baseAnnual:z.b/nCust,scenarioAnnual:z.s/nCust,deltaAnnual:(z.s-z.b)/nCust})),cust:[...custBills.entries()].map(([c,b])=>({c,base:tariffValue(b,baseKey),scenario:tariffValue(b,scenarioKey)}))};
+ return {nCust,basicOn,allBills:{g:tot.g/nCust,p:tot.p/nCust,t:tot.t/nCust,o:tot.o/nCust},baseBasic:basicTot[baseKey]/nCust,scenarioBasic:basicTot[scenarioKey]/nCust,avgMonthlyPeak:monSum?smxSum/monSum:NaN,baseBill:baseBill/nCust,scenarioBill:scenarioBill/nCust,baseEnergy:tot.u/nCust,scenarioEnergy:tot.su/nCust,basePeak,scenarioPeak,baseSmp:tot.smpBase/nCust,scenarioSmp:tot.smpScenario/nCust,smpDecreaseEffect:tot.smpDecreaseEffect/nCust,smpIncreaseEffect:tot.smpIncreaseEffect/nCust,smpNetEffect:(tot.smpDecreaseEffect+tot.smpIncreaseEffect)/nCust,hourly:hourly.map(z=>({baseAnnual:z.b/nCust,scenarioAnnual:z.s/nCust,deltaAnnual:(z.s-z.b)/nCust})),cust:[...custBills.entries()].map(([c,b])=>({c,base:tariffValue(b,baseKey),scenario:tariffValue(b,scenarioKey)}))};
 }
 function renderDeploymentEffects(){
  if(!$('householdEffectTable'))return;
@@ -1266,13 +1368,61 @@ function renderHeroKpis(x,subs,target,part){
  kpiDir('hkRev',revDelta,'수입 증가','수입 감소','변화 없음',5e6);
  kpiDir('hkCost',-costDelta,'구입비 절감','구입비 증가','변화 없음',5e6);
  kpiDir('hkPeak',peak,'피크 감소','피크 증가','변화 없음',0.005);
+ renderGuided(x,subs,kepco,hhBenefit,win,n);
  $('heroBasis').textContent=`2025년 연간 · 가입 ${subs.toLocaleString('ko-KR')}가구 (보급 ${Math.round(target).toLocaleString('ko-KR')} × ${part.toFixed(1)}%) · ${TARIFF_NAMES[baseKey]} → ${TARIFF_NAMES[scenarioKey]} · ${x.basicOn?'전력량요금+기본요금':'전력량요금'} 기준`;
  $('billScopeBadge').textContent=x.basicOn?'기본요금 포함 (연간 지표)':'전력량요금만 비교';
  if($('hpBasicPreview'))$('hpBasicPreview').textContent=Number.isFinite(x.avgMonthlyPeak)?`월 최대수요 평균 ${x.avgMonthlyPeak.toFixed(2)}kW → 가구당 월 약 ${Math.round(x.avgMonthlyPeak*hpBasicRate()).toLocaleString('ko-KR')}원${x.basicOn?'':' (비교 범위에서 제외 중)'}`:'-';
- $('optBasis').innerHTML=`계산 기준: 2025년 ${x.nCust}가구 표본을 가입 <b>${subs.toLocaleString('ko-KR')}가구</b>로 확대 · 기준 요금제 <b>${TARIFF_NAMES[baseKey]}</b> · 부하이전 <b>${shiftRuleText()}</b> 고정(가격에 따른 추가 반응 미반영) · 일반시간 단가는 일반용(갑)Ⅰ 저압 계절 단가 · 보급 가정은 위 분석 조건의 ‘보급 확대 가정’에서 바꿀 수 있음`;
+ $('optBasis').innerHTML=`계산 기준: 2025년 ${x.nCust}가구 표본을 가입 <b>${subs.toLocaleString('ko-KR')}가구</b>로 확대 · 기준 요금제 <b>${TARIFF_NAMES[baseKey]}</b> · 부하이전 <b>${shiftRuleText()}</b> 고정(가격에 따른 추가 반응 미반영) · 일반시간 단가는 일반용(갑)Ⅰ 저압 계절 단가 · 보급 가정은 1단계 ‘보급 규모’에서 바꿀 수 있음`;
 }
 function kpiSplit(id){const el=$(id);if(!el)return;const t=el.textContent.trim(),m=t.match(/^([+\-−]?[\d,.]+(?:\s*\/\s*[\d,.]+)?)\s*(.*)$/);if(m)el.innerHTML=m[1]+(m[2]?`<small>${m[2]}</small>`:'')}
 function kpiDir(id,v,upTxt,dnTxt,zeroTxt,eps=0.5){const sub=$(id+'Sub')||$(id).parentElement.querySelector('.sub');if(!sub)return;const base=sub.dataset.base!==undefined?sub.dataset.base:sub.textContent;sub.dataset.base=base;const z=Math.abs(v)<eps;const tag=z?`<span>${zeroTxt}</span>`:v>0?`<span class="up">${upTxt}</span>`:`<span class="dn">${dnTxt}</span>`;sub.innerHTML=tag+`<span>${base}</span>`}
+/* ===== v35: 단계별 안내 ===== */
+const TARIFF_SHORT={g:'일반용(저압)',p:'주택용 누진제',t:'주택용 TOU',o:'히트펌프 전용 요금제'};
+function showStep(n){document.querySelectorAll('.step-sec').forEach(s=>s.classList.toggle('active',+s.dataset.step===n));
+ document.querySelectorAll('#stepNav .step-btn').forEach(b=>{const k=+b.dataset.step;b.classList.toggle('active',k===n);b.classList.toggle('done',k<n);b.setAttribute('aria-current',k===n?'step':'false')});
+ const nav=$('stepNav');const ab=nav&&nav.querySelector('.step-btn.active');if(ab&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:ab.offsetLeft-nav.offsetLeft-12,behavior:'smooth'});if(nav){const y=nav.getBoundingClientRect().top+window.scrollY-($('sumBar')?.offsetHeight||0)-8;if(window.scrollY>y)window.scrollTo({top:y,behavior:'smooth'})}
+ requestAnimationFrame(()=>calculate())}
+function showTab(t){document.querySelectorAll('.d-tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});document.querySelectorAll('.tab-pane').forEach(p=>p.classList.toggle('active',p.dataset.tab===t))}
+function setupGuided(){
+ document.querySelectorAll('#stepNav .step-btn').forEach(b=>b.addEventListener('click',()=>showStep(+b.dataset.step)));
+ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showStep(+b.dataset.go)));
+ document.querySelectorAll('.d-tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+}
+function renderGuided(x,subs,kepco,hhBenefit,win,n){
+ const scenarioKey=$('scenarioTariff').value,baseKey=$('baseTariff').value,peakChg=(x.scenarioPeak-x.basePeak)*subs;
+ const span=(v,up,dn,z)=>Math.abs(v)<1e-9?`<small>${z}</small>`:`<small class="${v>0?'up':'dn'}">${v>0?up:dn}</small>`;
+ $('sbKepco').innerHTML=fmtSignedEok(kepco)+span(Math.abs(kepco)<5e6?0:kepco,'이익','손실','재무 중립');
+ $('sbHH').innerHTML=fmtSignedWon(hhBenefit)+span(Math.abs(hhBenefit)<0.5?0:hhBenefit,'절감','증가','변화 없음');
+ $('sbWin').innerHTML=`${win} / ${n}가구`;
+ $('sbPeak').innerHTML=(peakChg>0.0005?'+':'')+fmtPower(peakChg)+span(Math.abs(peakChg)<0.005?0:-peakChg,'감소','증가','변화 없음');
+ $('sbBasis').textContent=`${TARIFF_SHORT[baseKey]} → ${TARIFF_SHORT[scenarioKey]} · ${subs.toLocaleString('ko-KR')}가구`;
+ const bills=x.allBills,keys=['o','g','p','t'],best=keys.slice().sort((a,b)=>bills[a]-bills[b])[0];
+ $('sbBest').textContent='가장 저렴: '+TARIFF_SHORT[best];
+ const mx=Math.max(...keys.map(k=>bills[k]));
+ $('tariffBars').innerHTML=keys.map(k=>`<div class="tb-row"><span style="${k===scenarioKey?'font-weight:800;color:#12385f':''}">${TARIFF_SHORT[k]}</span><span class="tb-bar"><i style="width:${(bills[k]/mx*100).toFixed(1)}%;background:${k===best?'#2168df':k===baseKey?'#94a3b8':'#cbd5e1'}"></i></span><span style="white-space:nowrap"><b>${(bills[k]/10000).toFixed(1)}만원</b>${k===best?'<span class="tb-tag tb-best">가장 저렴</span>':''}${k===baseKey?'<span class="tb-tag tb-base">기준</span>':''}</span></div>`).join('');
+ $('tariffBarsBasis').textContent=`가구당 연간 · ${x.basicOn?'전력량요금 + 기본요금':'전력량요금'}`;
+ $('tariffBarsNote').textContent=`2025년 16가구 평균 · 히트펌프 전용 요금제는 2단계 설계값과 3단계 부하이전을 반영`;
+ const losers=n-win,kTxt=Math.abs(kepco)<5e6?'<b>한전은 손익이 없습니다</b>':kepco>0?`<b>한전은 ${fmtEokWon(kepco)}의 이익</b>을 봅니다`:`<b>한전은 ${fmtEokWon(-kepco)}의 손실</b>을 봅니다`;
+ const cTxt=Math.abs(hhBenefit)<0.5?'고객 요금은 변하지 않고':hhBenefit>0?`<b>고객은 1년에 가구당 ${Math.round(hhBenefit).toLocaleString('ko-KR')}원(합계 ${fmtEokWon(hhBenefit*subs)})을 덜 내고</b>`:`<b>고객은 1년에 가구당 ${Math.round(-hhBenefit).toLocaleString('ko-KR')}원(합계 ${fmtEokWon(-hhBenefit*subs)})을 더 내고</b>`;
+ const revD=-hhBenefit*subs,costD=x.smpNetEffect*subs;
+ const pTxt=Math.abs(peakChg)<0.005?'동시피크는 변하지 않습니다':peakChg>0?`할인시간에 사용이 몰려 <b>동시피크가 ${fmtPower(peakChg)} 늘어납니다</b>`:`<b>동시피크가 ${fmtPower(-peakChg)} 줄어듭니다</b>`;
+ $('resultStory').innerHTML=`${TARIFF_SHORT[scenarioKey]}로 ${subs.toLocaleString('ko-KR')}가구가 가입하면 ${cTxt}, ${kTxt}(판매수입 ${fmtSignedEok(revD)}, 전력구입비 ${fmtSignedEok(costD)}). ${losers===0?`표본 <b>${n}가구 모두 요금이 내려갑니다</b>.`:win===0?`표본 <b>${n}가구 모두 요금이 오릅니다</b>.`:`표본 ${n}가구 중 <b>${win}가구는 요금이 내려가고, ${losers}가구는 오릅니다</b>.`} ${pTxt}.`;
+ const sn=$('snShift');if(sn)sn.textContent=shiftEnabled()?shiftRules.map(r=>`${Number(r.rate).toFixed(0)}% 이동`).join(' · '):'부하이전 없음';
+ renderBasicWhy();
+}
+function renderBasicWhy(){
+ const box=$('basicWhy');if(!box||!RAW.length)return;
+ if(!basicIncluded()){box.innerHTML='<div class="bw-t">기본요금은 지금 비교에서 빠져 있어요</div><div class="note">1단계 고급 설정의 비교 요금 범위가 ‘전력량요금만’입니다. 기본요금까지 비교하려면 ‘전력량요금 + 기본요금’으로 바꾸세요.</div>';return}
+ const c=annualComponents(cosyHours),baseKey=$('baseTariff').value;if(!c.n||!(c.Mx>0)){box.innerHTML='';return}
+ const perBase=c.Bb/c.n,perKw=c.Mx/c.n,ref=c.Bb/c.Mx,cur=hpBasicRate(),avgPk=perKw/12;
+ const how=baseKey==='g'?`6,160원 × 계약전력 평균 ${c.cAvg.toFixed(2)}kW × 12개월`:baseKey==='t'?`4,310원 × 계약전력 평균 ${c.cAvg.toFixed(2)}kW × 12개월`:'월 사용량 구간별 910 / 1,600 / 7,300원의 1년 합';
+ const gap=cur-ref,gapTxt=Math.abs(gap)<60?'지금 입력값이 이 수준이라, 기본요금으로 거두는 돈은 기준 요금제와 거의 같습니다.':gap>0?`지금 입력값(${Math.round(cur).toLocaleString('ko-KR')}원)은 이보다 높아, 기준 요금제보다 기본요금을 더 거둡니다.`:`지금 입력값(${Math.round(cur).toLocaleString('ko-KR')}원)은 이보다 낮아, 기준 요금제보다 기본요금을 덜 거둡니다.`;
+ box.innerHTML=`<div class="bw-t">이 단가는 어느 정도가 적당한가요? · 기준 요금제와 같은 돈을 거두는 단가 ${Math.round(ref).toLocaleString('ko-KR')}원/kW</div>`+
+  `<div class="bw-cards"><div class="bw-c"><div class="l">① 지금 내는 기본요금 (${TARIFF_SHORT[baseKey]})</div><div class="v">${(perBase/10000).toFixed(1)}<small>만원/가구·년</small></div><div class="s">${how}</div></div>`+
+  `<div class="bw-c"><div class="l">② 새 방식의 과금 kW</div><div class="v">${perKw.toFixed(1)}<small>kW/가구·년</small></div><div class="s">월 최대수요 평균 ${avgPk.toFixed(2)}kW × 12개월</div></div>`+
+  `<div class="bw-c"><div class="l">③ 같은 돈을 거두는 단가</div><div class="v">${Math.round(ref).toLocaleString('ko-KR')}<small>원/kW</small></div><div class="s">① ÷ ② = ${Math.round(perBase).toLocaleString('ko-KR')}원 ÷ ${perKw.toFixed(1)}kW</div></div></div>`+
+  `<div class="note">${gapTxt} ${baseKey==='p'?'':`계약전력은 자료가 없어 1단계 고급 설정의 가정(${$('contractMode').selectedOptions[0].textContent})으로 계산했고, 매달의 최대수요는 이보다 낮아서 같은 돈을 거두려면 kW당 단가가 ${baseKey==='g'?'6,160':'4,310'}원보다 높아집니다.`}</div>`;
+}
 let SMP_HOUR_AVG=null;
 function smpHourAvg(){if(SMP_HOUR_AVG)return SMP_HOUR_AVG;const arr=SMP_BY_YEAR[2025]||[],sum=Array(24).fill(0),cnt=Array(24).fill(0);for(let i=0;i<arr.length;i++){const v=arr[i];if(Number.isFinite(v)){sum[i%24]+=v;cnt[i%24]++}}SMP_HOUR_AVG=sum.map((v,h)=>cnt[h]?v/cnt[h]:NaN);return SMP_HOUR_AVG}
 function currentSubs(){const target=Math.max(0,Math.min(200000,parseCommaNumber($('targetHouseholds').value))),part=Math.max(0,Math.min(100,+$('participationRate').value||0));return {target,part,subs:Math.round(target*part/100)}}
@@ -1290,9 +1440,9 @@ function annualComponents(hours){
     const st=cosyHours[h],amt=sv*gr;if(st==='disc'){z.D+=amt;Dk+=sv}else if(st==='peak'){z.P+=amt;Pk+=sv}else z.N+=amt;
     const sr=smpRate(2025,m,d,h);if(Number.isFinite(sr)){const dk=sv-v;z.dC+=dk*sr;if(dk<0){moved+=-dk;movedSrcSmp+=-dk*sr}else if(dk>0)movedDstSmp+=dk*sr}}
   }
-  const basicOn=basicIncluded();let gB=0,mxAll=0;for(const z of cust.values()){let mx=0;for(const q of z.cm.months.values())mx+=q.smx;mxAll+=mx;gB+=annualBasicFor('g',z.cm);if(basicOn){z.Bb=annualBasicFor(baseKey,z.cm);z.Mx=mx}delete z.cm}
+  const basicOn=basicIncluded();let gB=0,mxAll=0,cSum=0,aSum=0;for(const z of cust.values()){let mx=0;for(const q of z.cm.months.values())mx+=q.smx;mxAll+=mx;gB+=annualBasicFor('g',z.cm);cSum+=contractKw(z.cm.amax);aSum+=z.cm.amax;if(basicOn){z.Bb=annualBasicFor(baseKey,z.cm);z.Mx=mx}delete z.cm}
   const list=[...cust.values()],sum=k=>list.reduce((a,z)=>a+z[k],0);
-  return {list,n:list.length,basicOn,gB,mxAll,B:sum('B'),N:sum('N'),D:sum('D'),P:sum('P'),dC:sum('dC'),Bb:sum('Bb'),Mx:sum('Mx'),Dk,Pk,moved,srcSmp:moved?movedSrcSmp/moved:NaN,dstSmp:moved?movedDstSmp/moved:NaN};
+  return {list,n:list.length,basicOn,gB,mxAll,cAvg:cSum/Math.max(1,cust.size),aAvg:aSum/Math.max(1,cust.size),B:sum('B'),N:sum('N'),D:sum('D'),P:sum('P'),dC:sum('dC'),Bb:sum('Bb'),Mx:sum('Mx'),Dk,Pk,moved,srcSmp:moved?movedSrcSmp/moved:NaN,dstSmp:moved?movedDstSmp/moved:NaN};
  }finally{cosyHours=saved}
 }
 const OPT_DMAX=0.9,OPT_UMAX=2.0;
@@ -1326,7 +1476,7 @@ function syncOptMode(){const keep=$('optMode').value==='price';$('optDiscN').dis
 function runOptimizer(){
  if(!SMP_BY_YEAR[2025]){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="why warnbox">2025년 SMP 자료가 없어 계산할 수 없습니다.</div>';return}
  $('scenarioTariff').value='o';
- const {subs}=currentSubs();if(!subs){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="opt-why"><div class="why warnbox">가입가구가 0가구입니다. 위 분석 조건의 보급 확대 가정에서 목표 보급 가구수와 가입률을 입력하세요.</div></div>';return}
+ const {subs}=currentSubs();if(!subs){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="opt-why"><div class="why warnbox">가입가구가 0가구입니다. 1단계 ‘보급 규모’에서 목표 보급 가구수와 가입률을 입력하세요.</div></div>';return}
  const targetEok=+$('optTarget').value||0,targetWon=targetEok*1e8,keep=$('optMode').value==='price';
  const curHours=cosyHours.slice(),curComp=annualComponents(curHours),scale=subs/curComp.n;
  const hours=keep?curHours:hoursFromSmp(+$('optDiscN').value,+$('optPeakN').value);
@@ -1438,6 +1588,7 @@ function setup(){
  for(const id of ['billScope','contractMode'])$(id).addEventListener('change',calculate);$('hpBasicRate').addEventListener('input',calculate);
  document.querySelectorAll('.guide-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.guide-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.guide-sec').forEach(x=>x.classList.toggle('active',x.dataset.g===b.dataset.g))}));
  $('optTarget').addEventListener('change',()=>{if(guideOpen())calculate()});
+ setupGuided();
  fillOptCounts();syncOptMode();$('optMode').addEventListener('change',syncOptMode);$('optRun').addEventListener('click',runOptimizer);
  $('exportCsv').onclick=exportCsv;updateCoverage();calculate();
 }
