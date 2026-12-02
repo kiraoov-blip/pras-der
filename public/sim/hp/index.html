@@ -757,6 +757,14 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 
 .q{cursor:pointer!important}.q[aria-expanded="true"]{background:#2168df!important;color:#fff!important;border-color:#2168df!important}
 .q-pop{position:fixed;z-index:200;max-width:320px;background:#12385f;color:#fff;font-size:13.5px;font-weight:500;line-height:1.6;letter-spacing:0;border-radius:12px;padding:11px 14px;box-shadow:0 8px 24px rgba(15,23,42,.22);word-break:keep-all}
+
+/* v36: 반응형 보완 */
+.results-pane .cosy-settings .controls.hp-basic-row,.hp-basic-row{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)!important}
+.rate-input-row{grid-template-columns:minmax(90px,120px) minmax(0,1fr)!important}
+.rate-preview{height:auto!important;min-height:36px}
+.rate-preview>span{min-width:0}
+@media(max-width:1180px){.results-pane .cosy-settings .controls.hp-basic-row,.hp-basic-row{grid-template-columns:1fr!important}}
+@media(max-width:520px){.rate-input-row{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -848,7 +856,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="field"><label>인상시간 단가 (원/kWh)</label><input id="fixedPeakRate" min="0" placeholder="직접 입력" step="0.1" type="number"/></div>
 </div>
 <div class="grid controls hp-basic-row" style="margin-top:10px">
-<div class="field"><label>기본요금 (원/kW·월, 월 최대수요 기준)</label><div class="rate-input-row"><input id="hpBasicRate" min="0" step="10" type="number" value="6160"/><div class="rate-preview" id="hpBasicPreview">계산 중</div></div></div>
+<div class="field"><label>기본요금 (원/kW·월, 월 최대수요 기준)</label><div class="rate-input-row"><input id="hpBasicRate" type="text" inputmode="numeric" autocomplete="off" value="6,160" aria-label="기본요금 단가"/><div class="rate-preview" id="hpBasicPreview">계산 중</div></div></div>
 <div class="note hp-basic-note">매달 <b>가장 많이 쓴 1시간의 사용량(kW)</b>에 단가를 곱해 기본요금을 매김. 할인시간에 사용이 한꺼번에 몰리면 기본요금이 오르는 구조라, 새로 생기는 피크를 억제하는 신호가 됨. 기본값 6,160원/kW는 일반용(갑)Ⅰ 저압 단가를 계약전력 대신 실제 최대수요에 적용한 값.</div>
 </div>
 <div class="basic-why" id="basicWhy"></div>
@@ -1294,7 +1302,8 @@ function buildAnnual2025MonthParams(){
 const BASIC_KW={g:6160,t:4310};
 function progBasic(m,kwh){const summer=[7,8].includes(m),b1=summer?300:200,b2=summer?450:400;return kwh<=b1?910:kwh<=b2?1600:7300}
 function basicIncluded(){const e=$('billScope');return !e||e.value==='all'}
-function hpBasicRate(){return Math.max(0,+($('hpBasicRate')?.value)||0)}
+function hpBasicRate(){return Math.max(0,+(String($('hpBasicRate')?.value||'').replace(/[^0-9.]/g,''))||0)}
+function fmtThousandsInput(el){const v=el.value,pos=el.selectionStart??v.length,digitsAfter=v.slice(pos).replace(/[^0-9]/g,'').length,raw=v.replace(/[^0-9]/g,'');const f=raw?Number(raw).toLocaleString('ko-KR'):'';if(f===v)return;el.value=f;let i=f.length,c=0;while(i>0&&c<digitsAfter){i--;if(/[0-9]/.test(f[i]))c++}try{el.setSelectionRange(i,i)}catch(e){}}
 function contractKw(annualMax){const v=$('contractMode')?.value||'auto';return v==='auto'?Math.max(3,Math.ceil(annualMax-1e-9)):+v}
 /* cm: {months:Map(m→{u,mx,smx}), amax} → 고객 1명의 연간 기본요금 */
 function annualBasicFor(key,cm){if(!cm)return 0;let sum=0;const n=cm.months.size;
@@ -1525,7 +1534,7 @@ function runOptimizer(){
  const bApplied=Math.round(best.b/10)*10;let d=Math.round(best.d*10000)/10000,u=best.u;if(!best.infeasible&&comp.P>1e-9){const S0=comp.N+comp.D+comp.P+bApplied*comp.Mx-comp.B-comp.Bb-comp.dC;u=(targetWon/scale-S0+d*comp.D)/comp.P}u=Math.max(0,Math.min(OPT_UMAX,Math.round(u*10000)/10000));
  if(!best.infeasible&&u===0&&comp.D>1e-9){const S0=comp.N+comp.D+comp.P+bApplied*comp.Mx-comp.B-comp.Bb-comp.dC;const dx=(S0-targetWon/scale)/comp.D;if(dx>=0&&dx<=OPT_DMAX)d=Math.round(dx*10000)/10000}
  // 적용
- cosyHours=hours.slice();$('cosyPriceMode').value='pct';$('hpBasicRate').value=String(bApplied);$('discountPct').value=String(+(d*100).toFixed(2));$('upliftPct').value=String(+(u*100).toFixed(2));
+ cosyHours=hours.slice();$('cosyPriceMode').value='pct';$('hpBasicRate').value=Number(bApplied).toLocaleString('ko-KR');$('discountPct').value=String(+(d*100).toFixed(2));$('upliftPct').value=String(+(u*100).toFixed(2));
  renderTariffStrip();updatePriceModeUI();updateShiftUI();calculate();
  const x=calculateAnnual2025Sample(),hhB=x.baseBill-x.scenarioBill,kepco=(-hhB-x.smpNetEffect)*subs,custTot=hhB*subs,win=x.cust.filter(c=>c.scenario<c.base-0.5).length;
  renderOptResult({targetWon,keep,hours,comp,sol,best,d,u,b:bApplied,optB,curComp,curSol,curHours,kepco,custTot,win,n:x.cust.length,subs,scale,x});
@@ -1622,8 +1631,8 @@ function setup(){
  $('targetHouseholds').addEventListener('input',()=>syncTarget(false));$('targetHouseholds').addEventListener('blur',()=>syncTarget(false));$('targetHouseholdsSlider').addEventListener('input',()=>syncTarget(true));
  const syncPart=(fromSlider=false)=>{if(fromSlider)$('participationRate').value=(+$('participationRateSlider').value||0).toFixed(1);else{const v=Math.max(0,Math.min(100,+$('participationRate').value||0));$('participationRate').value=v.toFixed(1);$('participationRateSlider').value=v}renderDeploymentEffects()};
  $('participationRate').addEventListener('input',()=>syncPart(false));$('participationRateSlider').addEventListener('input',()=>syncPart(true));$('co2Factor').addEventListener('input',renderDeploymentEffects);
- $('resetScenario').onclick=()=>{$('cosyPriceMode').value='pct';$('discountPct').value='51.0';$('upliftPct').value='50.0';$('fixedDiscRate').value='';$('fixedNormalRate').value='';$('fixedPeakRate').value='';$('hpBasicRate').value='6160';$('loadShiftMode').value='on';resetCosyHours();resetShiftRules();renderTariffStrip();updatePriceModeUI();updateShiftUI();fillOptCounts();syncOptMode();$('optResult').className='opt-result';calculate()};
- for(const id of ['billScope','contractMode'])$(id).addEventListener('change',calculate);$('hpBasicRate').addEventListener('input',calculate);
+ $('resetScenario').onclick=()=>{$('cosyPriceMode').value='pct';$('discountPct').value='51.0';$('upliftPct').value='50.0';$('fixedDiscRate').value='';$('fixedNormalRate').value='';$('fixedPeakRate').value='';$('hpBasicRate').value='6,160';$('loadShiftMode').value='on';resetCosyHours();resetShiftRules();renderTariffStrip();updatePriceModeUI();updateShiftUI();fillOptCounts();syncOptMode();$('optResult').className='opt-result';calculate()};
+ for(const id of ['billScope','contractMode'])$(id).addEventListener('change',calculate);$('hpBasicRate').addEventListener('input',e=>{fmtThousandsInput(e.target);calculate()});
  document.querySelectorAll('.guide-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.guide-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.guide-sec').forEach(x=>x.classList.toggle('active',x.dataset.g===b.dataset.g))}));
  $('optTarget').addEventListener('change',()=>{if(guideOpen())calculate()});
  setupGuided();setupQTips();
