@@ -754,6 +754,9 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 .faq-item[open] summary::after{content:'−'}
 .faq-item[open]{background:#eef4ff}
 .faq-a{padding:0 15px 14px;font-size:14.5px;line-height:1.7;color:#334155}.faq-a p{margin:0 0 6px}.faq-a b{color:var(--navy)}
+
+.q{cursor:pointer!important}.q[aria-expanded="true"]{background:#2168df!important;color:#fff!important;border-color:#2168df!important}
+.q-pop{position:fixed;z-index:200;max-width:320px;background:#12385f;color:#fff;font-size:13.5px;font-weight:500;line-height:1.6;letter-spacing:0;border-radius:12px;padding:11px 14px;box-shadow:0 8px 24px rgba(15,23,42,.22);word-break:keep-all}
 </style>
 </head>
 <body>
@@ -778,7 +781,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </nav>
 <section class="step-sec active" data-step="1">
 <div class="step-head"><span class="step-no eyebrow">01 · Baseline</span><h2 class="step-title">무엇과 비교할지 정하기</h2><p class="step-desc">지금 내는 요금(기준)과 새로 만들 요금(시나리오), 그리고 몇 가구가 가입할지를 정합니다.</p></div>
-<div class="panel g-card"><p class="eyebrow">Tariff</p><h2>비교할 요금제 <button type="button" class="q" title="기준은 고객이 지금 내는 요금, 시나리오는 새로 설계하는 요금입니다. 히트펌프 전용 요금제를 고르면 2단계에서 시간대와 단가를 설계합니다." aria-label="도움말">?</button></h2>
+<div class="panel g-card"><p class="eyebrow">Tariff</p><h2>비교할 요금제 <button type="button" class="q" aria-expanded="false" data-tip="기준은 고객이 지금 내는 요금, 시나리오는 새로 설계하는 요금입니다. 히트펌프 전용 요금제를 고르면 2단계에서 시간대와 단가를 설계합니다." aria-label="도움말">?</button></h2>
 <div class="statusline"><div><span class="badge off" id="loadShiftBadge">부하이전 미적용</span> <span class="badge" id="billScopeBadge">기본요금 포함</span></div></div>
 <div class="grid controls g-tariff">
 <div class="field tariff-compare-field"><label>비교할 두 요금제</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
@@ -792,7 +795,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </div>
 </div>
 </div>
-<div class="panel g-card"><p class="eyebrow">Deployment</p><h2>보급 규모 <button type="button" class="q" title="표본 16가구의 결과를 가입 가구 수만큼 키워서 한전 전체 영향을 계산합니다." aria-label="도움말">?</button></h2>
+<div class="panel g-card"><p class="eyebrow">Deployment</p><h2>보급 규모 <button type="button" class="q" aria-expanded="false" data-tip="표본 16가구의 결과를 가입 가구 수만큼 키워서 한전 전체 영향을 계산합니다." aria-label="도움말">?</button></h2>
 <div class="rate-inline-section deploy-inline">
 <div class="rate-inline-title"><b>보급 확대 가정</b><span class="mini">맨 위 결과 · 최적 요금 찾기 · 4단계 결과에 함께 적용</span></div>
 <div class="deploy-inline-grid">
@@ -1400,6 +1403,14 @@ function showStep(n){document.querySelectorAll('.step-sec').forEach(s=>s.classLi
  const nav=$('stepNav');const ab=nav&&nav.querySelector('.step-btn.active');if(ab&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:ab.offsetLeft-nav.offsetLeft-12,behavior:'smooth'});if(nav){const y=nav.getBoundingClientRect().top+window.scrollY-($('sumBar')?.offsetHeight||0)-8;if(window.scrollY>y)window.scrollTo({top:y,behavior:'smooth'})}
  requestAnimationFrame(()=>calculate())}
 function showTab(t){document.querySelectorAll('.d-tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});document.querySelectorAll('.tab-pane').forEach(p=>p.classList.toggle('active',p.dataset.tab===t))}
+
+function setupQTips(){let pop=null,cur=null;
+ const close=()=>{if(pop){pop.remove();pop=null}if(cur){cur.setAttribute('aria-expanded','false');cur=null}};
+ const place=()=>{if(!pop||!cur)return;const r=cur.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;pop.style.left=x+'px';pop.style.top=y+'px'};
+ document.addEventListener('click',e=>{const b=e.target.closest('.q');if(b){e.preventDefault();e.stopPropagation();if(cur===b){close();return}close();cur=b;b.setAttribute('aria-expanded','true');pop=document.createElement('div');pop.className='q-pop';pop.setAttribute('role','tooltip');pop.textContent=b.dataset.tip||'';document.body.appendChild(pop);place();return}if(pop&&!e.target.closest('.q-pop'))close()},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+}
 function setupGuided(){
  document.querySelectorAll('#stepNav .step-btn').forEach(b=>b.addEventListener('click',()=>showStep(+b.dataset.step)));
  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showStep(+b.dataset.go)));
@@ -1615,7 +1626,7 @@ function setup(){
  for(const id of ['billScope','contractMode'])$(id).addEventListener('change',calculate);$('hpBasicRate').addEventListener('input',calculate);
  document.querySelectorAll('.guide-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.guide-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.guide-sec').forEach(x=>x.classList.toggle('active',x.dataset.g===b.dataset.g))}));
  $('optTarget').addEventListener('change',()=>{if(guideOpen())calculate()});
- setupGuided();
+ setupGuided();setupQTips();
  fillOptCounts();syncOptMode();$('optMode').addEventListener('change',syncOptMode);$('optRun').addEventListener('click',runOptimizer);
  $('exportCsv').onclick=exportCsv;updateCoverage();calculate();
 }
