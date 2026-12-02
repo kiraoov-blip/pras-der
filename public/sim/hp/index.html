@@ -735,7 +735,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="panel kpi"><div class="lbl">판매수입 변화</div><div class="val" id="hkRev">-</div><div class="sub">시나리오 요금 − 기준 요금 (가입자 합계)</div></div>
 <div class="panel kpi"><div class="lbl">전력구입비 변화 (SMP)</div><div class="val" id="hkCost">-</div><div class="sub" id="hkCostSub">사용 시간 이동 × 시각별 SMP · 음수=절감</div></div>
 <div class="panel kpi"><div class="lbl">평균 판매단가</div><div class="val" id="hkRate">-</div><div class="sub" id="hkRateSub">-</div></div>
-<div class="panel kpi"><div class="lbl">동시피크 절감</div><div class="val" id="hkPeak">-</div><div class="sub" id="hkPeakSub">-</div></div>
+<div class="panel kpi"><div class="lbl">동시피크 변화</div><div class="val" id="hkPeak">-</div><div class="sub" id="hkPeakSub">-</div></div>
 </div>
 <div class="panel opt-panel" id="optPanel">
 <div class="statusline"><h2>목표 재무영향으로 최적 요금 찾기</h2><span class="badge scenario">히트펌프 전용 요금제</span></div>
@@ -882,7 +882,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="household-summary">
 <div class="deployment-card"><div class="dl">가구당 연간 요금 절감액</div><div class="dv" id="hhBillSaving">-</div><div class="ds">기준요금 − 시나리오요금</div></div>
 <div class="deployment-card"><div class="dl">가구당 연간 전력사용량 변화</div><div class="dv" id="hhEnergyChange">-</div><div class="ds">시나리오 − 기준 · 현재 부하이전은 총 kWh 보존</div></div>
-<div class="deployment-card"><div class="dl">가구당 연간 피크 절감량</div><div class="dv" id="hhPeakSaving">-</div><div class="ds">기준 동시피크 − 시나리오 동시피크</div></div>
+<div class="deployment-card"><div class="dl">가구당 연간 동시피크 변화</div><div class="dv" id="hhPeakSaving">-</div><div class="ds">시나리오 − 기준 · +는 증가</div></div>
 </div>
 <div class="tablewrap"><table id="householdEffectTable"><thead><tr><th>지표</th><th>기준안</th><th>시나리오</th><th>변화량<br/><span class="mini">시나리오−기준</span></th><th>변화율</th></tr></thead><tbody></tbody></table></div>
 <div class="sep"></div>
@@ -1208,7 +1208,7 @@ function renderDeploymentEffects(){
  const billSaving=-billDelta,energySaving=-energyDelta,peakSaving=-peakDelta;
  $('hhBillSaving').textContent=fmtWon(billSaving);$('hhBillSaving').className='dv '+(billSaving>0?'good':billSaving<0?'bad':'');
  $('hhEnergyChange').textContent=(energyDelta>0?'+':'')+fmtKwh(energyDelta);$('hhEnergyChange').className='dv '+(energyDelta<0?'good':energyDelta>0?'bad':'');
- $('hhPeakSaving').textContent=fmtPower(peakSaving);$('hhPeakSaving').className='dv '+(peakSaving>0?'good':peakSaving<0?'bad':'');
+ $('hhPeakSaving').textContent=(peakDelta>0.0005?'+':'')+fmtPower(peakDelta);$('hhPeakSaving').className='dv '+(peakSaving>0?'good':peakSaving<0?'bad':'');
  const rows=[
   [x.basicOn?'연간 전기요금(기본+전력량)':'연간 전력량요금',fmtWon(x.baseBill),fmtWon(x.scenarioBill),fmtWon(billDelta),fmtPct(billPct),billDelta],
   ['연간 전력사용량',fmtKwh(x.baseEnergy),fmtKwh(x.scenarioEnergy),(energyDelta>0?'+':'')+fmtKwh(energyDelta),fmtPct(energyPct),energyDelta],
@@ -1255,8 +1255,8 @@ function renderHeroKpis(x,subs,target,part){
  $('hkCostSub').textContent=`가구당 ${fmtSignedWon(x.smpNetEffect)} · 음수=구입비 절감`;
  const br=x.baseEnergy?x.baseBill/x.baseEnergy:NaN,sr=x.scenarioEnergy?x.scenarioBill/x.scenarioEnergy:NaN;
  $('hkRate').textContent=fmtRate(sr);$('hkRateSub').textContent=`기준 ${fmtRate(br)} → ${Number.isFinite(sr-br)?(sr-br>=0?'+':'')+(sr-br).toFixed(1)+'원':'-'}`;
- const peak=(x.basePeak-x.scenarioPeak)*subs;$('hkPeak').textContent=fmtPower(peak);$('hkPeak').className='val '+clsOf(peak);
- $('hkPeakSub').textContent=`가구당 ${fmtPower(x.basePeak-x.scenarioPeak)} × 가입가구`;
+ const peak=(x.basePeak-x.scenarioPeak)*subs,peakChg=-peak,sgn=v=>(v>0.0005?'+':'')+fmtPower(v);$('hkPeak').textContent=sgn(peakChg);$('hkPeak').className='val '+clsOf(peak);
+ $('hkPeakSub').textContent=`가구당 ${sgn(x.scenarioPeak-x.basePeak)} × 가입가구 · +는 증가`;
  ['hkKepco','hkHH','hkCust','hkWin','hkRev','hkCost','hkRate','hkPeak'].forEach(kpiSplit);
  [['hkKepcoSub'],['hkHHSub'],['hkCustSub'],['hkWinSub'],['hkCostSub'],['hkRateSub'],['hkPeakSub']].forEach(([i])=>{const e=$(i);if(e)delete e.dataset.base});
  kpiDir('hkKepco',kepco,'한전 이익','한전 손실','재무 중립',5e6);
