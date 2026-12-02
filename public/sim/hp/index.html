@@ -634,6 +634,15 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 .kpi .val small{font-size:13px;margin-left:4px;color:#717782;font-weight:700;letter-spacing:-.01em}
 .kpi .sub .up{color:var(--good);font-weight:700}.kpi .sub .dn{color:var(--bad);font-weight:700}
 .kpi .sub{display:flex;flex-direction:column;gap:1px}
+
+.deploy-inline-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(180px,.7fr);gap:12px;align-items:end}
+.deploy-inline-grid .sliderpair{grid-template-columns:110px minmax(0,1fr)}
+.deploy-subs,.deploy-ref{border:1px solid #c7d7f2;background:#eef4ff;border-radius:12px;padding:9px 13px;min-width:0}
+.deploy-subs .dl,.deploy-ref .dl{font-size:12.5px;font-weight:750;color:#676c77}
+.deploy-subs .dv,.deploy-ref .dv{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--navy);white-space:nowrap}
+.deploy-subs .ds,.deploy-ref .ds{font-size:12px;color:#7c828d;line-height:1.4}
+.deploy-ref{align-self:stretch}
+@media(max-width:760px){.deploy-inline-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -647,6 +656,14 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="field"><label>분석월</label><select id="month"><option value="all">전체</option></select></div>
 <div class="field"><label>요일</label><select id="weekday"><option value="all">전체</option><option value="weekday">평일(월~금)</option><option value="weekend">주말(토·일)</option><option value="0">월요일</option><option value="1">화요일</option><option value="2">수요일</option><option value="3">목요일</option><option value="4">금요일</option><option value="5">토요일</option><option value="6">일요일</option></select></div>
 <div class="field tariff-compare-field"><label>요금제 비교</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">주택용 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
+</div>
+<div class="rate-inline-section deploy-inline">
+<div class="rate-inline-title"><b>보급 확대 가정</b><span class="mini">핵심 지표 · 최적 요금 찾기 · 보급 확대 분석에 함께 적용</span></div>
+<div class="deploy-inline-grid">
+<div class="field"><label>목표 보급 가구수</label><div class="sliderpair"><input id="targetHouseholds" type="text" inputmode="numeric" value="100,000" aria-label="목표 보급 가구수"/><input id="targetHouseholdsSlider" type="range" min="0" max="200000" step="100" value="100000"/></div></div>
+<div class="field"><label>가입률 (%)</label><div class="sliderpair"><input id="participationRate" type="number" min="0" max="100" step="0.1" value="50.0"/><input id="participationRateSlider" type="range" min="0" max="100" step="0.1" value="50"/></div></div>
+<div class="deploy-subs"><div class="dl">예상 가입가구</div><div class="dv" id="subsTop">-</div><div class="ds" id="subsTopFormula">목표 보급 가구수 × 가입률</div></div>
+</div>
 </div>
 <div class="rate-inline-section">
 <div class="rate-inline-title"><b>2026년 적용 요금표</b><span class="mini">전력량요금 기준</span></div>
@@ -764,8 +781,7 @@ td{font-variant-numeric:tabular-nums;color:#303338}
 <div class="sep"></div>
 <h3 style="margin:0 0 4px;font-size:17px">보급 확대 가정</h3>
 <div class="deployment-controls">
-<div class="field"><label>목표 보급 가구수</label><div class="sliderpair"><input id="targetHouseholds" type="text" inputmode="numeric" value="100,000" aria-label="목표 보급 가구수"/><input id="targetHouseholdsSlider" type="range" min="0" max="200000" step="100" value="100000"/></div></div>
-<div class="field"><label>가입률 (%)</label><div class="sliderpair"><input id="participationRate" type="number" min="0" max="100" step="0.1" value="50.0"/><input id="participationRateSlider" type="range" min="0" max="100" step="0.1" value="50"/></div></div>
+<div class="deploy-ref"><div class="dl">보급 확대 가정</div><div class="dv" id="deployRefText">-</div><div class="ds">목표 보급 가구수·가입률은 위 <b>분석 조건</b>에서 설정하며, 핵심 지표·최적 요금 찾기와 같은 값을 씁니다.</div></div>
 <div class="field"><label>CO₂ 배출계수 (kgCO₂/kWh)</label><input id="co2Factor" type="number" min="0" step="0.0001" value="0.4149"/></div>
 </div>
 <div class="deployment-kpis">
@@ -1082,6 +1098,7 @@ function renderDeploymentEffects(){
  for(const r of rows){const tr=document.createElement('tr');tr.innerHTML=`<td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[5]<0?'good':r[5]>0?'bad':''}">${r[3]}</td><td class="${r[5]<0?'good':r[5]>0?'bad':''}">${r[4]}</td>`;tb.appendChild(tr)}
  const target=Math.max(0,Math.min(200000,parseCommaNumber($('targetHouseholds').value))),part=Math.max(0,Math.min(100,+$('participationRate').value||0)),subs=Math.round(target*part/100),co2=Math.max(0,+$('co2Factor').value||0);
  renderHourlyUsageSummary(LAST_BY_HOUR,LAST_SCENARIO_KEY,x.hourly,subs);
+ $('subsTop').textContent=subs.toLocaleString()+'가구';$('subsTopFormula').textContent=`${Math.round(target).toLocaleString()}가구 × ${part.toFixed(1)}%`;$('deployRefText').textContent=`${Math.round(target).toLocaleString()}가구 × ${part.toFixed(1)}% = ${subs.toLocaleString()}가구`;
  $('subscriberHouseholds').textContent=subs.toLocaleString()+'가구';$('subscriberFormula').textContent=`${Math.round(target).toLocaleString()}가구 × ${part.toFixed(1)}%`;
  const totBill=billSaving*subs,smpImpactHH=x.smpNetEffect,totSmpImpact=smpImpactHH*subs,totEnergy=energySaving*subs,totPeak=peakSaving*subs,totCo2=totEnergy*co2;
  const totKepco=(billDelta-smpImpactHH)*subs;$('totalKepcoImpact').textContent=fmtSignedEok(totKepco);$('totalKepcoImpact').className='dv '+(totKepco>0?'good':totKepco<0?'bad':'');
@@ -1129,7 +1146,7 @@ function renderHeroKpis(x,subs,target,part){
  kpiDir('hkCost',-costDelta,'구입비 절감','구입비 증가','변화 없음',5e6);
  kpiDir('hkPeak',peak,'피크 감소','피크 증가','변화 없음',0.005);
  $('heroBasis').textContent=`2025년 연간 · 가입 ${subs.toLocaleString('ko-KR')}가구 (보급 ${Math.round(target).toLocaleString('ko-KR')} × ${part.toFixed(1)}%) · ${TARIFF_NAMES[baseKey]} → ${TARIFF_NAMES[scenarioKey]} · 전력량요금 기준`;
- $('optBasis').innerHTML=`계산 기준: 2025년 ${x.nCust}가구 표본을 가입 <b>${subs.toLocaleString('ko-KR')}가구</b>로 확대 · 기준 요금제 <b>${TARIFF_NAMES[baseKey]}</b> · 부하이전 <b>${shiftRuleText()}</b> 고정(가격에 따른 추가 반응 미반영) · 일반시간 단가는 일반용(갑)Ⅰ 저압 계절 단가 · 보급 가정은 아래 ‘가구당 연간 효과 및 보급 확대 분석’에서 바꿀 수 있음`;
+ $('optBasis').innerHTML=`계산 기준: 2025년 ${x.nCust}가구 표본을 가입 <b>${subs.toLocaleString('ko-KR')}가구</b>로 확대 · 기준 요금제 <b>${TARIFF_NAMES[baseKey]}</b> · 부하이전 <b>${shiftRuleText()}</b> 고정(가격에 따른 추가 반응 미반영) · 일반시간 단가는 일반용(갑)Ⅰ 저압 계절 단가 · 보급 가정은 위 분석 조건의 ‘보급 확대 가정’에서 바꿀 수 있음`;
 }
 function kpiSplit(id){const el=$(id);if(!el)return;const t=el.textContent.trim(),m=t.match(/^([+\-−]?[\d,.]+(?:\s*\/\s*[\d,.]+)?)\s*(.*)$/);if(m)el.innerHTML=m[1]+(m[2]?`<small>${m[2]}</small>`:'')}
 function kpiDir(id,v,upTxt,dnTxt,zeroTxt,eps=0.5){const sub=$(id+'Sub')||$(id).parentElement.querySelector('.sub');if(!sub)return;const base=sub.dataset.base!==undefined?sub.dataset.base:sub.textContent;sub.dataset.base=base;const z=Math.abs(v)<eps;const tag=z?`<span>${zeroTxt}</span>`:v>0?`<span class="up">${upTxt}</span>`:`<span class="dn">${dnTxt}</span>`;sub.innerHTML=tag+`<span>${base}</span>`}
@@ -1180,7 +1197,7 @@ function syncOptMode(){const keep=$('optMode').value==='price';$('optDiscN').dis
 function runOptimizer(){
  if(!SMP_BY_YEAR[2025]){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="why warnbox">2025년 SMP 자료가 없어 계산할 수 없습니다.</div>';return}
  $('scenarioTariff').value='o';
- const {subs}=currentSubs();if(!subs){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="opt-why"><div class="why warnbox">가입가구가 0가구입니다. 아래 보급 확대 가정에서 목표 보급 가구수와 가입률을 입력하세요.</div></div>';return}
+ const {subs}=currentSubs();if(!subs){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="opt-why"><div class="why warnbox">가입가구가 0가구입니다. 위 분석 조건의 보급 확대 가정에서 목표 보급 가구수와 가입률을 입력하세요.</div></div>';return}
  const targetEok=+$('optTarget').value||0,targetWon=targetEok*1e8,keep=$('optMode').value==='price';
  const curHours=cosyHours.slice(),curComp=annualComponents(curHours),scale=subs/curComp.n;
  const hours=keep?curHours:hoursFromSmp(+$('optDiscN').value,+$('optPeakN').value);
