@@ -92,7 +92,7 @@ button{cursor:pointer}
 .hint{font-size:12px;color:#7e848f;line-height:1.5;font-weight:500}
 .lab .hint,label .hint{font-weight:700;color:var(--blue);font-size:11.5px}
 .hint.sub-note{margin-top:-8px}
-select,input[type=number],input[type=search]{width:100%;height:43px;border:1px solid var(--line-2);border-radius:10px;background:#fff;color:#222428;padding:0 12px;outline:0}
+select,input[type=number],input[type=search],input[inputmode=numeric]{width:100%;height:43px;border:1px solid var(--line-2);border-radius:10px;background:#fff;color:#222428;padding:0 12px;outline:0}
 select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(45,126,46,.14)}
 select:disabled,input:disabled{color:#a7abb2;background:#f1f2f3;cursor:not-allowed}
 input[type=number]{font-variant-numeric:tabular-nums}
@@ -330,6 +330,10 @@ footer{background:#123214;color:#cfdfc6}
 .adj-grid input{width:100%;padding:5px 6px;border:1px solid #d6dde7;border-radius:7px;font:inherit;text-align:right}
 .hm text{font-size:10px;fill:#6b7686}
 .mini-note{font-size:12px;color:#6b7686;margin-top:6px;line-height:1.55}
+.ws-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:4px 0 12px}
+.ws-kpi .kpi{min-height:0;padding:14px 15px;gap:4px}
+.ws-kpi .kpi .v{font-size:21px}
+.ws-kpi .kpi .s{margin:0;font-size:12px;color:#676c77;line-height:1.45;word-break:keep-all}
 .loading{padding:60px 20px;text-align:center;color:#6b7686}
 .two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.two-col>*{min-width:0}
 @media (max-width:980px){.two-col{grid-template-columns:1fr}}
@@ -894,7 +898,7 @@ details.adv[open]>summary{margin-bottom:6px}
         <section class="sec" id="s-res">
           <div class="sec-h">
             <div><p class="eyebrow">심화 · Residential</p><h2>주택용 누진제와 복지할인</h2><p class="desc">누진 단계별 가구·사용량 분포, 복지할인의 구조와 실질 가치 변화.</p></div>
-            <div class="tools"><button class="btn" type="button" data-csv="resbins">주택용 구간 <small>CSV</small></button><button class="btn" type="button" data-csv="welfare">복지할인 구간 <small>CSV</small></button></div>
+            <div class="tools"><button class="btn" type="button" data-csv="resbins">주택용 구간 <small>CSV</small></button><button class="btn" type="button" data-csv="welfare">복지할인 구간 <small>CSV</small></button><button class="btn" type="button" data-csv="welfaresim">복지할인 시뮬레이션 <small>CSV</small></button></div>
           </div>
           <div class="sec-b">
             <div id="resFindings"></div>
@@ -917,6 +921,23 @@ details.adv[open]>summary{margin-bottom:6px}
             <div class="chart" id="wbChart"></div>
             <div class="tbl-scroll" id="wbTable"></div>
             <p class="mini-note" id="wbNote"></p>
+            <div id="wsBox">
+            <h3 class="sub-h" style="margin-top:22px">복지할인 방식 바꿔 보기 (시뮬레이션)</h3>
+            <p class="mini-note" style="margin:0 0 8px">복지할인 가구의 실제 사용량 분포에 세 가지 방식을 적용해, 연간 할인 총액과 사용량 구간별 가구당 할인액이 어떻게 달라지는지 계산합니다.</p>
+            <div class="grid-in wide" style="margin:6px 0 10px">
+              <div class="field"><label for="wsYear">기준 연도</label><select id="wsYear"></select></div>
+              <div class="field"><label for="wsUp">A안 · 할인 한도 인상률 (%)</label><input id="wsUp" type="number" step="5" min="0" value="37.5"><span class="hint">현행 방식 유지, 모든 정액·정률 한도를 같은 비율로 올림</span></div>
+              <div class="field"><label for="wsRate">B2안 · 정률 할인율 (%)</label><input id="wsRate" type="number" step="5" min="0" max="100" value="30"><span class="hint">할인 전 요금(기후·연료비 포함)에 곱하는 비율</span></div>
+              <div class="field"><label for="wsCap">B2안 · 가구당 월 한도 (원)</label><input id="wsCap" type="text" inputmode="numeric" value="40,000"><span class="hint">비우면 한도 없음</span></div>
+              <div class="field"><label for="wsFloor">B2안 · 현행 할인액 보장</label><select id="wsFloor"><option value="on">보장 (현행보다 줄지 않음)</option><option value="off">보장 안 함</option></select></div>
+            </div>
+            <div id="wsKpi" class="ws-kpi"></div>
+            <div class="lg" id="wsLegend"></div>
+            <div class="chart" id="wsChart"></div>
+            <div class="tbl-scroll" id="wsTable"></div>
+            <div id="wsFind"></div>
+            <p class="mini-note" id="wsNote"></p>
+            </div>
             <h3 class="sub-h" style="margin-top:22px">복지할인 실적 (2021~2025, 억원)</h3>
             <div class="tbl-scroll" id="discTable"></div>
             <p class="mini-note">할인 한도는 2016.12 개정 이후 고정. 주택용 수입 대비 비중 = (총할인 − 사회복지시설 − 기초 심야) ÷ 월보 주택용 판매수입. 사회복지시설은 일반·주택·심야 합산 표기.</p>
@@ -1045,7 +1066,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "aea1abb84f";
+const VER = "18bc4f0f5b";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -2030,6 +2051,78 @@ function renderWelfareBins() {
   return `<b>복지할인은 사용량과 거의 무관한 정액</b> — ${yL}년 할인 가구(월평균 ${fmt(hhAll / iL.length / 1e4, 0)}만 가구, 평균 ${fmt(kAll / hhAll, 0)}kWh)는 사용량이 101~200kWh든 501~700kWh든 가구당 월 ${fmt(Math.min(...[2,3,4,5,6].map(per)) / 1e4, 1)}~${fmt(Math.max(...[2,3,4,5,6].map(per)) / 1e4, 1)}만원을 받습니다. 그래서 할인율은 101~200kWh 구간 ${fmt(rate(2), 0)}%에서 501~700kWh 구간 ${fmt(rate(6), 0)}%로 떨어집니다. 한도에 걸린 뒤의 추가 사용분은 할인 없이 누진 단가를 그대로 내므로 절약 신호는 살아 있지만, 요금이 오를수록 할인의 실질 비중은 계속 줄어드는 구조입니다.${cmp}`;
 }
 
+// 복지할인 방식 변경 시뮬레이션 — A안 한도 인상 / B안 정률(같은 예산) / B2안 정률 + 현행 보장
+// 할인 유형별 가구 수(천 호)·한도(원, 하계 외/하계): 장애인·유공자·기초수급 등 정액형, 차상위 정액형 2종, 대가족·다자녀·출산·생명유지 정률 30%형
+const WS_CATS = [[1870, "fix", 16000, 20000], [363, "fix", 10000, 12000], [177, "fix", 8000, 10000], [1434, "pct", 16000, 16000]];
+const WS_BANDS = [[0, 100, "100kWh 이하"], [101, 200, "101~200"], [201, 300, "201~300"], [301, 400, "301~400"], [401, 500, "401~500"], [501, 700, "501~700"], [701, 1e9, "700kWh 초과"]];
+function wsBill(R, q, mo, sw, sup, extra) {
+  let v = 0;
+  for (const [k, wt] of [["other", 1 - sw], ["summer", sw]]) { if (wt <= 0) continue; const s = R[k], th = s.thresholds, e = s.energy, b = s.basic;
+    let en = Math.min(q, th[0]) * e[0] + Math.min(Math.max(q - th[0], 0), th[1] - th[0]) * e[1] + Math.max(q - th[1], 0) * e[2]; if (sup && q > 1000) en += (q - 1000) * (R.super - e[2]);
+    v += wt * (en + (q <= th[0] ? b[0] : q <= th[1] ? b[1] : b[2])); }
+  return v + extra * q;
+}
+function renderWelfareSim() {
+  const W = D.wbin, B = D.rbin, box = $("#wsBox"); if (!W || !B) { box.hidden = true; return; }
+  const sel = $("#wsYear"), ys = W.years.filter(y => B.years.includes(y));
+  if (!ys.length) { box.hidden = true; return; }
+  if (!sel.options.length) { sel.innerHTML = ys.map(y => `<option>${y}</option>`).join(""); sel.value = ys.at(-1); }
+  const yr = sel.value, up = Math.max(0, +$("#wsUp").value || 0) / 100, rt = Math.min(100, Math.max(0, +$("#wsRate").value || 0)) / 100;
+  const capS = $("#wsCap").value.replace(/[^\d]/g, ""), cap = capS ? +capS : Infinity, floor = $("#wsFloor").value === "on";
+  const CW = sum(WS_CATS.map(c => c[0]));
+  const dm = (bill, sw, k) => sum(WS_CATS.map(([n, t, co, cs]) => { const c = ((1 - sw) * co + sw * cs) * k; return n / CW * (t === "fix" ? Math.min(bill, c) : Math.min(.3 * bill, c)); }));
+  const blank = () => ({ hh: 0, bill: 0, cur: 0, A: 0, B2: 0 });
+  const rows = WS_BANDS.map(([lo, hi, name]) => ({ name, lo, hi, ...blank() })), T = blank();
+  const pick = lo => rows.find(r => lo >= r.lo && lo <= r.hi);
+  let nM = 0;
+  W.months.forEach((ym, wi) => {
+    if (!ym.startsWith(yr)) return; const ri = B.months.indexOf(ym); if (ri < 0) return; nM++;
+    const mo = +ym.slice(5), sw = B.summer_w[ri], sup = B.super_months.includes(mo), ver = D.tar.versions.filter(v => v.effective <= `${ym}-15`).pop();
+    const fq = D.fuel.quarters.find(q => q.q === `${yr}Q${Math.ceil(mo / 3)}`), extra = (ver.climate || 0) + (fq && fq.applied != null ? fq.applied : 0);
+    W.all.hh[wi].forEach((h, bi) => {
+      if (!(h > 0)) return; const q = W.all.kwh[wi][bi] / h, d = -W.all.wel[wi][bi] / h;
+      let L = 0, H = 0; for (const g of B.groups) { const x = g.hh[ri][bi] || 0; if (g.rate === "low") L += x; else H += x; }
+      const s = L + H > 0 ? L / (L + H) : .5;
+      const bill = s * wsBill(ver.residential.low, q, mo, sw, sup, extra) + (1 - s) * wsBill(ver.residential.high, q, mo, sw, sup, extra);
+      const m0 = dm(bill, sw, 1), dA = m0 > 0 ? d * dm(bill, sw, 1 + up) / m0 : d;
+      let dB2 = Math.min(rt * bill, cap); if (floor) dB2 = Math.max(d, dB2);
+      for (const o of [pick(W.lo[bi]), T]) { o.hh += h; o.bill += h * bill; o.cur += h * d; o.A += h * dA; o.B2 += h * dB2; }
+    });
+  });
+  if (!nM) { box.hidden = true; return; }
+  box.hidden = false;
+  const rB = T.cur / T.bill; rows.forEach(r => r.B = rB * r.bill); T.B = T.cur;
+  const eok = v => fmt(v / 1e8, 0), dl = v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v) / 1e8, 0);
+  const b2Name = `B2안 정률 ${fmt(rt * 100, rt * 100 % 1 ? 1 : 0)}%${floor ? " + 현행 보장" : ""}`;
+  const names = { cur: "현행", A: `A안 한도 +${fmt(up * 100, up * 100 % 1 ? 1 : 0)}%`, B: `B안 정률 ${fmt(rB * 100, 1)}% (같은 예산)`, B2: b2Name };
+  const card = (k, lead, sub) => `<div class="kpi${lead ? " lead" : ""}"><p class="k">${names[k]}</p><p class="v">${eok(T[k])}억원</p><p class="s">${sub}</p></div>`;
+  $("#wsKpi").innerHTML = card("cur", false, `${yr}년 복지할인 실적(연간), 월평균 ${fmt(T.hh / nM / 1e4, 0)}만 가구`) +
+    card("A", true, `현행 대비 ${dl(T.A - T.cur)}억원`) + card("B", false, `현행과 같은 총액을 할인 전 요금에 비례해 나눔`) + card("B2", true, `현행 대비 ${dl(T.B2 - T.cur)}억원${cap < Infinity ? ` · 월 한도 ${fmt(cap, 0)}원` : ""}`);
+  const ser = [{ name: names.cur, color: "#94a3b8", values: rows.map(r => r.hh ? r.cur / r.hh : null) }, { name: names.A, color: "#2d7e2e", values: rows.map(r => r.hh ? r.A / r.hh : null) },
+    { name: names.B, color: "#d97706", values: rows.map(r => r.hh ? r.B / r.hh : null) }, { name: names.B2, color: "#1d4ed8", values: rows.map(r => r.hh ? r.B2 / r.hh : null) }];
+  legend($("#wsLegend"), ser);
+  barChart($("#wsChart"), rows.map(r => r.name), ser, { yTitle: "가구당 월 할인(원)" });
+  const cell = (r, k) => `<td>${fmt(r[k] / r.hh, 0)}<small style="color:#6b7686"> (${fmt(r[k] / r.bill * 100, 0)}%)</small></td>`;
+  let h = `<table class="tbl"><thead><tr><th>가구당 월 사용량</th><th>복지가구 비중</th><th>할인 전 월 요금</th><th>현행</th><th>A안</th><th>B안</th><th>B2안</th></tr></thead><tbody>`;
+  const line = (r, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${r.name}</td><td>${fmt(r.hh / T.hh * 100, 1)}%</td><td>${fmt(r.bill / r.hh, 0)}원</td>${["cur", "A", "B", "B2"].map(k => cell(r, k)).join("")}</tr>`;
+  h += rows.filter(r => r.hh).map(r => line(r)).join("") + line({ ...T, name: "전체" }, "tot");
+  $("#wsTable").innerHTML = h + "</tbody></table><p class=\"mini-note\">단위: 복지가구 1곳의 월평균 할인액(원). 괄호는 할인 전 요금 대비 할인율.</p>";
+  const low = rows.slice(0, 2), lowSh = sum(low.map(r => r.hh)) / T.hh * 100, lowB = sum(low.map(r => r.B)) / sum(low.map(r => r.cur)) * 100;
+  const hiR = rows.slice(4), hiSh = sum(hiR.map(r => r.hh)) / T.hh * 100, hiCur = sum(hiR.map(r => r.cur)) / sum(hiR.map(r => r.hh)), hiB2 = sum(hiR.map(r => r.B2)) / sum(hiR.map(r => r.hh)), hiA = sum(hiR.map(r => r.A)) / sum(hiR.map(r => r.hh));
+  const r1 = rows[0], r6 = rows.at(-1);
+  $("#wsFind").innerHTML = [
+    `<b>현행은 많이 쓸수록 할인율이 낮아짐</b> — 할인에 월 한도가 있어 할인율이 100kWh 이하 ${fmt(r1.cur / r1.bill * 100, 0)}%에서 700kWh 초과 ${fmt(r6.cur / r6.bill * 100, 0)}%로 떨어집니다. 사용량이 많은 복지가구(대개 식구가 많은 집)는 할인을 받아도 부담이 큽니다.`,
+    `<b>A안</b> — 구조는 그대로 두고 금액만 키워 연 ${dl(T.A - T.cur)}억원이 듭니다. 400kWh 넘게 쓰는 복지가구(${fmt(hiSh, 0)}%)의 가구당 월 할인은 ${fmt(hiCur, 0)}원 → ${fmt(hiA, 0)}원으로, 할인율이 낮아지는 문제는 남습니다.`,
+    `<b>B안</b> — 같은 예산을 요금에 비례해 나누면 200kWh 이하 복지가구(${fmt(lowSh, 0)}%)의 할인이 현행의 ${fmt(lowB, 0)}% 수준으로 줄어, 그대로 도입하기는 어렵습니다.`,
+    `<b>B2안</b> — 연 ${dl(T.B2 - T.cur)}억원으로, 400kWh 넘게 쓰는 복지가구의 가구당 월 할인이 ${fmt(hiCur, 0)}원 → ${fmt(hiB2, 0)}원이 됩니다.${floor ? " 적게 쓰는 가구는 현행 금액이 보장됩니다." : " 현행 보장이 없으면 적게 쓰는 가구의 할인은 줄어듭니다."} 많이 쓸수록 더 깎아 주므로 절약 유인은 약해집니다${cap < Infinity ? ". 월 한도가 그 폭을 정합니다" : ". 월 한도를 두지 않으면 많이 쓰는 가구의 할인이 계속 커집니다"}.`
+  ].map(x => `<p class="finding">${x}</p>`).join("");
+  $("#wsNote").innerHTML = `계산 방법 — ${yr}년 복지할인 가구의 월별 사용량 구간(5kWh 단위)마다 가구당 평균 사용량으로 할인 전 요금(기본 + 전력량 + 기후환경·연료비조정, 부가세·기금 제외)을 다시 계산했습니다. 저압·고압 요금표는 같은 구간 전체 주택용 가구의 비율로 섞었습니다. ` +
+    `현행 할인액은 실측 복지할인(200kWh 이하 감액·요금동결 제외)입니다. <b>A안</b>은 할인 유형별 가구 수(정액 1만 6천원형 187만 · 1만원형 36만 · 8천원형 18만, 정률 30%형 143만 호)와 한도로 구간마다 '한도를 올렸을 때 할인이 늘어나는 비율'을 구해 실측 할인액에 곱했습니다. ` +
+    `<b>B안</b>은 현행 총액 ÷ 할인 전 요금 총액으로 정률을 정한 것이고, <b>B2안</b>은 입력한 정률·월 한도로 계산한 금액${floor ? "과 현행 할인액 중 큰 값" : ""}입니다. 사용량 변화(할인이 늘어 더 쓰는 효과)는 반영하지 않았습니다.`;
+  CSV.welfaresim = [["연도", "구간", "복지가구비중%", "할인전월요금원", "현행원", "A안원", "B안원", "B2안원"], ...rows.filter(r => r.hh).map(r => [yr, r.name, (r.hh / T.hh * 100).toFixed(2), (r.bill / r.hh).toFixed(0), (r.cur / r.hh).toFixed(0), (r.A / r.hh).toFixed(0), (r.B / r.hh).toFixed(0), (r.B2 / r.hh).toFixed(0)]),
+    [yr, "연간 총액(억원)", "", "", (T.cur / 1e8).toFixed(0), (T.A / 1e8).toFixed(0), (T.B / 1e8).toFixed(0), (T.B2 / 1e8).toFixed(0)]];
+}
+
 function renderContract() {
   const C = D.ctr; if (!C) return [];
   const ys = $("#ctYear"), ts = $("#ctTariff");
@@ -2312,7 +2405,7 @@ function renderDiscount() {
   h += `<tr><td>주택용 판매수입(월보)</td><td></td><td></td>${X.years.map(y => `<td>${fmt(resRev(y), 0)}</td>`).join("")}<td>${pct((resRev(X.years.at(-1)) / resRev(X.years[0]) - 1) * 100, 0)}</td></tr>`;
   $("#discTable").innerHTML = h + "</tbody></table>";
   const per = X.total.at(-1) * 1e8 / (X.households_total * 1e3) / 12, cust = D.ref.cust.res.at(-1);
-  const wb = renderWelfareBins(), rb = renderResBins();
+  const wb = renderWelfareBins(), rb = renderResBins(); renderWelfareSim();
   return [`<b>복지할인의 실질 가치 하락</b> — ${X.years.at(-1)}년 주택용 고객의 약 ${fmt(X.households_total * 1e3 / cust * 100, 0)}%(${fmt(X.households_total / 1000, 2)}백만 호)가 할인을 받고 호당 평균은 월 약 ${fmt(per, 0)}원입니다. 같은 기간 주택용 판매수입이 ${pct((resRev(X.years.at(-1)) / resRev(X.years[0]) - 1) * 100, 0)} 늘 때 주택용 할인액은 덜 늘어 수입 대비 비중이 ${fmt(share[0], 1)}% → ${fmt(share.at(-1), 1)}%로 낮아졌습니다. 정액 한도(월 16천원, 하계 2만원)가 2016.12 이후 고정된 탓으로, 요금 인상분이 취약계층에 그대로 전가되고 있습니다.`, rb, wb];
 }
 
@@ -3048,6 +3141,9 @@ async function boot() {
   on("#item", "change", e => { S.item = e.target.value; updateItemHint(); renderAll(); });
   on("#wbSeason", "change", () => renderWelfareBins());
   on("#wbYearSel", "change", () => renderWelfareBins());
+  on("#wsYear, #wsFloor", "change", () => renderWelfareSim());
+  on("#wsUp, #wsRate", "input", () => renderWelfareSim());
+  on("#wsCap", "input", e => { const el = e.target, d = el.value.replace(/[^\d]/g, ""); el.value = d ? (+d).toLocaleString("ko-KR") : ""; renderWelfareSim(); });
   on("#rbSeason", "change", () => renderResBins());
   on("#rbYearSel", "change", () => renderResBins());
   on("#ctYear", "change", () => renderContract());
