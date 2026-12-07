@@ -923,10 +923,11 @@ details.adv[open]>summary{margin-bottom:6px}
             <p class="mini-note" id="wbNote"></p>
             <div id="wsBox">
             <h3 class="sub-h" style="margin-top:22px">복지할인 방식 바꿔 보기 (시뮬레이션)</h3>
-            <p class="mini-note" style="margin:0 0 8px">복지할인 가구의 실제 사용량 분포에 세 가지 방식을 적용해, 연간 할인 총액과 사용량 구간별 가구당 할인액이 어떻게 달라지는지 계산합니다.</p>
+            <p class="mini-note" style="margin:0 0 8px">복지할인 가구의 실제 사용량 분포에 네 가지 방식을 적용해, 연간 할인 총액과 사용량 구간별 가구당 할인액이 어떻게 달라지는지 계산합니다.</p>
             <div class="grid-in wide" style="margin:6px 0 10px">
               <div class="field"><label for="wsYear">기준 연도</label><select id="wsYear"></select></div>
-              <div class="field"><label for="wsUp">A안 · 할인 한도 인상률 (%)</label><input id="wsUp" type="number" step="5" min="0" value="37.5"><span class="hint">현행 방식 유지, 모든 정액·정률 한도를 같은 비율로 올림</span></div>
+              <div class="field"><label for="wsUp">A안 · 할인 한도 인상률 (%)</label><input id="wsUp" type="number" step="5" min="0" value="37.5"><span class="hint">현행 방식 유지, 모든 정액·정률 한도를 같은 비율로 올림. 혼합안의 정액형에도 적용</span></div>
+              <div class="field"><label for="wsMixCap">혼합안 · 정률형 월 한도 (원)</label><input id="wsMixCap" type="text" inputmode="numeric" value="40,000"><span class="hint">대가족·다자녀·출산·생명유지장치(30%형)의 한도. 현행 16,000원</span></div>
               <div class="field"><label for="wsRate">B2안 · 정률 할인율 (%)</label><input id="wsRate" type="number" step="5" min="0" max="100" value="30"><span class="hint">할인 전 요금(기후·연료비 포함)에 곱하는 비율</span></div>
               <div class="field"><label for="wsCap">B2안 · 가구당 월 한도 (원)</label><input id="wsCap" type="text" inputmode="numeric" value="40,000"><span class="hint">비우면 한도 없음</span></div>
               <div class="field"><label for="wsFloor">B2안 · 현행 할인액 보장</label><select id="wsFloor"><option value="on">보장 (현행보다 줄지 않음)</option><option value="off">보장 안 함</option></select></div>
@@ -1066,7 +1067,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "18bc4f0f5b";
+const VER = "cb10678fb0";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -2071,22 +2072,25 @@ function renderWelfareSim() {
   const capS = $("#wsCap").value.replace(/[^\d]/g, ""), cap = capS ? +capS : Infinity, floor = $("#wsFloor").value === "on";
   const CW = sum(WS_CATS.map(c => c[0]));
   const dm = (bill, sw, k) => sum(WS_CATS.map(([n, t, co, cs]) => { const c = ((1 - sw) * co + sw * cs) * k; return n / CW * (t === "fix" ? Math.min(bill, c) : Math.min(.3 * bill, c)); }));
-  const blank = () => ({ hh: 0, bill: 0, cur: 0, A: 0, B2: 0 });
+  const mixS = $("#wsMixCap").value.replace(/[^\d]/g, ""), mixCap = mixS ? +mixS : Infinity;
+  const dmMix = (bill, sw) => sum(WS_CATS.map(([n, t, co, cs]) => n / CW * (t === "fix" ? Math.min(bill, ((1 - sw) * co + sw * cs) * (1 + up)) : Math.min(.3 * bill, Math.max(mixCap, (1 - sw) * co + sw * cs)))));
+  const blank = () => ({ hh: 0, bill: 0, cur: 0, A: 0, B2: 0, M: 0 });
   const rows = WS_BANDS.map(([lo, hi, name]) => ({ name, lo, hi, ...blank() })), T = blank();
   const pick = lo => rows.find(r => lo >= r.lo && lo <= r.hi);
-  let nM = 0;
+  let nM = 0, e3 = 0, ex3 = 0;
   W.months.forEach((ym, wi) => {
     if (!ym.startsWith(yr)) return; const ri = B.months.indexOf(ym); if (ri < 0) return; nM++;
     const mo = +ym.slice(5), sw = B.summer_w[ri], sup = B.super_months.includes(mo), ver = D.tar.versions.filter(v => v.effective <= `${ym}-15`).pop();
     const fq = D.fuel.quarters.find(q => q.q === `${yr}Q${Math.ceil(mo / 3)}`), extra = (ver.climate || 0) + (fq && fq.applied != null ? fq.applied : 0);
+    if (sw === 0) { e3 = ver.residential.low.other.energy[2]; ex3 = extra; }
     W.all.hh[wi].forEach((h, bi) => {
       if (!(h > 0)) return; const q = W.all.kwh[wi][bi] / h, d = -W.all.wel[wi][bi] / h;
       let L = 0, H = 0; for (const g of B.groups) { const x = g.hh[ri][bi] || 0; if (g.rate === "low") L += x; else H += x; }
       const s = L + H > 0 ? L / (L + H) : .5;
       const bill = s * wsBill(ver.residential.low, q, mo, sw, sup, extra) + (1 - s) * wsBill(ver.residential.high, q, mo, sw, sup, extra);
-      const m0 = dm(bill, sw, 1), dA = m0 > 0 ? d * dm(bill, sw, 1 + up) / m0 : d;
+      const m0 = dm(bill, sw, 1), dA = m0 > 0 ? d * dm(bill, sw, 1 + up) / m0 : d, dM = m0 > 0 ? d * dmMix(bill, sw) / m0 : d;
       let dB2 = Math.min(rt * bill, cap); if (floor) dB2 = Math.max(d, dB2);
-      for (const o of [pick(W.lo[bi]), T]) { o.hh += h; o.bill += h * bill; o.cur += h * d; o.A += h * dA; o.B2 += h * dB2; }
+      for (const o of [pick(W.lo[bi]), T]) { o.hh += h; o.bill += h * bill; o.cur += h * d; o.A += h * dA; o.B2 += h * dB2; o.M += h * dM; }
     });
   });
   if (!nM) { box.hidden = true; return; }
@@ -2094,33 +2098,35 @@ function renderWelfareSim() {
   const rB = T.cur / T.bill; rows.forEach(r => r.B = rB * r.bill); T.B = T.cur;
   const eok = v => fmt(v / 1e8, 0), dl = v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v) / 1e8, 0);
   const b2Name = `B2안 정률 ${fmt(rt * 100, rt * 100 % 1 ? 1 : 0)}%${floor ? " + 현행 보장" : ""}`;
-  const names = { cur: "현행", A: `A안 한도 +${fmt(up * 100, up * 100 % 1 ? 1 : 0)}%`, B: `B안 정률 ${fmt(rB * 100, 1)}% (같은 예산)`, B2: b2Name };
+  const names = { cur: "현행", A: `A안 한도 +${fmt(up * 100, up * 100 % 1 ? 1 : 0)}%`, B: `B안 정률 ${fmt(rB * 100, 1)}% (같은 예산)`, B2: b2Name, M: `혼합안 (정액형 +${fmt(up * 100, up * 100 % 1 ? 1 : 0)}% · 정률형 한도 ${mixCap < Infinity ? fmt(mixCap / 1e4, mixCap % 1e4 ? 1 : 0) + "만원" : "없음"})` };
   const card = (k, lead, sub) => `<div class="kpi${lead ? " lead" : ""}"><p class="k">${names[k]}</p><p class="v">${eok(T[k])}억원</p><p class="s">${sub}</p></div>`;
   $("#wsKpi").innerHTML = card("cur", false, `${yr}년 복지할인 실적(연간), 월평균 ${fmt(T.hh / nM / 1e4, 0)}만 가구`) +
-    card("A", true, `현행 대비 ${dl(T.A - T.cur)}억원`) + card("B", false, `현행과 같은 총액을 할인 전 요금에 비례해 나눔`) + card("B2", true, `현행 대비 ${dl(T.B2 - T.cur)}억원${cap < Infinity ? ` · 월 한도 ${fmt(cap, 0)}원` : ""}`);
+    card("A", true, `현행 대비 ${dl(T.A - T.cur)}억원`) + card("B", false, `현행과 같은 총액을 할인 전 요금에 비례해 나눔`) + card("B2", false, `현행 대비 ${dl(T.B2 - T.cur)}억원${cap < Infinity ? ` · 월 한도 ${fmt(cap, 0)}원` : ""}`) +
+    card("M", true, `현행 대비 ${dl(T.M - T.cur)}억원 · 정액형은 A안, 정률형은 30% 유지·한도만 인상`);
   const ser = [{ name: names.cur, color: "#94a3b8", values: rows.map(r => r.hh ? r.cur / r.hh : null) }, { name: names.A, color: "#2d7e2e", values: rows.map(r => r.hh ? r.A / r.hh : null) },
-    { name: names.B, color: "#d97706", values: rows.map(r => r.hh ? r.B / r.hh : null) }, { name: names.B2, color: "#1d4ed8", values: rows.map(r => r.hh ? r.B2 / r.hh : null) }];
+    { name: names.B, color: "#d97706", values: rows.map(r => r.hh ? r.B / r.hh : null) }, { name: names.B2, color: "#1d4ed8", values: rows.map(r => r.hh ? r.B2 / r.hh : null) }, { name: names.M, color: "#7c3aed", values: rows.map(r => r.hh ? r.M / r.hh : null) }];
   legend($("#wsLegend"), ser);
   barChart($("#wsChart"), rows.map(r => r.name), ser, { yTitle: "가구당 월 할인(원)" });
   const cell = (r, k) => `<td>${fmt(r[k] / r.hh, 0)}<small style="color:#6b7686"> (${fmt(r[k] / r.bill * 100, 0)}%)</small></td>`;
-  let h = `<table class="tbl"><thead><tr><th>가구당 월 사용량</th><th>복지가구 비중</th><th>할인 전 월 요금</th><th>현행</th><th>A안</th><th>B안</th><th>B2안</th></tr></thead><tbody>`;
-  const line = (r, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${r.name}</td><td>${fmt(r.hh / T.hh * 100, 1)}%</td><td>${fmt(r.bill / r.hh, 0)}원</td>${["cur", "A", "B", "B2"].map(k => cell(r, k)).join("")}</tr>`;
+  let h = `<table class="tbl"><thead><tr><th>가구당 월 사용량</th><th>복지가구 비중</th><th>할인 전 월 요금</th><th>현행</th><th>A안</th><th>B안</th><th>B2안</th><th>혼합안</th></tr></thead><tbody>`;
+  const line = (r, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${r.name}</td><td>${fmt(r.hh / T.hh * 100, 1)}%</td><td>${fmt(r.bill / r.hh, 0)}원</td>${["cur", "A", "B", "B2", "M"].map(k => cell(r, k)).join("")}</tr>`;
   h += rows.filter(r => r.hh).map(r => line(r)).join("") + line({ ...T, name: "전체" }, "tot");
   $("#wsTable").innerHTML = h + "</tbody></table><p class=\"mini-note\">단위: 복지가구 1곳의 월평균 할인액(원). 괄호는 할인 전 요금 대비 할인율.</p>";
   const low = rows.slice(0, 2), lowSh = sum(low.map(r => r.hh)) / T.hh * 100, lowB = sum(low.map(r => r.B)) / sum(low.map(r => r.cur)) * 100;
-  const hiR = rows.slice(4), hiSh = sum(hiR.map(r => r.hh)) / T.hh * 100, hiCur = sum(hiR.map(r => r.cur)) / sum(hiR.map(r => r.hh)), hiB2 = sum(hiR.map(r => r.B2)) / sum(hiR.map(r => r.hh)), hiA = sum(hiR.map(r => r.A)) / sum(hiR.map(r => r.hh));
+  const hiR = rows.slice(4), hiSh = sum(hiR.map(r => r.hh)) / T.hh * 100, hiCur = sum(hiR.map(r => r.cur)) / sum(hiR.map(r => r.hh)), hiB2 = sum(hiR.map(r => r.B2)) / sum(hiR.map(r => r.hh)), hiM = sum(hiR.map(r => r.M)) / sum(hiR.map(r => r.hh)), hiA = sum(hiR.map(r => r.A)) / sum(hiR.map(r => r.hh));
   const r1 = rows[0], r6 = rows.at(-1);
   $("#wsFind").innerHTML = [
     `<b>현행은 많이 쓸수록 할인율이 낮아짐</b> — 할인에 월 한도가 있어 할인율이 100kWh 이하 ${fmt(r1.cur / r1.bill * 100, 0)}%에서 700kWh 초과 ${fmt(r6.cur / r6.bill * 100, 0)}%로 떨어집니다. 사용량이 많은 복지가구(대개 식구가 많은 집)는 할인을 받아도 부담이 큽니다.`,
     `<b>A안</b> — 구조는 그대로 두고 금액만 키워 연 ${dl(T.A - T.cur)}억원이 듭니다. 400kWh 넘게 쓰는 복지가구(${fmt(hiSh, 0)}%)의 가구당 월 할인은 ${fmt(hiCur, 0)}원 → ${fmt(hiA, 0)}원으로, 할인율이 낮아지는 문제는 남습니다.`,
     `<b>B안</b> — 같은 예산을 요금에 비례해 나누면 200kWh 이하 복지가구(${fmt(lowSh, 0)}%)의 할인이 현행의 ${fmt(lowB, 0)}% 수준으로 줄어, 그대로 도입하기는 어렵습니다.`,
-    `<b>B2안</b> — 연 ${dl(T.B2 - T.cur)}억원으로, 400kWh 넘게 쓰는 복지가구의 가구당 월 할인이 ${fmt(hiCur, 0)}원 → ${fmt(hiB2, 0)}원이 됩니다.${floor ? " 적게 쓰는 가구는 현행 금액이 보장됩니다." : " 현행 보장이 없으면 적게 쓰는 가구의 할인은 줄어듭니다."} 많이 쓸수록 더 깎아 주므로 절약 유인은 약해집니다${cap < Infinity ? ". 월 한도가 그 폭을 정합니다" : ". 월 한도를 두지 않으면 많이 쓰는 가구의 할인이 계속 커집니다"}.`
+    `<b>B2안</b> — 연 ${dl(T.B2 - T.cur)}억원으로, 400kWh 넘게 쓰는 복지가구의 가구당 월 할인이 ${fmt(hiCur, 0)}원 → ${fmt(hiB2, 0)}원이 됩니다.${floor ? " 적게 쓰는 가구는 현행 금액이 보장됩니다." : " 현행 보장이 없으면 적게 쓰는 가구의 할인은 줄어듭니다."} 다만 <b>누진제와 부딪힙니다</b>. 지금은 한도를 다 받은 가구가 1kWh를 더 쓰면 3단계 단가 약 ${fmt(e3 + ex3, 0)}원을 그대로 내는데, B2안에서는 할인 전 요금이 ${cap < Infinity ? fmt(cap / rt / 1e4, 0) + "만원(월 한도 도달)" : "얼마가 되든"}${cap < Infinity ? "이 될 때까지" : ""} 약 ${fmt((e3 + ex3) * (1 - rt), 0)}원만 내므로 3단계의 절약 신호가 2단계 수준으로 약해집니다. 이 효과가 정액형(장애인·수급자 등) 가구까지 미치는 것이 B2안의 약점입니다.`,
+    `<b>혼합안</b> — 정액형은 A안처럼 한도만 올리고, 정률형(대가족·다자녀·출산·생명유지장치)은 30%를 유지한 채 한도를 ${mixCap < Infinity ? fmt(mixCap, 0) + "원" : "없애는 것"}으로 올립니다. 연 ${dl(T.M - T.cur)}억원이 들고, 400kWh 넘게 쓰는 복지가구의 가구당 월 할인은 ${fmt(hiCur, 0)}원 → ${fmt(hiM, 0)}원입니다. 줄어드는 가구는 없습니다. '많이 쓸수록 더 깎아 주는' 효과는 사용량이 곧 필요(식구 수·장치 사용)인 정률형에만 생기고, 정액형 가구에는 누진 단가 신호가 그대로 남습니다.`
   ].map(x => `<p class="finding">${x}</p>`).join("");
   $("#wsNote").innerHTML = `계산 방법 — ${yr}년 복지할인 가구의 월별 사용량 구간(5kWh 단위)마다 가구당 평균 사용량으로 할인 전 요금(기본 + 전력량 + 기후환경·연료비조정, 부가세·기금 제외)을 다시 계산했습니다. 저압·고압 요금표는 같은 구간 전체 주택용 가구의 비율로 섞었습니다. ` +
     `현행 할인액은 실측 복지할인(200kWh 이하 감액·요금동결 제외)입니다. <b>A안</b>은 할인 유형별 가구 수(정액 1만 6천원형 187만 · 1만원형 36만 · 8천원형 18만, 정률 30%형 143만 호)와 한도로 구간마다 '한도를 올렸을 때 할인이 늘어나는 비율'을 구해 실측 할인액에 곱했습니다. ` +
-    `<b>B안</b>은 현행 총액 ÷ 할인 전 요금 총액으로 정률을 정한 것이고, <b>B2안</b>은 입력한 정률·월 한도로 계산한 금액${floor ? "과 현행 할인액 중 큰 값" : ""}입니다. 사용량 변화(할인이 늘어 더 쓰는 효과)는 반영하지 않았습니다.`;
-  CSV.welfaresim = [["연도", "구간", "복지가구비중%", "할인전월요금원", "현행원", "A안원", "B안원", "B2안원"], ...rows.filter(r => r.hh).map(r => [yr, r.name, (r.hh / T.hh * 100).toFixed(2), (r.bill / r.hh).toFixed(0), (r.cur / r.hh).toFixed(0), (r.A / r.hh).toFixed(0), (r.B / r.hh).toFixed(0), (r.B2 / r.hh).toFixed(0)]),
-    [yr, "연간 총액(억원)", "", "", (T.cur / 1e8).toFixed(0), (T.A / 1e8).toFixed(0), (T.B / 1e8).toFixed(0), (T.B2 / 1e8).toFixed(0)]];
+    `<b>B안</b>은 현행 총액 ÷ 할인 전 요금 총액으로 정률을 정한 것이고, <b>B2안</b>은 입력한 정률·월 한도로 계산한 금액${floor ? "과 현행 할인액 중 큰 값" : ""}입니다. <b>혼합안</b>은 A안과 같은 방식으로, 정액형 한도는 A안 인상률만큼 올리고 정률형(30%) 한도는 입력한 금액으로 바꿨을 때 할인이 늘어나는 비율을 구해 실측 할인액에 곱했습니다(구간별 정액·정률 가구 구성은 유형별 가구 수 비율로 추정). 사용량 변화(할인이 늘어 더 쓰는 효과)는 반영하지 않았습니다.`;
+  CSV.welfaresim = [["연도", "구간", "복지가구비중%", "할인전월요금원", "현행원", "A안원", "B안원", "B2안원", "혼합안원"], ...rows.filter(r => r.hh).map(r => [yr, r.name, (r.hh / T.hh * 100).toFixed(2), (r.bill / r.hh).toFixed(0), (r.cur / r.hh).toFixed(0), (r.A / r.hh).toFixed(0), (r.B / r.hh).toFixed(0), (r.B2 / r.hh).toFixed(0), (r.M / r.hh).toFixed(0)]),
+    [yr, "연간 총액(억원)", "", "", (T.cur / 1e8).toFixed(0), (T.A / 1e8).toFixed(0), (T.B / 1e8).toFixed(0), (T.B2 / 1e8).toFixed(0), (T.M / 1e8).toFixed(0)]];
 }
 
 function renderContract() {
@@ -3143,6 +3149,7 @@ async function boot() {
   on("#wbYearSel", "change", () => renderWelfareBins());
   on("#wsYear, #wsFloor", "change", () => renderWelfareSim());
   on("#wsUp, #wsRate", "input", () => renderWelfareSim());
+  on("#wsMixCap", "input", e => { const el = e.target, d = el.value.replace(/[^\d]/g, ""); el.value = d ? (+d).toLocaleString("ko-KR") : ""; renderWelfareSim(); });
   on("#wsCap", "input", e => { const el = e.target, d = el.value.replace(/[^\d]/g, ""); el.value = d ? (+d).toLocaleString("ko-KR") : ""; renderWelfareSim(); });
   on("#rbSeason", "change", () => renderResBins());
   on("#rbYearSel", "change", () => renderResBins());
