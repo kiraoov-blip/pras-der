@@ -898,7 +898,7 @@ details.adv[open]>summary{margin-bottom:6px}
         <section class="sec" id="s-res">
           <div class="sec-h">
             <div><p class="eyebrow">심화 · Residential</p><h2>주택용 누진제와 복지할인</h2><p class="desc">누진 단계별 가구·사용량 분포, 복지할인의 구조와 실질 가치 변화.</p></div>
-            <div class="tools"><button class="btn" type="button" data-csv="resbins">주택용 구간 <small>CSV</small></button><button class="btn" type="button" data-csv="welfare">복지할인 구간 <small>CSV</small></button><button class="btn" type="button" data-csv="welfaresim">복지할인 시뮬레이션 <small>CSV</small></button></div>
+            <div class="tools"><button class="btn" type="button" data-csv="resbins">주택용 구간 <small>CSV</small></button><button class="btn" type="button" data-csv="welfare">복지할인 구간 <small>CSV</small></button><button class="btn" type="button" data-csv="welfaresim">복지할인 시뮬레이션 <small>CSV</small></button><button class="btn" type="button" data-csv="welfarebudget">복지할인 재원 고정 <small>CSV</small></button></div>
           </div>
           <div class="sec-b">
             <div id="resFindings"></div>
@@ -938,6 +938,17 @@ details.adv[open]>summary{margin-bottom:6px}
             <div class="tbl-scroll" id="wsTable"></div>
             <div id="wsFind"></div>
             <p class="mini-note" id="wsNote"></p>
+            <h3 class="sub-h" style="margin-top:26px">재원을 정해 두고 유형별로 나누기</h3>
+            <p class="mini-note" style="margin:0 0 8px">추가로 쓸 수 있는 금액을 먼저 정하고, 그 금액을 정액형(장애인·유공자·기초수급·차상위)과 정률형(대가족·다자녀·출산·생명유지장치)에 어떻게 나눌지 정하면, 각 유형의 할인 한도를 그 금액에 딱 맞게 계산합니다. 정률형의 30% 할인율은 그대로 두고 한도만 바꿉니다.</p>
+            <div class="grid-in wide" style="margin:6px 0 10px">
+              <div class="field"><label for="wfAdd">추가 재원 (억원/년)</label><input id="wfAdd" type="text" inputmode="numeric" value="500"><span class="hint" id="wfAddHint">현행 할인액에 더하는 금액</span></div>
+              <div class="field"><label for="wfShare">추가 재원 중 정률형 몫 (%)</label><input id="wfShare" type="number" step="5" min="0" max="100" value="37"><span class="hint">기본값 37% = 복지할인 가구 중 정률형 가구 비중</span></div>
+            </div>
+            <div id="wfKpi" class="ws-kpi"></div>
+            <div class="tbl-scroll" id="wfTable"></div>
+            <h4 class="sub-h" style="font-size:14px;margin-top:16px">정률형 몫에 따라 결과가 어떻게 달라지나</h4>
+            <div class="tbl-scroll" id="wfSens"></div>
+            <div id="wfFind"></div>
             </div>
             <h3 class="sub-h" style="margin-top:22px">복지할인 실적 (2021~2025, 억원)</h3>
             <div class="tbl-scroll" id="discTable"></div>
@@ -1067,7 +1078,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "cb10678fb0";
+const VER = "87e6b09ef0";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -2063,6 +2074,48 @@ function wsBill(R, q, mo, sw, sup, extra) {
     v += wt * (en + (q <= th[0] ? b[0] : q <= th[1] ? b[1] : b[2])); }
   return v + extra * q;
 }
+// 재원 고정: 추가 재원을 정액형·정률형에 나누고, 각 유형의 한도를 그 금액에 맞게 푼다(이분법)
+function renderWelfareBudget(E, rows, T, CW) {
+  const addS = $("#wfAdd").value.replace(/[^\d-]/g, ""), add = (+addS || 0) * 1e8, sh0 = Math.min(100, Math.max(0, +$("#wfShare").value || 0)) / 100;
+  const FIX = WS_CATS.filter(c => c[1] === "fix"), PCT = WS_CATS.filter(c => c[1] === "pct");
+  const fixP = (b, sw, k) => sum(FIX.map(([n, , co, cs]) => n / CW * Math.min(b, ((1 - sw) * co + sw * cs) * k)));
+  const pctP = (b, sw, X) => sum(PCT.map(([n, , co, cs]) => n / CW * Math.min(.3 * b, X == null ? (1 - sw) * co + sw * cs : X)));
+  const incF = k => sum(E.map(e => e.w * (fixP(e.bill, e.sw, k) - fixP(e.bill, e.sw, 1))));
+  const incP = X => sum(E.map(e => e.w * (pctP(e.bill, e.sw, X) - pctP(e.bill, e.sw, null))));
+  const solve = (f, lo, hi, tgt) => { if (f(hi) <= tgt) return [hi, true]; if (f(lo) >= tgt) return [lo, false]; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (f(m) < tgt) lo = m; else hi = m; } return [(lo + hi) / 2, false]; };
+  const run = sh => {
+    const [k, satF] = solve(incF, 0, 30, add * (1 - sh)), [X, satP] = solve(incP, 0, 2e6, add * sh);
+    const by = rows.map(() => 0); let tot = 0;
+    E.forEach(e => { const v = e.w * (fixP(e.bill, e.sw, k) + pctP(e.bill, e.sw, X)); by[rows.indexOf(e.r)] += v; tot += v; });
+    return { k, X, satF, satP, by, tot };
+  };
+  const R = run(sh0), r10 = v => Math.round(v / 100) * 100, won = v => fmt(r10(v), 0) + "원";
+  const fixCap = r10(16000 * R.k), pctCap = r10(R.X);
+  $("#wfAddHint").textContent = `총 재원 ${fmt((T.cur + add) / 1e8, 0)}억원 = 현행 ${fmt(T.cur / 1e8, 0)}억원 ${add >= 0 ? "+" : "−"} ${fmt(Math.abs(add) / 1e8, 0)}억원`;
+  const kc = (k, v, s, lead) => `<div class="kpi${lead ? " lead" : ""}"><p class="k">${k}</p><p class="v">${v}</p><p class="s">${s}</p></div>`;
+  $("#wfKpi").innerHTML = kc("총 재원", `${fmt(R.tot / 1e8, 0)}억원`, `현행 대비 ${add >= 0 ? "+" : "−"}${fmt(Math.abs(R.tot - T.cur) / 1e8, 0)}억원`, false) +
+    kc("정액형 한도 (1만 6천원형 기준)", `${fmt(fixCap, 0)}원`, `현행 16,000원 · 1만원형 ${won(10000 * R.k)} · 8천원형 ${won(8000 * R.k)}, 여름은 같은 비율로 ${R.satF ? " · 한도를 없애도 몫을 다 못 씀" : ""}`, true) +
+    kc("정률형 한도 (30% 유지)", `${R.X >= 1.99e6 ? "한도 없음" : fmt(pctCap, 0) + "원"}`, `현행 16,000원${R.satP ? " · 한도를 없애도 몫을 다 못 씀(남는 금액은 쓰이지 않음)" : ""}`, true);
+  let h = `<table class="tbl"><thead><tr><th>가구당 월 사용량</th><th>복지가구 비중</th><th>현행</th><th>재원 고정안</th><th>증감</th></tr></thead><tbody>`;
+  rows.forEach((r, i) => { if (!r.hh) return; const v = R.by[i] / r.hh, c = r.cur / r.hh; h += `<tr><td>${r.name}</td><td>${fmt(r.hh / T.hh * 100, 1)}%</td><td>${fmt(c, 0)}<small style="color:#6b7686"> (${fmt(c / r.bill * r.hh * 100, 0)}%)</small></td><td>${fmt(v, 0)}<small style="color:#6b7686"> (${fmt(v / r.bill * r.hh * 100, 0)}%)</small></td><td>${v - c >= 0 ? "+" : "−"}${fmt(Math.abs(v - c), 0)}</td></tr>`; });
+  h += `<tr class="tot"><td>전체</td><td>100.0%</td><td>${fmt(T.cur / T.hh, 0)}</td><td>${fmt(R.tot / T.hh, 0)}</td><td>${R.tot - T.cur >= 0 ? "+" : "−"}${fmt(Math.abs(R.tot - T.cur) / T.hh, 0)}</td></tr>`;
+  $("#wfTable").innerHTML = h + "</tbody></table><p class=\"mini-note\">단위: 복지가구 1곳의 월평균 할인액(원). 괄호는 할인 전 요금 대비 할인율.</p>";
+  const lowIdx = [0, 1], hiIdx = rows.map((r, i) => i).filter(i => rows[i].lo >= 401);
+  const avg = (by, idx) => sum(idx.map(i => by[i])) / sum(idx.map(i => rows[i].hh));
+  const cAvgLo = sum(lowIdx.map(i => rows[i].cur)) / sum(lowIdx.map(i => rows[i].hh)), cAvgHi = sum(hiIdx.map(i => rows[i].cur)) / sum(hiIdx.map(i => rows[i].hh));
+  const S = [0, .25, .5, .75, 1].concat([sh0]).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b).map(sh => ({ sh, ...run(sh) }));
+  let t = `<table class="tbl"><thead><tr><th>정률형 몫</th><th>정액형 한도<br><small>(1만 6천원형)</small></th><th>정률형 한도</th><th>200kWh 이하<br><small>가구당 월 할인</small></th><th>400kWh 초과<br><small>가구당 월 할인</small></th><th>누진 신호가 약해지는 범위<br><small>(정률형만, 할인 전 요금)</small></th></tr></thead><tbody>`;
+  t += `<tr><td>현행</td><td>16,000원</td><td>16,000원</td><td>${fmt(cAvgLo, 0)}원</td><td>${fmt(cAvgHi, 0)}원</td><td>없음</td></tr>`;
+  S.forEach(x => { const px = x.X >= 1.99e6 ? Infinity : r10(x.X), rng = px > 16000 ? `${fmt(16000 / .3 / 1e4, 1)}만~${px === Infinity ? "제한 없음" : fmt(px / .3 / 1e4, 1) + "만원"}` : "없음";
+    t += `<tr${x.sh === sh0 ? ' class="tot"' : ""}><td>${fmt(x.sh * 100, 0)}%${x.sh === sh0 ? " (선택)" : ""}</td><td>${won(16000 * x.k)}</td><td>${px === Infinity ? "한도 없음" : won(px)}</td><td>${fmt(avg(x.by, lowIdx), 0)}원</td><td>${fmt(avg(x.by, hiIdx), 0)}원</td><td>${rng}</td></tr>`; });
+  $("#wfSens").innerHTML = t + "</tbody></table>";
+  const sF = R.satF || R.satP ? " 입력한 몫이 그 유형이 쓸 수 있는 최대치를 넘어, 남는 금액은 쓰이지 않습니다." : "";
+  $("#wfFind").innerHTML = [
+    `<b>${fmt(add / 1e8, 0)}억원을 정률형 ${fmt(sh0 * 100, 0)}% · 정액형 ${fmt(100 - sh0 * 100, 0)}%로 나누면</b> 정액형 한도는 16,000원 → ${fmt(fixCap, 0)}원, 정률형 한도는 16,000원 → ${R.X >= 1.99e6 ? "한도 없음" : fmt(pctCap, 0) + "원"}이 됩니다. 200kWh 이하 복지가구의 월 할인은 ${fmt(cAvgLo, 0)}원 → ${fmt(avg(R.by, lowIdx), 0)}원, 400kWh 넘게 쓰는 복지가구는 ${fmt(cAvgHi, 0)}원 → ${fmt(avg(R.by, hiIdx), 0)}원입니다.${sF}`,
+    `<b>정액형 몫을 늘리면</b> 한도에 걸려 있던 101~400kWh 가구 위주로 고르게 늘고, <b>정률형 몫을 늘리면</b> 많이 쓰는 대가족·장치 가구의 할인율 하락이 줄어듭니다. 정률형 한도를 올리는 만큼 그 가구들에서는 누진 3단계의 절약 신호가 약해지는 구간이 넓어지므로, 몫을 정할 때 함께 보아야 합니다.`
+  ].map(x => `<p class="finding">${x}</p>`).join("");
+  CSV.welfarebudget = [["추가재원억원", "정률형몫%", "정액형한도원", "정률형한도원", "구간", "현행원", "재원고정안원"], ...rows.map((r, i) => r.hh ? [add / 1e8, sh0 * 100, fixCap, R.X >= 1.99e6 ? "" : pctCap, r.name, (r.cur / r.hh).toFixed(0), (R.by[i] / r.hh).toFixed(0)] : null).filter(Boolean)];
+}
 function renderWelfareSim() {
   const W = D.wbin, B = D.rbin, box = $("#wsBox"); if (!W || !B) { box.hidden = true; return; }
   const sel = $("#wsYear"), ys = W.years.filter(y => B.years.includes(y));
@@ -2077,7 +2130,7 @@ function renderWelfareSim() {
   const blank = () => ({ hh: 0, bill: 0, cur: 0, A: 0, B2: 0, M: 0 });
   const rows = WS_BANDS.map(([lo, hi, name]) => ({ name, lo, hi, ...blank() })), T = blank();
   const pick = lo => rows.find(r => lo >= r.lo && lo <= r.hi);
-  let nM = 0, e3 = 0, ex3 = 0;
+  let nM = 0, e3 = 0, ex3 = 0; const E = [];
   W.months.forEach((ym, wi) => {
     if (!ym.startsWith(yr)) return; const ri = B.months.indexOf(ym); if (ri < 0) return; nM++;
     const mo = +ym.slice(5), sw = B.summer_w[ri], sup = B.super_months.includes(mo), ver = D.tar.versions.filter(v => v.effective <= `${ym}-15`).pop();
@@ -2091,6 +2144,7 @@ function renderWelfareSim() {
       const m0 = dm(bill, sw, 1), dA = m0 > 0 ? d * dm(bill, sw, 1 + up) / m0 : d, dM = m0 > 0 ? d * dmMix(bill, sw) / m0 : d;
       let dB2 = Math.min(rt * bill, cap); if (floor) dB2 = Math.max(d, dB2);
       for (const o of [pick(W.lo[bi]), T]) { o.hh += h; o.bill += h * bill; o.cur += h * d; o.A += h * dA; o.B2 += h * dB2; o.M += h * dM; }
+      if (m0 > 0) E.push({ h, bill, sw, w: h * d / m0, r: pick(W.lo[bi]) });
     });
   });
   if (!nM) { box.hidden = true; return; }
@@ -2125,6 +2179,7 @@ function renderWelfareSim() {
   $("#wsNote").innerHTML = `계산 방법 — ${yr}년 복지할인 가구의 월별 사용량 구간(5kWh 단위)마다 가구당 평균 사용량으로 할인 전 요금(기본 + 전력량 + 기후환경·연료비조정, 부가세·기금 제외)을 다시 계산했습니다. 저압·고압 요금표는 같은 구간 전체 주택용 가구의 비율로 섞었습니다. ` +
     `현행 할인액은 실측 복지할인(200kWh 이하 감액·요금동결 제외)입니다. <b>A안</b>은 할인 유형별 가구 수(정액 1만 6천원형 187만 · 1만원형 36만 · 8천원형 18만, 정률 30%형 143만 호)와 한도로 구간마다 '한도를 올렸을 때 할인이 늘어나는 비율'을 구해 실측 할인액에 곱했습니다. ` +
     `<b>B안</b>은 현행 총액 ÷ 할인 전 요금 총액으로 정률을 정한 것이고, <b>B2안</b>은 입력한 정률·월 한도로 계산한 금액${floor ? "과 현행 할인액 중 큰 값" : ""}입니다. <b>혼합안</b>은 A안과 같은 방식으로, 정액형 한도는 A안 인상률만큼 올리고 정률형(30%) 한도는 입력한 금액으로 바꿨을 때 할인이 늘어나는 비율을 구해 실측 할인액에 곱했습니다(구간별 정액·정률 가구 구성은 유형별 가구 수 비율로 추정). 사용량 변화(할인이 늘어 더 쓰는 효과)는 반영하지 않았습니다.`;
+  renderWelfareBudget(E, rows, T, CW);
   CSV.welfaresim = [["연도", "구간", "복지가구비중%", "할인전월요금원", "현행원", "A안원", "B안원", "B2안원", "혼합안원"], ...rows.filter(r => r.hh).map(r => [yr, r.name, (r.hh / T.hh * 100).toFixed(2), (r.bill / r.hh).toFixed(0), (r.cur / r.hh).toFixed(0), (r.A / r.hh).toFixed(0), (r.B / r.hh).toFixed(0), (r.B2 / r.hh).toFixed(0), (r.M / r.hh).toFixed(0)]),
     [yr, "연간 총액(억원)", "", "", (T.cur / 1e8).toFixed(0), (T.A / 1e8).toFixed(0), (T.B / 1e8).toFixed(0), (T.B2 / 1e8).toFixed(0), (T.M / 1e8).toFixed(0)]];
 }
@@ -3149,6 +3204,8 @@ async function boot() {
   on("#wbYearSel", "change", () => renderWelfareBins());
   on("#wsYear, #wsFloor", "change", () => renderWelfareSim());
   on("#wsUp, #wsRate", "input", () => renderWelfareSim());
+  on("#wfShare", "input", () => renderWelfareSim());
+  on("#wfAdd", "input", e => { const el = e.target, neg = el.value.trim().startsWith("-"), d = el.value.replace(/[^\d]/g, ""); el.value = d ? (neg ? "-" : "") + (+d).toLocaleString("ko-KR") : (neg ? "-" : ""); renderWelfareSim(); });
   on("#wsMixCap", "input", e => { const el = e.target, d = el.value.replace(/[^\d]/g, ""); el.value = d ? (+d).toLocaleString("ko-KR") : ""; renderWelfareSim(); });
   on("#wsCap", "input", e => { const el = e.target, d = el.value.replace(/[^\d]/g, ""); el.value = d ? (+d).toLocaleString("ko-KR") : ""; renderWelfareSim(); });
   on("#rbSeason", "change", () => renderResBins());
