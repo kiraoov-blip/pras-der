@@ -2,7 +2,7 @@
 전력 사용 패턴·요금제 진단 시뮬레이터 데이터 빌드: 계약종·본부·산업종별 시간별 사용량(연도별 parquet) → 시뮬레이터용 집계
 
 사용:
-    python3 scripts/build_data.py <parquet_dir> build
+    python3 scripts/build_data.py <parquet_dir> build [--sales-adjusted AMI_판매량보정.json.gz --lag-alpha lag_alpha.json]
 
 <parquet_dir> 에는 year=YYYY.parquet 파일을 둔다(원본 CSV를 변환한 것, 저장소에 넣지 않음).
 열: 계약종, 본부, 산업종, 검침일(YYYYMMDD), H01..H24 (kWh, H01 = 00~01시)
@@ -13,7 +13,10 @@
  3. 조합(계약종×본부×산업종)-일 단위 유효성: 결측 시간 없음 & 장애일 아님
  4. 조합별 (월, 날짜유형) 평균 일부하곡선을 유효일로 계산
  5. 조합이 존재한 달의 모든 날짜를 채운 격자 생성: 유효일은 실측, 나머지는 평균곡선으로 대체
- 6. 격자에서 각종 집계 산출
+ 6. (선택) 판매량 보정: 조합 × 월 × 시간대 합계를 보정 파일(영업통계 판매량에 맞춘 AMI 패턴, ami-energy-v1)의
+    값에 맞추도록 격자 전체에 배율을 곱한다. 날짜유형·일별 분포는 격자의 것을 유지한다.
+    보정 파일에 없는 조합·월은 같은 계약종(없으면 같은 대분류)·월·시간대 배율을, 그것도 없으면(임시전력) 1을 쓴다.
+ 7. 격자에서 각종 집계 산출
 
 산출물(build/)
  - meta.json          차원 목록, 계약종 분류, 날짜유형 일수, 장애일 목록
@@ -34,6 +37,7 @@ import numpy as np
 import pandas as pd
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+ADJ_PATH = Path(sys.argv[sys.argv.index("--sales-adjusted") + 1]) if "--sales-adjusted" in sys.argv else None
 OUT.mkdir(parents=True, exist_ok=True)
 H = [f"H{i:02d}" for i in range(1, 25)]
 KEYS = ["계약종", "본부", "산업종"]
@@ -71,6 +75,25 @@ cal["dtype"] = np.where(cal.date.isin(pd.to_datetime(list(kr.keys()))) | (cal.da
                         np.where(cal.date.dt.dayofweek == 5, 1, 0))
 cal["ymd"] = cal.date.dt.strftime("%Y%m%d").astype(int)
 cal_days = cal.groupby(["year", "month", "dtype"]).size()  # 날짜유형별 일수
+
+# ── 판매량 보정 파일 읽기 ─────────────────────────────────────────────────────
+ADJ, ADJ_META = {}, None
+if ADJ_PATH:
+    import gzip, ijson
+    with gzip.open(ADJ_PATH, "rb") as fh:
+        for g in ijson.items(fh, "data.groups.item", use_float=True):
+            a = np.full((12, 24), np.nan)
+            for m, v in g["m"].items():
+                a[int(m) - 1] = v["h"]
+            ADJ.setdefault(g["y"], {})[tuple(g["k"])] = a
+    with gzip.open(ADJ_PATH, "rb") as fh:
+        ADJ_META = next(ijson.items(fh, "data.meta"))
+    print(f"판매량 보정 파일: {sum(len(v) for v in ADJ.values())} 조합-연", flush=True)
+adj_years = []
+PREV_DEC = {}   # 조합 → 다음 해 1월 요금으로 넘어가는 12월 사용(시간대별)
+LAG_PATH = Path(sys.argv[sys.argv.index("--lag-alpha") + 1]) if "--lag-alpha" in sys.argv else None
+LAG_ALPHA = json.loads(LAG_PATH.read_text(encoding="utf-8")) if LAG_PATH else {}
+sample_t, sample_r = {}, {}   # 보정 전(원자료+결측 대체) 연간 합계 kWh — AMI 보급률 계산용
 
 # ── 1차 패스: 차원 수집 + 전국 일별 통계 ─────────────────────────────────────
 cats = {k: set() for k in KEYS}
@@ -197,7 +220,75 @@ for yi, y in enumerate(years):
         "by_tariff_pct_change": {t: round(float(adj_t[t] / raw_t[t] * 100 - 100), 2) for t in raw_t.index if raw_t[t] > 0},
     })
 
-    # 6. 집계
+    seg_t = segs["계약종"].astype(str).to_numpy(); seg_r = segs["본부"].astype(str).to_numpy(); seg_i = segs["산업종"].astype(str).to_numpy()
+    tot0 = grid.sum((1, 2))
+    for t_ in np.unique(seg_t): sample_t.setdefault(t_, {})[y] = float(tot0[seg_t == t_].sum())
+    for r_ in np.unique(seg_r): sample_r.setdefault(r_, {})[y] = float(tot0[seg_r == r_].sum())
+
+    # 6. 판매량 보정 (검침 기준 ↔ 사용 시점 정렬)
+    #  영업통계 월 판매량은 요금년월(검침) 기준이라 사용 시점과 어긋난다(저압·주택용은 검침일이 한 달에 고루 퍼져 약 반 달 늦음).
+    #  그래서 AMI 격자를 같은 검침 기준으로 바꿔 '검침 기준 배율' F = 판매량 ÷ AMI(검침 기준)를 구하고,
+    #  날마다 그날 사용량이 들어가는 요금월의 배율을 가중해 곱한다 → 크기는 판매량, 사용 시점은 AMI 그대로.
+    #  검침 분포: 비율 α는 월말(달력 기준) 검침, 나머지는 검침일 1~31일 고르게. α는 계약종별로 배율의 월간 요동이 가장 작아지게 추정(LAG_ALPHA).
+    if ADJ:
+        tgt = ADJ.get(y, {})
+        keys = list(zip(seg_t, seg_r, seg_i))
+        T = np.full((nseg, 12, 24), np.nan); seen = set()
+        for si_, k in enumerate(keys):
+            a_ = tgt.get(k)
+            if a_ is not None:
+                T[si_] = a_; seen.add(k)
+        alpha = np.array([LAG_ALPHA.get(t_, LAG_ALPHA.get(tclass[t_][0], 0.0)) for t_ in seg_t], dtype=float)
+        # 원자료가 판매량의 1%도 안 되는 계약종(가로등(갑) 등)은 일별 표본이 너무 성겨 검침 기준 변환이 잡음을 키우므로 달력 월 기준으로 맞춘다
+        gsum = grid.sum((1, 2)); tsum = np.nansum(T, (1, 2)); sparse_t = []
+        for t_ in np.unique(seg_t):
+            mk = seg_t == t_
+            if tsum[mk].sum() > 0 and gsum[mk].sum() / tsum[mk].sum() < 0.01:
+                alpha[mk] = 1.0; sparse_t.append(t_)
+        alpha = alpha[:, None]
+        dom = c.date.dt.day.to_numpy()
+        spread = (32 - dom) / 31.0                                    # 검침일 균등일 때 그날이 같은 달 요금에 들어갈 확률
+        S = alpha * 1.0 + (1 - alpha) * spread[None, :]               # nseg, ndays : 같은 달 요금월 몫
+        Gb = np.zeros((nseg, 12, 24))
+        for m in range(12):
+            dm_ = np.where(cm == m)[0]
+            Gb[:, m] += np.einsum("sd,sdh->sh", S[:, dm_], grid[:, dm_])
+            if m < 11:
+                Gb[:, m + 1] += np.einsum("sd,sdh->sh", 1 - S[:, dm_], grid[:, dm_])
+        dec_days = np.where(cm == 11)[0]
+        dec_spread = np.einsum("d,sdh->sh", 1 - spread[dec_days], grid[:, dec_days])   # 검침일 균등분의 다음 해 1월 요금 몫(α 적용 전)
+        jan_prev = (1 - alpha) * np.array([PREV_DEC.get(k, dec_spread[i]) for i, k in enumerate(keys)])  # 첫 해는 같은 해 12월로 대리
+        Gb[:, 0] += jan_prev
+        PREV_DEC.clear(); PREV_DEC.update({k: dec_spread[i] for i, k in enumerate(keys)})
+        lost_unmatched = float(sum(np.nansum(a_) for k, a_ in tgt.items() if k not in seen))
+        ok = ~np.isnan(T) & (Gb > 0)
+        lost_zero = float(np.nansum(np.where(~np.isnan(T) & (Gb <= 0), T, 0)))
+        F = np.where(ok, T / np.where(Gb > 0, Gb, 1), np.nan)
+        big_of = np.array([tclass[t_][0] for t_ in seg_t])
+        for grp_arr in (seg_t, big_of):
+            for gname in np.unique(grp_arr):
+                gi_ = grp_arr == gname
+                num = np.where(ok[gi_], T[gi_], 0).sum(0); den = np.where(ok[gi_], Gb[gi_], 0).sum(0)
+                fg = np.divide(num, den, out=np.full_like(num, np.nan), where=den > 0)
+                need = gi_[:, None, None] & np.isnan(F) & (Gb > 0)
+                F = np.where(need & ~np.isnan(fg)[None], fg[None], F)
+        miss = np.isnan(F) & (Gb > 0); fb_list = {}
+        for si_ in np.where(miss.any((1, 2)))[0]:
+            fb_list.setdefault(seg_t[si_], set()).update((np.where(miss[si_].any(1))[0] + 1).tolist())
+        F = np.where(np.isnan(F), 1.0, F)
+        before = float(grid.sum())
+        for m in range(12):
+            dm_ = np.where(cm == m)[0]
+            Fn = F[:, m + 1] if m < 11 else F[:, 11]                  # 12월 사용 중 다음 해 1월 요금분은 12월 배율로 근사
+            fday = S[:, dm_, None] * F[:, m][:, None, :] + (1 - S[:, dm_, None]) * Fn[:, None, :]
+            grid[:, dm_] *= fday.astype(np.float32)
+        adj_years.append({"year": y, "target_GWh": round(sum(float(np.nansum(a_)) for a_ in tgt.values()) / 1e6, 1),
+                          "before_GWh": round(before / 1e6, 1), "after_GWh": round(float(grid.sum()) / 1e6, 1),
+                          "unmatched_target_GWh": round(lost_unmatched / 1e6, 3), "zero_grid_target_GWh": round(lost_zero / 1e6, 3),
+                          "unadjusted_tariff_months": {k: sorted(v) for k, v in fb_list.items()},
+                          "calendar_basis_tariffs": sparse_t})
+
+    # 7. 집계
     md = (cm * 3 + cd)  # 날짜별 (월,유형) 인덱스
     seg_md = np.zeros((nseg, 36, 24))
     for k in range(36):
@@ -259,6 +350,8 @@ for bad, good in NAME_FIX.items():
 
 meta = {
     "unit": "MWh (집계 값), 원자료 kWh",
+    "basis": "monthly-sales-adjusted" if ADJ else "ami-sample",
+    "basis_note": "AMI 시간별 패턴을 영업통계 월 판매량(계약종×본부×산업종×월×시간대)에 맞춰 보정한 값. 날짜유형·일별 분포는 AMI 원자료 기준" if ADJ else "AMI 원자료(표본) 기준",
     "hour": "0 = 00~01시 (원자료 H01)",
     "years": years, "dtypes": DTYPES, "dtype_labels": ["평일", "토요일", "일요일·공휴일"],
     "seasons": SEASONS, "season_of_month": [SEASON_OF_MONTH[m] for m in range(1, 13)],
@@ -308,6 +401,14 @@ dump("audit.json", {
     "imputation": "장애일·결측 포함일·누락일은 같은 조합의 같은 달·같은 날짜유형 유효일 평균곡선으로 대체",
     "years": audit_years,
     "excluded_hq": excluded,
+    "sample_tariff_GWh": {t: [round(v.get(y, 0) / 1e6, 3) for y in years] for t, v in sample_t.items()},
+    "sample_region_GWh": {r: [round(v.get(y, 0) / 1e6, 3) for y in years] for r, v in sample_r.items()},
+    "sales_adjust": ({"source": ADJ_PATH.name, "basis": ADJ_META.get("basis"), "description": ADJ_META.get("description"),
+                      "matched_contract_months": ADJ_META.get("matchedContractMonths"), "excluded_contract_months": ADJ_META.get("excludedContractMonths"),
+                      "fallback": "보정 파일에 없는 조합·월: 같은 계약종(없으면 대분류)·월·시간대 배율, 그것도 없으면 보정 없음",
+                      "timing": "판매량은 요금년월(검침) 기준이라, AMI를 검침 기준으로 바꿔 배율을 구한 뒤 사용일마다 해당 요금월 배율을 가중해 적용(사용 시점 유지)",
+                      "lag_alpha": LAG_ALPHA,
+                      "years": adj_years} if ADJ else None),
     "bad_days": nat_bad.to_dict(orient="records"),
 })
 pd.concat(hourly).astype("float32").to_parquet(OUT / "hourly_tariff.parquet", compression="zstd")

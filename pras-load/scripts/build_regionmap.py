@@ -28,6 +28,8 @@ ZONES = {
 meta = json.loads((B / "meta.json").read_text())
 mon = json.loads((B / "monthly.json").read_text())
 cube = np.array(json.loads((B / "cube_region.json").read_text())["data"])   # region, year, 12, 3, 24 (MWh)
+audit = json.loads((B / "audit.json").read_text())
+SR = audit.get("sample_region_GWh")   # 판매량 보정 전 원자료 합계(GWh): 보정 후 큐브는 판매량과 같아 비중 계산에 못 씀
 hq_of = {h: z for z, (hs, _) in ZONES.items() for h in hs}
 assert set(hq_of) == set(meta["regions"]), set(meta["regions"]) ^ set(hq_of)
 BIG = ["res", "gen", "edu", "ind", "agr", "str", "night", "total"]
@@ -36,13 +38,13 @@ cov = {}
 for z, (hs, sds) in ZONES.items():
     rows = []
     for yi, y in enumerate(meta["years"]):
-        sample = sum(float(cube[meta["regions"].index(h), yi].sum()) for h in hs)
+        sample = sum((SR[h][yi] * 1e3 if SR else float(cube[meta["regions"].index(h), yi].sum())) for h in hs)
         actual = sum(v for sd in sds for k, v in mon["region_sales"].get(sd, {}).get("total", {}).items() if k.startswith(str(y)))
         rows.append(round(sample / actual * 100, 1) if actual else None)
     cov[z] = rows
 doc = {"zones": {z: {"hq": hs, "sido": sds} for z, (hs, sds) in ZONES.items()}, "hq_to_zone": hq_of,
        "coverage_pct": cov, "years": meta["years"],
-       "note": "표본 비중 = 시간별 사용량(보정 후) ÷ 월보 시도별 판매량 합. 본부-시도 경계가 맞는 10개 권역 기준."}
+       "note": "AMI 원자료 비중 = 시간별 사용량(결측 대체 후, 판매량 보정 전) ÷ 월보 시도별 판매량 합. 본부-시도 경계가 맞는 10개 권역 기준."}
 (B / "region_map.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"{'권역':12s}", meta["years"])
 for z, r in cov.items():
