@@ -1560,13 +1560,47 @@ function solvePrices(comp,targetWon,scale,bOpts){
  if(!cands.length){const hi=targetWon>kMax;const r=hi?evalAt(0,comp.P>1e-9?OPT_UMAX:0,bHi):evalAt(OPT_DMAX,0,bLo);r.infeasible=hi?'high':'low';return {best:r,cands:[r],kMax,kMin,bRef}}
  const best=cands.slice().sort((a,b)=>Math.round((a.loss+a.dist)/1e4)-Math.round((b.loss+b.dist)/1e4)||a.loss-b.loss||a.losers-b.losers)[0];
  const line=cands.filter(c=>Math.abs(c.b-best.b)<1e-6).sort((a,b)=>a.d-b.d);
- return {best,cands:line.length>1?line:cands,kMax,kMin,evalAt,bRef};
+ // 기본요금 값마다 가장 좋은 조합(설명용: 기본요금을 바꾸면 평가값이 어떻게 변하는지)
+ const sc=c=>Math.round((c.loss+c.dist)/1e4),pb=new Map();
+ for(const c of cands){const k=Math.round(c.b),q=pb.get(k);if(!q||sc(c)<sc(q)||(sc(c)===sc(q)&&c.loss<q.loss))pb.set(k,c)}
+ const perB=[...pb.values()].sort((a,b)=>a.b-b.b);
+ return {best,cands:line.length>1?line:cands,kMax,kMin,evalAt,bRef,perB};
 }
 function hoursFromSmp(nDisc,nPeak){const avg=smpHourAvg(),order=[...Array(24).keys()].sort((a,b)=>avg[a]-avg[b]),hrs=Array(24).fill('normal');order.slice(0,nDisc).forEach(h=>hrs[h]='disc');order.slice().reverse().filter(h=>hrs[h]==='normal').slice(0,nPeak).forEach(h=>hrs[h]='peak');return hrs}
 function hoursText(hrs,st){const ranges=[];let a=null;for(let h=0;h<=24;h++){const on=h<24&&hrs[h]===st;if(on&&a===null)a=h;if(!on&&a!==null){ranges.push([a,h]);a=null}}return ranges.length?ranges.map(([x,y])=>String(x).padStart(2,'0')+'~'+String(y).padStart(2,'0')+'시').join(', '):'없음'}
 function bandSmp(hrs,st){const avg=smpHourAvg();const hs=[...Array(24).keys()].filter(h=>hrs[h]===st);return hs.length?hs.reduce((a,h)=>a+avg[h],0)/hs.length:NaN}
 function fillOptCounts(){const cd=cosyHours.filter(x=>x==='disc').length,cp=cosyHours.filter(x=>x==='peak').length;$('optDiscN').innerHTML=Array.from({length:12},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===cd?'selected':''}>${n}시간</option>`).join('');$('optPeakN').innerHTML=Array.from({length:11},(_,i)=>i).map(n=>`<option value="${n}" ${n===cp?'selected':''}>${n}시간</option>`).join('')}
 function syncOptMode(){const keep=$('optMode').value==='price';$('optDiscN').disabled=keep;$('optPeakN').disabled=keep;if(keep)fillOptCounts()}
+/* 자동설계 ④ 보충: 기본요금이 왜 이 값으로 정해졌는지(평가값 = 오르는 가구 부담 + 요금 조정 폭) */
+function basicWhyHtml(comp,sol,best,bApplied,subs,n){
+ const P=sol.perB,tot=c=>c.loss+c.dist,won=v=>Math.round(v).toLocaleString('ko-KR');
+ const perHhM=bb=>bb*comp.Mx/comp.n/12,refHhM=comp.Bb/comp.n/12;
+ const ref=P.reduce((a,c)=>Math.abs(c.b-sol.bRef)<Math.abs(a.b-sol.bRef)?c:a,P[0]),zero=P[0],top=P[P.length-1];
+ const near=(v)=>P.reduce((a,c)=>Math.abs(c.b-v)<Math.abs(a.b-v)?c:a,P[0]);
+ const rows=[];for(const c of [zero,near(best.b-3000),near(best.b-1000),ref,best,near(best.b+1000),near(best.b+3000),top])if(!rows.includes(c))rows.push(c);rows.sort((a,c)=>a.b-c.b);
+ // 작은 그래프: 기본요금(가로) × 억원(세로) — 오르는 가구 부담, 요금 조정 폭, 합계
+ const W=640,H=170,L=46,R=10,T=12,B=28,xs=v=>L+(v-P[0].b)/((top.b-P[0].b)||1)*(W-L-R);
+ const ymax=Math.max(...P.map(tot))/1e8||1,ys=v=>T+(1-v/1e8/ymax)*(H-T-B);
+ const pl=(f,col,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="2"${dash?' stroke-dasharray="4 3"':''} points="${P.map(c=>xs(c.b).toFixed(1)+','+ys(f(c)).toFixed(1)).join(' ')}"/>`;
+ const ticks=[0,.5,1].map(f=>`<line x1="${L}" x2="${W-R}" y1="${ys(f*ymax*1e8)}" y2="${ys(f*ymax*1e8)}" stroke="#e5e7eb"/><text x="${L-6}" y="${ys(f*ymax*1e8)+4}" text-anchor="end" font-size="11" fill="#6b7280">${(f*ymax).toFixed(f?1:0)}</text>`).join('')+
+  [[P[0].b,'start'],[Math.round((P[0].b+top.b)/2/1000)*1000,'middle'],[top.b,'end']].map(([v,an])=>`<text x="${xs(v)}" y="${H-8}" text-anchor="${an}" font-size="11" fill="#6b7280">${won(v)}</text>`).join('');
+ const mark=(c,col,lab,dy)=>`<line x1="${xs(c.b)}" x2="${xs(c.b)}" y1="${T}" y2="${H-B}" stroke="${col}" stroke-dasharray="3 3"/><text x="${xs(c.b)+4}" y="${T+10+dy}" font-size="11" fill="${col}">${lab}</text>`;
+ const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="기본요금에 따른 평가값 변화" style="max-width:${W}px;display:block;margin:8px 0 2px">${ticks}${pl(c=>c.loss,'#dc2626',1)}${pl(c=>c.dist,'#2563eb',1)}${pl(tot,'#111827')}${mark(ref,'#6b7280','기준 환산',0)}${mark(best,'#16a34a','선택',14)}</svg>`+
+  `<div class="mini"><span style="color:#111827">━</span> 합계(평가값) · <span style="color:#dc2626">┅</span> 요금이 오르는 가구의 부담 · <span style="color:#2563eb">┅</span> 요금 조정 폭 · 세로: 억원(가입 ${subs.toLocaleString('ko-KR')}가구, 연간) · 가로: 기본요금(원/kW·월)</div>`;
+ const same=Math.abs(best.b-ref.b)<1,up=best.b>ref.b,chg=(v,inc,dec)=>Math.abs(v)<5e5?'거의 같고':`${fmtEokWon(Math.abs(v))} ${v>0?inc:dec}`;
+ const mix=c=>c.u>0.0005&&c.d>0.0005?`할인율 ${(c.d*100).toFixed(1)}%·인상률 ${(c.u*100).toFixed(1)}%`:c.u>0.0005?`인상률 ${(c.u*100).toFixed(1)}%`:`할인율 ${(c.d*100).toFixed(1)}%`;
+ const edge='더 올리면 기본요금으로 더 걷힌 만큼 할인율을 키워야 하고, 더 내리면 덜 걷힌 만큼 인상률을 키워야 해서, 어느 쪽이든 요금 조정 폭이 빠르게 커져 합계가 다시 늘어납니다.';
+ const why=same?`기준 요금제 수준(가장 가까운 ${won(ref.b)}원)에서 ${mix(best)}만으로 목표를 맞출 수 있어 합계가 가장 작았습니다. ${edge}`
+  :`기준 요금제 수준(가장 가까운 ${won(ref.b)}원)에서는 ${mix(ref)}가 필요해 합계가 ${fmtEokWon(tot(ref))}입니다. ${won(best.b)}원으로 ${up?'올리면':'내리면'} 기본요금이 기준에서 조금 벗어나는 대신 ${mix(best)}만으로 목표를 맞출 수 있어, 요금이 오르는 가구의 부담은 ${chg(ref.loss-best.loss,'줄고','늘고')}, 요금 조정 폭은 ${chg(ref.dist-best.dist,'줄어','늘어')} 합계가 <b>${fmtEokWon(tot(best))}</b>으로 가장 작아집니다. `+
+   (up?'기본요금을 올리면 모든 가구에서 과금 기준 kW만큼 고르게 더 걷혀, 인상시간 단가를 덜 올리거나 할인을 덜 줄여도 됩니다. 그래서 인상시간에 많이 쓰던 가구의 부담이 줄어듭니다. ':'기본요금을 내리면 과금 기준 kW가 큰 가구의 고정 부담이 줄고, 그만큼을 전력량요금(할인을 덜 주거나 인상을 더 함)에서 회수합니다. ')+edge;
+ const range=`탐색 범위 0~15,000원 가운데 할인율 0~${OPT_DMAX*100}%·인상률 0~${OPT_UMAX*100}% 안에서 목표를 맞출 수 있는 값은 ${won(P[0].b)}~${won(top.b)}원이고, 그래프와 표는 이 범위만 보여 줍니다.`;
+ let t='<div class="opt-alt"><div class="mini" style="margin-bottom:4px">기본요금을 바꿔 보면 (각 기본요금에서 목표를 맞추는 가장 좋은 할인율·인상률 조합)</div><div class="tablewrap"><table><thead><tr><th>기본요금<br><small style="font-weight:600">원/kW·월</small></th><th>가구당 월 기본요금</th><th>할인율</th><th>인상률</th><th>오르는 가구 부담</th><th>요금 조정 폭</th><th>합계(평가값)</th></tr></thead><tbody>'+
+  rows.map(c=>`<tr class="${c===best?'chosen':''}"><td>${won(c.b)}${c===best?' ✓':''}${c===ref?' <small style="color:#717782">(기준 환산)</small>':''}</td><td>${won(perHhM(c.b))}원</td><td>${(c.d*100).toFixed(1)}%</td><td>${(c.u*100).toFixed(1)}%</td><td class="${c.loss>0?'bad':''}">${fmtEokWon(c.loss)}</td><td>${fmtEokWon(c.dist)}</td><td><b>${fmtEokWon(tot(c))}</b></td></tr>`).join('')+'</tbody></table></div></div>';
+ return `<div class="why"><b class="t">④-1 기본요금이 ${won(bApplied)}원으로 정해진 이유</b>`+
+  `자동설계는 기본요금을 0~15,000원(100원 간격)으로 하나씩 바꿔 가며, 각 값에서 목표 재무영향을 정확히 맞추는 할인율·인상률을 찾고 그 조합의 <b>평가값 = 요금이 오르는 가구들의 부담 합계 + 현행 요금에서 바뀌는 폭</b>(할인·인상·기본요금 조정으로 바뀌는 요금액)을 계산합니다. 평가값이 가장 작은 기본요금이 선택됩니다. `+
+  `요금 조정 폭에는 기본요금이 기준 요금제 수준(현행 기본요금을 같은 kW당으로 환산한 ${won(sol.bRef)}원, 가구당 월 약 ${won(refHhM)}원)에서 벗어나는 만큼도 들어가므로, 기준에서 멀어질수록 불리하게 매겨집니다. `+
+  why+svg+t+`<span class="mini">${range} 평가값은 목표를 맞춘다는 조건에서 비교하는 값이라, 어느 행이든 한전 재무영향과 고객 편익 합계는 같습니다. 가구당 월 기본요금 = 기본요금 × 가구 평균 과금 기준 kW(월 약 ${(comp.Mx/comp.n/12).toFixed(2)}kW).</span></div>`;
+}
 function runOptimizer(){
  if(!SMP_BY_YEAR[2025]){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="why warnbox">2025년 SMP 자료가 없어 계산할 수 없습니다.</div>';return}
  $('scenarioTariff').value='o';
@@ -1659,7 +1693,8 @@ function renderOptResult(o){
    h+='<div class="opt-alt"><div class="mini" style="margin-bottom:4px">같은 목표를 맞추는 다른 조합과 비교</div><div class="tablewrap"><table><thead><tr><th>할인율</th><th>인상률</th>'+(comp.basicOn&&comp.Mx>0?'<th>기본요금</th>':'')+'<th>요금이 내려가는 가구</th><th>오르는 가구 부담 합계<br><small style="font-weight:600">가입 '+subs.toLocaleString('ko-KR')+'가구 환산 · 연간</small></th><th>가장 불리한 가구<br><small style="font-weight:600">연간 요금 증감 (+ 증가)</small></th><th>단가 조정 폭</th></tr></thead><tbody>'+uniq.map(c=>`<tr class="${c===best?'chosen':''}"><td>${(c.d*100).toFixed(1)}%${c===best?' ✓':''}</td><td>${(c.u*100).toFixed(1)}%</td>${comp.basicOn&&comp.Mx>0?`<td>${Math.round(c.b).toLocaleString('ko-KR')}원</td>`:''}<td>${n-c.losers} / ${n}</td><td class="${c.loss>0?'bad':''}">${fmtEokWon(c.loss)}${c.losers?`<br><small style="color:#717782">약 ${Math.round(subs*c.losers/n).toLocaleString('ko-KR')}가구 × 평균 ${(c.loss/(subs*c.losers/n)/10000).toFixed(1)}만원</small>`:''}</td><td class="${clsOf(c.minB)}">${c.minC} · ${-c.minB>0.5?'+':''}${Math.round(-c.minB).toLocaleString('ko-KR')}원</td><td>${fmtEokWon(c.dist)}</td></tr>`).join('')+'</tbody></table></div></div>'}
  }
  if(comp.basicOn&&comp.Mx>0){const avgPk=comp.Mx/comp.n/12;
-  h+=`<div class="why"><b class="t">④ 기본요금: ${bmi().unit} ${Math.round(b).toLocaleString('ko-KR')}원</b>${bmi().how}(가구 평균 약 ${avgPk.toFixed(2)}kW)에 단가를 곱합니다. 기준 요금제(${TARIFF_NAMES[$('baseTariff').value]})의 기본요금을 같은 kW당으로 환산하면 <b>${Math.round(sol.bRef).toLocaleString('ko-KR')}원</b>입니다. ${optB?`기본요금도 0~15,000원 범위에서 할인율·인상률과 함께 찾았고, ③과 같은 원칙(오르는 가구의 부담 + 요금 변화 폭 최소)으로 정했습니다. ${Math.abs(b-sol.bRef)<60?'기준 요금제와 같은 수준이 유지되어, 기본요금 총액은 그대로이고 부과 기준만 바뀝니다.':b>sol.bRef?'기준보다 높게 정해져, 사용이 한 시간에 몰리는 가구가 더 부담하는 대신 전력량요금을 덜 올려도 목표를 맞춥니다.':'기준보다 낮게 정해져, 고정 부담을 줄이고 그만큼을 전력량요금에서 회수합니다.'}`:'기본요금은 현재 입력값으로 고정하고 할인율·인상률만 찾았습니다.'}${hpBasicMode()==='contract'?'':' 부과 기준을 계약전력에서 최대수요로 바꾸면 가구별 유불리가 갈립니다. 매달 최대수요가 계약전력에 가까운 가구는 부담이 늘고, 최대수요가 낮은 달이 많은 가구는 줄어듭니다. 이 시뮬레이터는 가격에 따른 사용 변화를 반영하지 않아, 기본요금 때문에 사용을 분산하는 효과는 계산에 포함하지 않았습니다.'}</div>`}
+  h+=`<div class="why"><b class="t">④ 기본요금: ${bmi().unit} ${Math.round(b).toLocaleString('ko-KR')}원</b>${bmi().how}(가구 평균 약 ${avgPk.toFixed(2)}kW)에 단가를 곱합니다. 기준 요금제(${TARIFF_NAMES[$('baseTariff').value]})의 기본요금을 같은 kW당으로 환산하면 <b>${Math.round(sol.bRef).toLocaleString('ko-KR')}원</b>입니다. ${optB?`기본요금도 0~15,000원 범위에서 할인율·인상률과 함께 찾았고, ③과 같은 원칙(오르는 가구의 부담 + 요금 변화 폭 최소)으로 정했습니다. ${Math.abs(b-sol.bRef)<60?'기준 요금제와 같은 수준이 유지되어, 기본요금 총액은 그대로이고 부과 기준만 바뀝니다.':b>sol.bRef?'기준보다 높게 정해져, 사용이 한 시간에 몰리는 가구가 더 부담하는 대신 전력량요금을 덜 올려도 목표를 맞춥니다.':'기준보다 낮게 정해져, 고정 부담을 줄이고 그만큼을 전력량요금에서 회수합니다.'}`:'기본요금은 현재 입력값으로 고정하고 할인율·인상률만 찾았습니다.'}${hpBasicMode()==='contract'?'':' 부과 기준을 계약전력에서 최대수요로 바꾸면 가구별 유불리가 갈립니다. 매달 최대수요가 계약전력에 가까운 가구는 부담이 늘고, 최대수요가 낮은 달이 많은 가구는 줄어듭니다. 이 시뮬레이터는 가격에 따른 사용 변화를 반영하지 않아, 기본요금 때문에 사용을 분산하는 효과는 계산에 포함하지 않았습니다.'}</div>`;
+  if(optB&&!best.infeasible&&sol.perB&&sol.perB.length>2)h+=basicWhyHtml(comp,sol,best,b,subs,n);}
  h+=`<div class="why basis"><b class="t">계산 가정</b>2025년 표본 ${n}가구의 시간별 실측 사용량을 가입 ${subs.toLocaleString('ko-KR')}가구로 선형 확대 · ${comp.basicOn?'전력량요금+기본요금 비교(2026.4.16 시행 요금표, 일반용·주택용 TOU 계약전력은 분석 조건의 가정 적용 · 기후환경요금·연료비조정요금 제외)':'전력량요금만 비교(기본요금·기후환경요금·연료비조정요금 제외)'} · 부하이전 규칙(${shiftRuleText()})은 고정, 가격 수준에 따른 추가 반응은 반영하지 않음 · 전력구입비는 2025년 제주 시각별 SMP로 계산하고 수요 이동에 따른 SMP 변화는 없다고 가정 · 할인율 0~${OPT_DMAX*100}%, 인상률 0~${OPT_UMAX*100}% 범위에서 탐색.</div>`;
  h+='</div>';
  $('optResult').innerHTML=h;$('optResult').className='opt-result on';
