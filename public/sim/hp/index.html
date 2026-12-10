@@ -810,14 +810,14 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="panel g-card"><p class="eyebrow">Tariff</p><h2>비교할 요금제 <button type="button" class="q" aria-expanded="false" data-tip="기준은 고객이 지금 내는 요금, 시나리오는 새로 설계하는 요금입니다. 히트펌프 전용 요금제를 고르면 2단계에서 시간대와 단가를 설계합니다." aria-label="도움말">?</button></h2>
 <div class="statusline"><div><span class="badge off" id="loadShiftBadge">부하이전 미적용</span> <span class="badge" id="billScopeBadge">기본요금 포함</span></div></div>
 <div class="grid controls g-tariff">
-<div class="field tariff-compare-field"><label>비교할 두 요금제</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option value="l">육지 TOU</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option value="l">육지 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
+<div class="field tariff-compare-field"><label>비교할 두 요금제</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option value="l">육지 TOU (신설 가정)</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option value="l">육지 TOU (신설 가정)</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
 </div>
 <div class="rate-inline-section">
 <div class="rate-inline-title"><b>2026년 적용 요금표</b><span class="mini">2026.4.16 시행 · 전력량요금·기본요금</span></div>
 <div class="rate-inline-grid">
 <div class="rates"><b>일반용(갑)Ⅰ 저압</b><br/>여름 132.4원/kWh · 봄·가을 91.9원/kWh · 겨울 119.0원/kWh<br/><span class="mini">기본요금 6,160원/kW (계약전력)</span></div>
 <div class="rates"><b>제주 주택용 TOU</b><br/>봄·가을 125.8 / 153.8 / 172.4 · 여름·겨울 138.7 / 184.7 / 220.5원/kWh<br/><span class="mini">경부하 / 중간부하 / 최대부하 · 월 1,000kWh 초과분 별도 반영 · 기본요금 4,310원/kW (계약전력)</span></div>
-<div class="rates"><b>육지 주택용 TOU</b> <span class="mini">(히트펌프 설치 주택 선택)</span><br/>봄·가을 125.8 / 153.8 / 172.4 · 여름·겨울 138.7 / 184.7 / 220.5원/kWh<br/><span class="mini">2026.6.1 시행 요금표의 주택용 계시별은 제주특별자치도 전용이라 육지 단가는 공식 요금표에 없음 → 제주 단가·시간대(경부하 22~08 · 중간 08~16 · 최대 16~22시)를 가정 적용 · 기본요금 4,310원/kW (계약전력)</span></div>
+<div class="rates"><b>육지 주택용 TOU (신설 가정)</b> <span class="mini">(현재 육지에는 주택용 TOU 없음)</span><br/>봄·가을 125.8 / 153.8 / 172.4 · 여름·겨울 138.7 / 184.7 / 220.5원/kWh<br/><span class="mini">현행 요금표의 주택용 계시별은 제주 전용. 히트펌프 도입으로 육지에도 주택용 TOU가 신설된다고 가정하고 제주 단가·시간대(경부하 22~08 · 중간 08~16 · 최대 16~22시)를 적용 · 기본요금 4,310원/kW (계약전력). 신설되지 않으면 현행 일반용(갑)Ⅰ 저압이 적용될 가능성이 커, ‘일반용(저압)’을 선택해 비교</span></div>
 <div class="rates"><b>주택용 저압 누진</b><br/>120.0 / 214.6 / 307.3원/kWh<br/><span class="mini">하계 300·450kWh, 기타 200·400kWh 구간 · 기본요금 910 / 1,600 / 7,300원/호</span></div>
 </div>
 </div>
@@ -848,7 +848,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="basic-inline-grid">
 <div class="field"><label>비교 요금 범위</label><select id="billScope"><option value="all" selected>전력량요금 + 기본요금</option><option value="energy">전력량요금만</option></select></div>
 <div class="field"><label>계약전력 (일반용·주택용 TOU)</label><select id="contractMode"><option value="7" selected>실제 계약전력 7kW (16가구 공통)</option><option value="auto">가정: 고객별 연간 최대수요 (올림, 최소 3kW)</option><option value="3">일괄 3kW</option><option value="5">일괄 5kW</option><option value="10">일괄 10kW</option><option value="custom">직접 입력 (전체 공통)</option><option value="percust">직접 입력 (고객별)</option></select><div id="contractCustomBox" class="contract-custom" hidden><input id="contractKwInput" type="number" min="0.1" max="999" step="0.1" value="7" aria-label="계약전력 직접 입력(kW)"/><span class="mini">kW · 모든 고객에 같은 값</span></div><div id="contractPerCustBox" class="contract-percust" hidden><div class="mini" style="margin:6px 0 4px">고객별 계약전력(kW) · 비워 두면 7kW</div><div id="contractPerCustGrid" class="contract-grid"></div></div></div>
-<div class="note basic-note">일반용(갑)Ⅰ 저압 <b>6,160원/kW</b>, 제주·육지 주택용 TOU <b>4,310원/kW</b>는 계약전력 기준, 주택용 누진은 월 사용량 구간별 <b>910 / 1,600 / 7,300원/호</b>. 16가구의 계약전력은 모두 7kW(실제값)이며, 다른 값으로 바꾸거나 직접 입력(전체 공통·고객별)해 민감도를 볼 수 있음.</div>
+<div class="note basic-note">일반용(갑)Ⅰ 저압 <b>6,160원/kW</b>, 제주 주택용 TOU(육지 신설 가정 포함) <b>4,310원/kW</b>는 계약전력 기준, 주택용 누진은 월 사용량 구간별 <b>910 / 1,600 / 7,300원/호</b>. 16가구의 계약전력은 모두 7kW(실제값)이며, 다른 값으로 바꾸거나 직접 입력(전체 공통·고객별)해 민감도를 볼 수 있음.</div>
 </div>
 </div>
 </div>
@@ -1119,7 +1119,7 @@ function smpSelectionAvailable(){return !!smpSelectionYear()}
 const WN=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
 const SN={spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'};
 const COLORS={g:'#475569',p:'#7c3aed',t:'#d97706',l:'#b45309',o:'#0f766e'};
-const TARIFF_NAMES={g:'일반용(저압)',p:'주택용 누진제',t:'제주 주택용 TOU',l:'육지 주택용 TOU',o:'히트펌프 전용 요금제'};
+const TARIFF_NAMES={g:'일반용(저압)',p:'주택용 누진제',t:'제주 주택용 TOU',l:'육지 주택용 TOU(신설 가정)',o:'히트펌프 전용 요금제'};
 const $=id=>document.getElementById(id);
 const $s=id=>document.getElementById(id)||{style:{},textContent:'',className:'',innerHTML:''};
 const parseCommaNumber=v=>{const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:0;};
@@ -1140,8 +1140,8 @@ function resetCosyHours(){cosyHours=Array(24).fill('normal');for(let h=4;h<7;h++
 resetCosyHours();resetShiftRules();
 function seasonOf(m){if([3,4,5].includes(m))return'spring';if([6,7,8].includes(m))return'summer';if([9,10].includes(m))return'autumn';return'winter'}
 function generalRate(m){if([6,7,8].includes(m))return 132.4;if([3,4,5,9,10].includes(m))return 91.9;return 119.0}
-/* 육지 주택용 TOU: 2026.6.1 시행 전기요금표(종합)의 주택용 계시별은 "제주특별자치도" 전용이고 육지 요금은 없다.
-   육지 도입을 가정해 제주 단가·시간대를 그대로 쓴다 — 육지 요금이 고시되면 아래 표만 고치면 된다. */
+/* 육지 주택용 TOU(신설 가정): 현행 요금표에 육지 주택용 TOU는 없다(주택용 계시별은 제주 전용).
+   히트펌프 도입 시 육지에 신설된다는 가정으로 제주 단가·시간대를 쓴다. 신설되지 않으면 일반용(갑)Ⅰ 저압(g)이 대안 — 신설 요금이 정해지면 아래 표만 고치면 된다. */
 const TOU_INLAND={shoulder:[125.8,153.8,172.4],other:[138.7,184.7,220.5],offFrom:22,offTo:8,midTo:16,basicKw:4310};
 function touRateL(m,h){const T=TOU_INLAND,r=[3,4,5,9,10].includes(m)?T.shoulder:T.other;if(h>=T.offFrom||h<T.offTo)return r[0];if(h<T.midTo)return r[1];return r[2]}
 function touBandKeyL(h){const T=TOU_INLAND;return (h>=T.offFrom||h<T.offTo)?'off':h<T.midTo?'mid':'peak'}
@@ -1461,7 +1461,7 @@ function renderHeroKpis(x,subs,target,part){
 function kpiSplit(id){const el=$(id);if(!el)return;const t=el.textContent.trim(),m=t.match(/^([+\-−]?[\d,.]+(?:\s*\/\s*[\d,.]+)?)\s*(.*)$/);if(m)el.innerHTML=m[1]+(m[2]?`<small>${m[2]}</small>`:'')}
 function kpiDir(id,v,upTxt,dnTxt,zeroTxt,eps=0.5){const sub=$(id+'Sub')||$(id).parentElement.querySelector('.sub');if(!sub)return;const base=sub.dataset.base!==undefined?sub.dataset.base:sub.textContent;sub.dataset.base=base;const z=Math.abs(v)<eps;const tag=z?`<span>${zeroTxt}</span>`:v>0?`<span class="up">${upTxt}</span>`:`<span class="dn">${dnTxt}</span>`;sub.innerHTML=tag+`<span>${base}</span>`}
 /* ===== v35: 단계별 안내 ===== */
-const TARIFF_SHORT={g:'일반용(저압)',p:'주택용 누진제',t:'제주 TOU',l:'육지 TOU',o:'히트펌프 전용 요금제'};
+const TARIFF_SHORT={g:'일반용(저압)',p:'주택용 누진제',t:'제주 TOU',l:'육지 TOU(가정)',o:'히트펌프 전용 요금제'};
 function showStep(n){document.querySelectorAll('.step-sec').forEach(s=>s.classList.toggle('active',+s.dataset.step===n));
  document.querySelectorAll('#stepNav .step-btn').forEach(b=>{const k=+b.dataset.step;b.classList.toggle('active',k===n);b.classList.toggle('done',k<n&&n<=5&&k<=5);b.setAttribute('aria-current',k===n?'step':'false')});
  const nav=$('stepNav');const ab=nav&&nav.querySelector('.step-btn.active');if(ab&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:ab.offsetLeft-nav.offsetLeft-12,behavior:'smooth'});if(nav){const y=nav.getBoundingClientRect().top+window.scrollY-($('sumBar')?.offsetHeight||0)-8;if(window.scrollY>y)window.scrollTo({top:y,behavior:'smooth'})}
