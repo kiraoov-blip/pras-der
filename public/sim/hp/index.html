@@ -795,12 +795,23 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 .ref-row.is-base{border-color:#1e293b;background:#f8fafc;box-shadow:0 0 0 2px rgba(30,41,59,.08)}
 .ref-row:not(.is-base):not(.is-scen) .tariff-strip{opacity:.72}
 .scen-row{padding:6px;border-radius:10px;border:1px solid #99f6e4;background:#f0fdfa}
+.region-empty-note{display:none;margin:12px 0;padding:16px 18px;border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;color:#78350f;line-height:1.6}
+.region-empty-note>b{display:block;font-size:15px;margin-bottom:4px}.region-empty-note span{font-size:13px}
+.sum-empty{display:none;font-weight:800;color:#92400e;font-size:14px;padding:6px 0}
+body.region-empty .region-empty-note{display:block}
+body.region-empty .sum-empty{display:block}
+body.region-empty .sum-label,body.region-empty .sum-grid,body.region-empty .sum-go{display:none!important}
+body.region-empty .step-sec[data-step="3"]>:not(.step-head):not(.region-empty-note):not(.step-nav-bottom),
+body.region-empty .step-sec[data-step="4"]>:not(.step-head):not(.region-empty-note):not(.step-nav-bottom),
+body.region-empty .step-sec[data-step="5"]>:not(.step-head):not(.region-empty-note):not(.step-nav-bottom){display:none!important}
+body.region-empty #optResult,body.region-empty #guidePanel,body.region-empty #basicWhy,body.region-empty .rate-preview{display:none!important}
+.region-field select{font-weight:700}.region-hint{display:block;margin-top:4px}
 </style>
 </head>
 <body>
 <header><h1>히트펌프 요금분석 시뮬레이터(PRAS - Heatpump)</h1><p>Pricing and Revenue Analysis Simulator - Heatpump</p></header>
 <div class="sum-bar" id="sumBar"><div class="sum-in">
-<div class="sum-label"><b class="eyebrow" style="margin:0">Live Result</b><span id="sbBasis">-</span><span class="sum-best" id="sbBest">-</span></div>
+<div class="sum-empty">육지 히트펌프 사용량 데이터 미확보 · 결과 표시 불가</div><div class="sum-label"><b class="eyebrow" style="margin:0">Live Result</b><span id="sbBasis">-</span><span class="sum-best" id="sbBest">-</span></div>
 <div class="sum-grid">
 <div class="sum-k"><span class="sk-l">한전 재무영향</span><span class="sk-v" id="sbKepco">-</span></div>
 <div class="sum-k"><span class="sk-l">고객 편익 (가구당·연)</span><span class="sk-v" id="sbHH">-</span></div>
@@ -822,8 +833,10 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <div class="panel g-card"><p class="eyebrow">Tariff</p><h2>비교할 요금제 <button type="button" class="q" aria-expanded="false" data-tip="기준은 고객이 지금 내는 요금, 시나리오는 새로 설계하는 요금입니다. 히트펌프 전용 요금제를 고르면 2단계에서 시간대와 단가를 설계합니다." aria-label="도움말">?</button></h2>
 <div class="statusline"><div><span class="badge off" id="loadShiftBadge">부하이전 미적용</span> <span class="badge" id="billScopeBadge">기본요금 포함</span></div></div>
 <div class="grid controls g-tariff">
+<div class="field region-field"><label>분석 지역</label><select id="region"><option value="jeju" selected>제주</option><option value="inland">육지</option></select><span class="mini region-hint" id="regionHint">제주 고객 · 제주 SMP</span></div>
 <div class="field tariff-compare-field"><label>비교할 두 요금제</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
 </div>
+<div class="region-empty-note"><b>육지 히트펌프 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 고객은 <b>육지 SMP</b>와 이 시뮬레이터에서 설계한 <b>히트펌프 전용 요금제(시나리오)</b>로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 분석 지역을 ‘제주’로 바꾸세요.</span></div>
 <div class="rate-inline-section">
 <div class="rate-inline-title"><b>2026년 적용 요금표</b><span class="mini">2026.4.16 시행 · 전력량요금·기본요금</span></div>
 <div class="rate-inline-grid">
@@ -922,7 +935,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 <button class="primary" id="optRun" type="button">최적 요금 계산·적용</button>
 </div>
 <div class="note opt-basis" id="optBasis">-</div>
-<div class="opt-result" id="optResult"></div>
+<div class="opt-result" id="optResult"></div><div class="region-empty-note"><b>육지 히트펌프 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 고객은 <b>육지 SMP</b>와 이 시뮬레이터에서 설계한 <b>히트펌프 전용 요금제(시나리오)</b>로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 분석 지역을 ‘제주’로 바꾸세요.</span></div>
 </div>
 <div class="panel foldable is-folded guide-panel" id="guidePanel"><p class="eyebrow">Guide</p><h2 class="fold-head" role="button" tabindex="0" aria-expanded="false">쉽게 이해하기 · 최적 요금은 어떻게 정해지나요?<span class="fold-hint">펼치기</span></h2>
 <div class="guide-lead">고객이 비싼 저녁 사용을 싼 새벽으로 옮기면 한전의 전기 구입비가 줄어듭니다. ‘최적 요금 찾기’는 이 절감분을 <b>고객과 한전이 어떻게 나눌지</b>, 그러려면 <b>요금을 어떻게 짜야 하는지</b>를 세 단계로 계산합니다. 아래 숫자는 지금 화면의 설정으로 계산한 값입니다.</div>
@@ -978,6 +991,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </section>
 <section class="step-sec" data-step="3">
 <div class="step-head"><span class="step-no eyebrow">03 · Customer Response</span><h2 class="step-title">고객이 사용 시간을 얼마나 옮길까요?</h2><p class="step-desc">요금이 바뀌면 고객은 비싼 시간 사용을 싼 시간으로 옮깁니다(부하이전). 하루 총 사용량은 그대로, 시간만 바뀝니다.</p></div>
+<div class="region-empty-note"><b>육지 히트펌프 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 고객은 <b>육지 SMP</b>와 이 시뮬레이터에서 설계한 <b>히트펌프 전용 요금제(시나리오)</b>로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 분석 지역을 ‘제주’로 바꾸세요.</span></div>
 <div class="panel settings-card shift-settings">
 <p class="eyebrow">Load Shift</p><div class="statusline"><h2 style="margin:0">부하이전 시나리오</h2><div class="shift-head-actions"><span class="badge off" id="shiftPanelBadge">부하이전 없음</span><button id="addShiftRule" type="button">+ 이전규칙 추가</button></div></div>
 <div class="shift-master-row">
@@ -999,6 +1013,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </section>
 <section class="step-sec" data-step="4">
 <div class="step-head"><span class="step-no eyebrow">04 · Results</span><h2 class="step-title">결과 보기</h2><p class="step-desc">2025년 1년 전체, 1단계에서 정한 보급 규모 기준입니다.</p></div>
+<div class="region-empty-note"><b>육지 히트펌프 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 고객은 <b>육지 SMP</b>와 이 시뮬레이터에서 설계한 <b>히트펌프 전용 요금제(시나리오)</b>로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 분석 지역을 ‘제주’로 바꾸세요.</span></div>
 <div class="panel result-story" id="resultStory">-</div>
 <div class="pane-heading results-heading">핵심 지표<span class="kpi-basis" id="heroBasis">2025년 연간 · 보급 확대 기준</span></div>
 <div class="hero-kpis" id="heroKpis">
@@ -1017,6 +1032,7 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 </section>
 <section class="step-sec" data-step="5">
 <div class="step-head"><span class="step-no eyebrow">05 · Detailed Analysis</span><h2 class="step-title">상세 분석</h2><p class="step-desc">필요한 항목만 보세요. 1단계의 분석 범위(연도·고객·계절·월·요일)가 적용되는 선택 기간 분석과, 가구당·시간별·월별·고객별 표가 있습니다.</p></div>
+<div class="region-empty-note"><b>육지 히트펌프 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 고객은 <b>육지 SMP</b>와 이 시뮬레이터에서 설계한 <b>히트펌프 전용 요금제(시나리오)</b>로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 분석 지역을 ‘제주’로 바꾸세요.</span></div>
 <div class="pane-heading results-heading analysis-result-heading">분석 결과<span class="kpi-basis">선택한 연도·고객·계절·월·요일 기준 · 전력량요금</span></div><div class="grid kpis">
 <div class="panel kpi"><div class="lbl">분석 사용량</div><div class="val" id="kUsage">-</div><div class="sub" id="kCust">-</div></div>
 <div class="panel kpi"><div class="lbl" id="kBaseLabel">기준 요금제</div><div class="val" id="kBase">-</div><div class="sub">기준안 전력량요금</div></div>
@@ -1118,7 +1134,21 @@ let RAW=[]; let SMP_BY_YEAR={}; let SMP_REGION={jeju:{},inland:{}}; let CUST_REG
 /* 고객 지역(제주·육지)에 맞는 SMP를 쓴다. data.json: smpByYear(제주), smpInlandByYear(육지), customerRegion{고객:'jeju'|'inland'} */
 const REGION_NAME={jeju:'제주',inland:'육지'};
 function custRegion(c){return CUST_REGION[c]==='inland'?'inland':'jeju'}
-function sampleRegions(){const s=new Set();for(const r of RAW)s.add(custRegion(r[0]));return s.size?[...s]:['jeju']}
+function regionSel(){const el=document.getElementById('region');return el&&el.value==='inland'?'inland':'jeju'}
+let REGION_CUST=null;   // 선택한 지역의 고객 집합(데이터에 그 지역 고객이 없으면 빈 집합)
+function sampleRegions(){return [regionSel()]}
+/* 지역 적용: 고객 목록·요금제 선택지·SMP 지역을 바꾸고, 그 지역 데이터가 없으면 결과 대신 안내를 띄운다.
+   육지 고객은 data.json의 customerRegion에서 'inland'로 표시된 고객이며, 육지 SMP(smpInlandByYear)와 시나리오 요금제로 계산된다. */
+function applyRegion(){const reg=regionSel(),cs=new Set();for(const r of RAW)if(custRegion(r[0])===reg)cs.add(r[0]);REGION_CUST=cs;
+ const sel=$('customer'),cur=sel.value,list=[...cs].sort();sel.innerHTML='<option value="all">전체 고객</option>'+list.map(c=>`<option value="${c}">${c}</option>`).join('');sel.value=list.includes(cur)?cur:'all';
+ const inland=reg==='inland';for(const id of ['baseTariff','scenarioTariff']){const o=$(id).querySelector('option[value="t"]');if(o){o.disabled=inland;o.textContent=inland?'제주 TOU (육지 해당 없음)':'제주 TOU'}}
+ if(inland){if($('baseTariff').value==='t')$('baseTariff').value='g';$('scenarioTariff').value='o'}
+ SMP_HOUR_AVG=null;
+ document.querySelectorAll('.smp-region').forEach(e=>e.textContent=smpRegionLabel());
+ $('regionHint').textContent=inland?`육지 고객 ${cs.size}명 · 육지 SMP · 시나리오 요금제 적용`:`제주 고객 ${cs.size}명 · 제주 SMP`;
+ document.body.classList.toggle('region-empty',RAW.length>0&&cs.size===0);
+ renderTariffStrip()}
+function regionEmpty(){return document.body.classList.contains('region-empty')}
 function smpRegionLabel(){const rs=sampleRegions();return rs.length>1?'제주·육지(고객 지역별)':REGION_NAME[rs[0]]}
 function smpYearOK(y){return sampleRegions().every(g=>!!SMP_REGION[g][y])}
 function smpRate(y,m,d,h,c){
@@ -1163,7 +1193,7 @@ function weightedGeneralRateForState(state){let weighted=0,usage=0;for(const r o
 function updatePctRatePreview(){const d=Math.max(0,Math.min(100,+$('discountPct').value||0)),u=Math.max(0,+$('upliftPct').value||0),fmt=x=>Number.isFinite(x)?x.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1}):'-';const discBase=weightedGeneralRateForState('disc'),peakBase=weightedGeneralRateForState('peak');const discRate=Number.isFinite(discBase)?discBase*(1-d/100):NaN,peakRate=Number.isFinite(peakBase)?peakBase*(1+u/100):NaN;$('discountRatePreview').innerHTML='<span>사용량 가중평균 적용단가 · <span class="nb">'+fmt(discRate)+'원/kWh</span></span>';$('upliftRatePreview').innerHTML='<span>사용량 가중평균 적용단가 · <span class="nb">'+fmt(peakRate)+'원/kWh</span></span>'}
 function updatePriceModeUI(){const fixed=$('cosyPriceMode').value==='fixed';$('pctRateControls').style.display=fixed?'none':'grid';$('fixedRateControls').style.display=fixed?'grid':'none';$('pctPriceNote').style.display=fixed?'none':'inline';$('fixedPriceNote').style.display=fixed?'inline':'none';$('peakHours').value=summarizeHours('peak');updatePctRatePreview()}
 function progBill(m,kwh){const summer=[7,8].includes(m),b1=summer?300:200,b2=summer?450:400;let x=kwh,b=0,a=Math.min(x,b1);b+=a*120;x-=a;if(x>0){a=Math.min(x,b2-b1);b+=a*214.6;x-=a}if(x>0){if([1,2,7,8,12].includes(m)){a=Math.min(x,Math.max(0,1000-b2));b+=a*307.3;x-=a;if(x>0)b+=x*736.2}else b+=x*307.3}return b}
-function matchFilters(r, ignoreWeekday=false){const [c,y,m,d,w]=r;const Y=$('year').value,M=$('month').value,C=$('customer').value,S=$('season').value,W=$('weekday').value;if(Y!=='all'&&+Y!==y)return false;if(M!=='all'&&+M!==m)return false;if(C!=='all'&&C!==c)return false;if(S!=='all'&&seasonOf(m)!==S)return false;if(!ignoreWeekday&&W!=='all'){if(W==='weekday'&&w>4)return false;if(W==='weekend'&&w<5)return false;if(/^[0-6]$/.test(W)&&+W!==w)return false}return true}
+function matchFilters(r, ignoreWeekday=false){const [c,y,m,d,w]=r;const Y=$('year').value,M=$('month').value,C=$('customer').value,S=$('season').value,W=$('weekday').value;if(Y!=='all'&&+Y!==y)return false;if(M!=='all'&&+M!==m)return false;if(C!=='all'&&C!==c)return false;if(REGION_CUST&&!REGION_CUST.has(c))return false;if(S!=='all'&&seasonOf(m)!==S)return false;if(!ignoreWeekday&&W!=='all'){if(W==='weekday'&&w>4)return false;if(W==='weekend'&&w<5)return false;if(/^[0-6]$/.test(W)&&+W!==w)return false}return true}
 function buildMonthParams(){const totals=new Map();for(const r of RAW){if(!matchFilters(r,true))continue;const key=r[0]+'|'+r[1]+'|'+r[2];let u=totals.get(key)||0;for(let h=0;h<24;h++){const v=r[5+h];if(v!=null)u+=v}totals.set(key,u)}const progEff=new Map(),touSuperFrac=new Map();for(const [k,u] of totals){const m=+k.split('|')[2];progEff.set(k,u>0?progBill(m,u)/u:0);const superMonth=[1,2,6,7,8,11,12].includes(m);touSuperFrac.set(k,superMonth&&u>1000?(u-1000)/u:0)}return {progEff,touSuperFrac}}
 function tariffValue(x,key){return x?.[key]??0}
 function shiftEnabled(){return $('loadShiftMode').value==='on'&&shiftRules.length>0}
@@ -1194,7 +1224,7 @@ function renderTariffStrip(){renderBaselineTariffStrip();let strip='';for(let h=
 let LAST_BY_HOUR=null;
 let LAST_BASE_KEY='g';
 let LAST_SCENARIO_KEY='o';
-function calculate(){
+function calculate(){if(regionEmpty()){$('sbBasis').textContent='육지 데이터 없음';return}
  const {progEff,touSuperFrac}=buildMonthParams();
  const scenarioKeyForSmp=$('scenarioTariff').value,useShiftForSmp=scenarioKeyForSmp==='o'&&shiftEnabled();
  let total={u:0,g:0,p:0,t:0,o:0,oOriginal:0,n:0,missing:0,shiftMoved:0,shiftSource:0,shiftSourceDecrease:0,shiftDestIncrease:0,smpBase:0,smpScenario:0,smpBaseKwh:0,smpScenarioKwh:0,smpDecreaseEffect:0,smpIncreaseEffect:0,smpDecreaseKwh:0,smpIncreaseKwh:0,smpN:0};const byMonth={};const byCust=new Map();const byHour=Array.from({length:24},()=>({u:0,su:0,n:0,g:0,p:0,t:0,o:0}));const bySW=new Map();
@@ -1333,7 +1363,7 @@ function fmtCo2Kg(v){
 }
 function buildAnnual2025MonthParams(){
  const totals=new Map();
- for(const r of RAW){if(r[1]!==2025)continue;const key=r[0]+'|'+r[2];let u=totals.get(key)||0;for(let h=0;h<24;h++){const v=r[5+h];if(v!=null)u+=v}totals.set(key,u)}
+ for(const r of RAW){if(r[1]!==2025||(REGION_CUST&&!REGION_CUST.has(r[0])))continue;const key=r[0]+'|'+r[2];let u=totals.get(key)||0;for(let h=0;h<24;h++){const v=r[5+h];if(v!=null)u+=v}totals.set(key,u)}
  const progEff=new Map(),touSuperFrac=new Map();
  for(const [k,u] of totals){const m=+k.split('|')[1];progEff.set(k,u>0?progBill(m,u)/u:0);const superMonth=[1,2,6,7,8,11,12].includes(m);touSuperFrac.set(k,superMonth&&u>1000?(u-1000)/u:0)}
  return {progEff,touSuperFrac};
@@ -1381,7 +1411,7 @@ function calculateAnnual2025Sample(){
  const baseKey=$('baseTariff').value,scenarioKey=$('scenarioTariff').value,{progEff,touSuperFrac}=buildAnnual2025MonthParams();
  const custSet=new Set(),tot={u:0,su:0,g:0,p:0,t:0,o:0,smpBase:0,smpScenario:0,smpDecreaseEffect:0,smpIncreaseEffect:0},clock=new Map(),hourly=Array.from({length:24},()=>({b:0,s:0,n:0}));const custBills=new Map(),custMon=new Map(),custLoad=new Map();
  for(const r of RAW){
-  if(r[1]!==2025)continue;
+  if(r[1]!==2025||(REGION_CUST&&!REGION_CUST.has(r[0])))continue;
   const [c,y,m,d,w]=r;custSet.add(c);const keyCM=c+'|'+m,pe=progEff.get(keyCM)||0,tf=touSuperFrac.get(keyCM)||0,gr=generalRate(m);let cb=custBills.get(c);if(!cb){cb={g:0,p:0,t:0,o:0};custBills.set(c,cb)}let cm=custMon.get(c);if(!cm){cm={c,months:new Map(),amax:0};custMon.set(c,cm)}let cl=custLoad.get(c);if(!cl){cl=new Map();custLoad.set(c,cl)}
   const vals=Array.from({length:24},(_,h)=>r[5+h]);const shifted=shiftDailyValues(vals);const useShift=scenarioKey==='o'&&shiftEnabled();
   for(let h=0;h<24;h++){
@@ -1551,8 +1581,8 @@ function renderBasicWhy(){
   `<div class="note">${gapTxt} ${baseKey==='p'?'':`계약전력은 ${$('contractMode').value==='7'?'16가구 모두 실제 계약전력 7kW입니다':`1단계 고급 설정의 가정(${contractModeText()})으로 계산했습니다`}.${hpBasicMode()==='contract'?'':` 매달의 과금 kW는 계약전력보다 낮아서, 같은 돈을 거두려면 kW당 단가가 ${baseKey==='g'?'6,160':'4,310'}원보다 높아집니다.`}`}</div>`+renderBasicModeCompare(window.__lastAnnual);
 }
 let SMP_HOUR_AVG=null;
-function smpHourAvg(){if(SMP_HOUR_AVG)return SMP_HOUR_AVG;const w={};for(const r of RAW){if(r[1]!==2025)continue;const g=custRegion(r[0]);let t=0;for(let h=0;h<24;h++)t+=+r[5+h]||0;w[g]=(w[g]||0)+t}
- const regs=Object.keys(w).length?Object.keys(w):['jeju'],W=regs.reduce((a,g)=>a+(w[g]||1),0),out=Array(24).fill(0);
+function smpHourAvg(){if(SMP_HOUR_AVG)return SMP_HOUR_AVG;const w={};for(const r of RAW){if(r[1]!==2025)continue;const g=custRegion(r[0]);if(g!==regionSel())continue;let t=0;for(let h=0;h<24;h++)t+=+r[5+h]||0;w[g]=(w[g]||0)+t}
+ const regs=Object.keys(w).length?Object.keys(w):[regionSel()],W=regs.reduce((a,g)=>a+(w[g]||1),0),out=Array(24).fill(0);
  for(const g of regs){const arr=SMP_REGION[g][2025]||[],sum=Array(24).fill(0),cnt=Array(24).fill(0);for(let i=0;i<arr.length;i++){const v=arr[i];if(Number.isFinite(v)){sum[i%24]+=v;cnt[i%24]++}}for(let h=0;h<24;h++)out[h]+=(cnt[h]?sum[h]/cnt[h]:0)*(w[g]||1)/W}
  SMP_HOUR_AVG=out;return out}
 function currentSubs(){const target=Math.max(0,Math.min(200000,parseCommaNumber($('targetHouseholds').value))),part=Math.max(0,Math.min(100,+$('participationRate').value||0));return {target,part,subs:Math.round(target*part/100)}}
@@ -1562,7 +1592,7 @@ function annualComponents(hours){
  try{
   const baseKey=$('baseTariff').value,{progEff,touSuperFrac}=buildAnnual2025MonthParams(),cust=new Map();let Dk=0,Pk=0,moved=0,movedSrcSmp=0,movedDstSmp=0;
   for(const r of RAW){
-   if(r[1]!==2025)continue;const [c,y,m,d]=r;let z=cust.get(c);if(!z){z={c,B:0,N:0,D:0,P:0,dC:0,Bb:0,Mx:0,cm:{c,months:new Map(),amax:0}};cust.set(c,z)}
+   if(r[1]!==2025||(REGION_CUST&&!REGION_CUST.has(r[0])))continue;const [c,y,m,d]=r;let z=cust.get(c);if(!z){z={c,B:0,N:0,D:0,P:0,dC:0,Bb:0,Mx:0,cm:{c,months:new Map(),amax:0}};cust.set(c,z)}
    const keyCM=c+'|'+m,pe=progEff.get(keyCM)||0,tf=touSuperFrac.get(keyCM)||0,gr=generalRate(m);
    const vals=Array.from({length:24},(_,h)=>r[5+h]),sh=shiftDailyValues(vals);
    for(let h=0;h<24;h++){const v=vals[h];if(v==null)continue;const sv=sh.values[h]==null?v:sh.values[h];
@@ -1790,7 +1820,7 @@ function downloadOptExcel(){if(!OPT_LAST){alert('먼저 최적 요금을 계산�
  // 내부망 PC에서는 Blob 주소가 막힐 수 있어 data: 링크로 내려받는다
  const fr=new FileReader();fr.onload=()=>{const a=document.createElement('a');a.href=fr.result;a.download=name;document.body.appendChild(a);a.click();a.remove()};fr.readAsDataURL(blob)}
 
-function runOptimizer(){
+function runOptimizer(){if(regionEmpty())return;
  if(!smpYearOK(2025)){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="why warnbox">2025년 SMP 자료가 없어 계산할 수 없습니다.</div>';return}
  $('scenarioTariff').value='o';
  const {subs}=currentSubs();if(!subs){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="opt-why"><div class="why warnbox">가입가구가 0가구입니다. 1단계 ‘보급 규모’에서 목표 보급 가구수와 가입률을 입력하세요.</div></div>';return}
@@ -1910,7 +1940,7 @@ function setup(){
  $('optTarget').addEventListener('change',()=>{if(guideOpen())calculate()});
  setupGuided();setupQTips();
  fillOptCounts();syncOptMode();$('optMode').addEventListener('change',syncOptMode);$('optRun').addEventListener('click',runOptimizer);
- $('exportCsv').onclick=exportCsv;updateCoverage();calculate();
+ $('exportCsv').onclick=exportCsv;$('region').addEventListener('change',()=>{applyRegion();updateCoverage();calculate()});applyRegion();updateCoverage();calculate();
 }
 function updateCoverage(){} function exportCsv(){const baseKey=$('baseTariff').value,scenarioKey=$('scenarioTariff').value;const rows=[['고객ID','사용량(kWh)','기준요금제','기준요금(원)','시나리오요금제','시나리오요금(원)','증감액(원)','증감률(%)']];document.querySelectorAll('#customerTable tbody tr').forEach(tr=>{const td=[...tr.children].map(x=>x.textContent.replace(/,/g,''));if(td.length===6&&!td[0].includes('선택 조건'))rows.push([td[0],td[1].replace(' kWh',''),TARIFF_NAMES[baseKey],td[2].replace('원',''),TARIFF_NAMES[scenarioKey],td[3].replace('원',''),td[4].replace('원',''),td[5].replace('%','')])});const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='히트펌프_기준안_시나리오_분석결과.csv';a.click();URL.revokeObjectURL(a.href)}
 /* 데이터 지연 로딩 부트스트랩.
