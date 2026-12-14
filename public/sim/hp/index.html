@@ -405,7 +405,7 @@ footer{margin-top:18px;color:#64748b;font-size:12.5px;line-height:1.6}
 .rate-inline-section{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .rate-inline-title{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:14.5px;color:var(--text)}
 .rate-inline-title .mini{color:var(--muted)}
-.rate-inline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.rate-inline-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .rate-inline-grid .rates{min-width:0;padding:9px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:13px;line-height:1.5}
 .cosy-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cosy-head-actions button{height:30px;padding:0 10px;font-size:12.5px}
@@ -725,7 +725,8 @@ body,.g-main,.sum-bar,.g-main .note,.g-main .mini,.g-main p,.g-main label,.g-mai
 .tab-pane{display:none;flex-direction:column;gap:16px}.tab-pane.active{display:flex}
 .g-card h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .q{width:22px;height:22px!important;border-radius:50%!important;border:1px solid #c7d7f2!important;background:#eef4ff!important;color:#2168df!important;font-size:12px;font-weight:800;padding:0!important;cursor:help}
-.g-tariff{grid-template-columns:minmax(0,1fr)!important;margin-top:10px}
+.g-tariff{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-top:10px;align-items:start}
+@media(max-width:760px){.g-tariff{grid-template-columns:minmax(0,1fr)!important}}
 .g-range{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .result-story{background:#eef4ff;border-color:#c7d7f2;font-size:16px;line-height:1.75;color:var(--navy)}
 .tariff-bars{display:flex;flex-direction:column;gap:9px}
@@ -834,16 +835,17 @@ body.region-empty #optResult,body.region-empty #guidePanel,body.region-empty #ba
 <div class="statusline"><div><span class="badge off" id="loadShiftBadge">부하이전 미적용</span> <span class="badge" id="billScopeBadge">기본요금 포함</span></div></div>
 <div class="grid controls g-tariff">
 <div class="field region-field"><label>분석 지역</label><select id="region"><option value="jeju" selected>제주</option><option value="inland">육지</option></select><span class="mini region-hint" id="regionHint">제주 고객 · 제주 SMP</span></div>
-<div class="field tariff-compare-field"><label>비교할 두 요금제</label><div class="tariff-select-pair"><div><span class="mini">기준</span><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option selected="" value="g">일반용(저압)</option></select></div><div><span class="mini">시나리오</span><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div></div></div>
+<div class="field"><label>기준 요금제 <span class="mini">(지금 내는 요금)</span></label><select id="baseTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option selected="" value="g">일반용(저압)</option></select></div>
+<div class="field"><label>시나리오 요금제 <span class="mini">(새로 설계하는 요금)</span></label><select id="scenarioTariff"><option value="p">주택용 누진제</option><option value="t">제주 TOU</option><option value="g">일반용(저압)</option><option selected="" value="o">히트펌프 전용 요금제</option></select></div>
 </div>
 <div class="region-empty-note"><b>육지 히트펌프 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 고객은 <b>육지 SMP</b>와 이 시뮬레이터에서 설계한 <b>히트펌프 전용 요금제(시나리오)</b>로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 분석 지역을 ‘제주’로 바꾸세요.</span></div>
 <div class="rate-inline-section">
 <div class="rate-inline-title"><b>2026년 적용 요금표</b><span class="mini">2026.4.16 시행 · 전력량요금·기본요금</span></div>
 <div class="rate-inline-grid">
 <div class="rates"><b>일반용(갑)Ⅰ 저압</b><br/>여름 132.4원/kWh · 봄·가을 91.9원/kWh · 겨울 119.0원/kWh<br/><span class="mini">기본요금 6,160원/kW (계약전력)</span></div>
+<div class="rates"><b>주택용 저압 누진</b><br/>120.0 / 214.6 / 307.3원/kWh<br/><span class="mini">하계 300·450kWh, 기타 200·400kWh 구간 · 기본요금 910 / 1,600 / 7,300원/호</span></div>
 <div class="rates"><b>제주 주택용 TOU</b><br/>봄·가을 125.8 / 153.8 / 172.4 · 여름·겨울 138.7 / 184.7 / 220.5원/kWh<br/><span class="mini">경부하 / 중간부하 / 최대부하 · 월 1,000kWh 초과분 별도 반영 · 기본요금 4,310원/kW (계약전력)</span></div>
 <div class="rates"><b>육지 히트펌프 고객</b><br/>육지에는 주택용 TOU가 없음<br/><span class="mini">육지 고객의 시간대별 요금은 이 시뮬레이터에서 설계한 <b>히트펌프 전용 요금제(시나리오)</b>로 적용 · 현행 요금은 주택용 누진제 또는 일반용(갑)Ⅰ 저압으로 비교</span></div>
-<div class="rates"><b>주택용 저압 누진</b><br/>120.0 / 214.6 / 307.3원/kWh<br/><span class="mini">하계 300·450kWh, 기타 200·400kWh 구간 · 기본요금 910 / 1,600 / 7,300원/호</span></div>
 </div>
 </div>
 </div>
