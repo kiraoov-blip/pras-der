@@ -1786,8 +1786,9 @@ function optExcelWorkbook(L){
   {name:'탐색_기본요금',rows:tb,cols:[16,10,10,9,16,10,18,16,16,10],freeze:3},{name:'탐색_할인율',rows:sd,cols:[10,16,9,18,16,16,9],freeze:4},{name:'적용값',rows:ap,cols:[22,16,50]},{name:'시간대',rows:tz,cols:[10,8,20]}],names);
 }
 function downloadOptExcel(){if(!OPT_LAST){alert('먼저 최적 요금을 계산하세요.');return}
- const blob=optExcelWorkbook(OPT_LAST),a=document.createElement('a'),t=new Date(),p=v=>String(v).padStart(2,'0');
- a.href=URL.createObjectURL(blob);a.download=`자동설계_계산과정_${t.getFullYear()}${p(t.getMonth()+1)}${p(t.getDate())}_${p(t.getHours())}${p(t.getMinutes())}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+ const blob=optExcelWorkbook(OPT_LAST),t=new Date(),p=v=>String(v).padStart(2,'0'),name=`자동설계_계산과정_${t.getFullYear()}${p(t.getMonth()+1)}${p(t.getDate())}_${p(t.getHours())}${p(t.getMinutes())}.xlsx`;
+ // 내부망 PC에서는 Blob 주소가 막힐 수 있어 data: 링크로 내려받는다
+ const fr=new FileReader();fr.onload=()=>{const a=document.createElement('a');a.href=fr.result;a.download=name;document.body.appendChild(a);a.click();a.remove()};fr.readAsDataURL(blob)}
 
 function runOptimizer(){
  if(!smpYearOK(2025)){$('optResult').className='opt-result on';$('optResult').innerHTML='<div class="why warnbox">2025년 SMP 자료가 없어 계산할 수 없습니다.</div>';return}
