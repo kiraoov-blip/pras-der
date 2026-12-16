@@ -547,7 +547,7 @@ body.region-empty .sum-label,body.region-empty .sum-grid,body.region-empty .sum-
 .tou-card .tou-strips{margin-top:0;border-top:0;padding-top:0}
 .card h2,.panel-section h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .q{width:22px;height:22px;border-radius:50%;border:1px solid #c7d7f2;background:#eef4ff;color:#2168df;font-size:12px;font-weight:800;padding:0;cursor:help;line-height:20px;text-align:center}
-.q-pop{position:absolute;z-index:80;max-width:340px;background:#1f2430;color:#fff;font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.25)}
+.q-pop{position:absolute;z-index:80;max-width:340px;word-break:keep-all;overflow-wrap:break-word;background:#1f2430;color:#fff;font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.25)}
 .tab-bar{display:flex;gap:8px;flex-wrap:wrap}
 .tab-btn{border:1px solid #c7d7f2;background:#fff;color:#1e3a8a;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer}
 .tab-btn.active{background:#2168df;border-color:#2168df;color:#fff}
