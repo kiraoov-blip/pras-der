@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PRAS - EV</title>
-  <link rel="stylesheet" href="styles.css?v=20261216-seg1" />
+  <link rel="stylesheet" href="styles.css?v=20261216-steps1" />
   <!-- Chart.js 4.4.8을 저장소에 내장(vendor/): 외부 서버가 막힌 사내망에서도 그래프가 그려지도록 -->
   <script src="vendor/chart.umd.min.js" defer></script>
   <script src="data/ev_usage_2025.js" defer></script>
@@ -20,9 +20,30 @@
     </div>
   </header>
 
-  <main class="layout">
+  <div class="sum-bar" id="sumBar"><div class="sum-in">
+    <div class="sum-empty">육지 전기차 충전 사용량 데이터 미확보 · 결과 표시 불가</div>
+    <div class="sum-label"><b class="eyebrow" style="margin:0">Live Result</b><span id="sbBasis">-</span><span class="sum-best" id="sbNote">-</span></div>
+    <div class="sum-grid">
+      <div class="sum-k"><span class="sk-l">전력량요금 매출 변화(연)</span><span class="sk-v" id="sbRev">-</span></div>
+      <div class="sum-k"><span class="sk-l">SMP 구입비 영향</span><span class="sk-v" id="sbSmp">-</span></div>
+      <div class="sum-k"><span class="sk-l">한전 순영향(매출−구입비)</span><span class="sk-v" id="sbNet">-</span></div>
+      <div class="sum-k"><span class="sk-l">연중 최대 시간사용량 변화</span><span class="sk-v" id="sbPeak">-</span></div>
+    </div>
+    <button type="button" class="secondary-btn sum-go" data-go="4">결과 자세히</button>
+  </div></div>
+  <main class="wrap">
+    <nav class="step-nav" id="stepNav" aria-label="단계">
+      <button type="button" class="step-btn active" data-step="1"><span class="sn">1</span><span class="st"><b>기준 정하기</b><small>지역 · 요금제 · 시간대</small></span></button>
+      <button type="button" class="step-btn" data-step="2"><span class="sn">2</span><span class="st"><b>요금제 설계</b><small>할인 · 기본요금 · 선택요금</small></span></button>
+      <button type="button" class="step-btn" data-step="3"><span class="sn">3</span><span class="st"><b>고객 반응</b><small id="snShift">부하이전</small></span></button>
+      <button type="button" class="step-btn" data-step="4"><span class="sn">4</span><span class="st"><b>결과 보기</b><small>핵심 지표 · 그래프</small></span></button>
+      <button type="button" class="step-btn" data-step="5"><span class="sn">5</span><span class="st"><b>상세 분석</b><small>요인분해 · 시간대별 · 엑셀</small></span></button>
+      <button type="button" class="step-btn step-faq" data-step="6"><span class="sn">?</span><span class="st"><b>자주 묻는 질문</b><small id="faqCount">FAQ</small></span></button>
+    </nav>
+    <section class="step-sec active" data-step="1">
+      <div class="step-head"><span class="step-no eyebrow">01 · Baseline</span><h2 class="step-title">무엇을 기준으로 볼지 정하기</h2><p class="step-desc">분석할 지역과 요금제, 지금 내는 요금(비교 기준)과 요금 시간대를 정합니다. 요금제별 사용량이 들어오기 전까지는 임시 배정 비율로 네 요금제에 나눕니다.</p></div>
   <section class="card basis-band" aria-label="분석 기준">
-      <div class="card-title-row"><h2>1. 분석 기준</h2><span class="muted" id="basisHint">제주 · 2025년 충전 사용량 · 2026년 전기자동차 충전전력요금</span></div>
+      <div class="card-title-row"><h2>분석 지역과 요금제 <button type="button" class="q" data-tip="분석 지역을 고르면 그 지역의 충전 사용량·SMP·요금 시간대가 함께 적용됩니다. 네 요금 카드는 지금 내는 요금(비교 기준)이며, 충전사업자용은 선택Ⅰ~Ⅳ 중 현재 적용 요금을 고릅니다." aria-label="도움말">?</button></h2><span class="muted" id="basisHint">제주 · 2025년 충전 사용량 · 2026년 전기자동차 충전전력요금</span></div>
       <div class="basis-row">
         <label class="field region-field">
           <span>분석 지역</span>
@@ -92,15 +113,22 @@
           <label><input type="checkbox" id="allowStacking" checked /> 신규 할인과 기존 주말할인 중복 허용</label>
         </div>
       </div>
-      <div class="tou-strips" id="touStrips" aria-label="요금 시간대"></div>
+    </section>
+      <section class="card tou-card"><div class="tou-strips" id="touStrips" aria-label="요금 시간대"></div></section>
+      <div class="step-nav-bottom"><span></span><button type="button" class="primary-btn step-next" data-go="2">다음: 요금제 설계 →</button></div>
     </section>
 
-    <div class="region-empty-note" role="status"><b>육지 전기차 충전 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 사용량은 <b>육지 SMP</b>와 <b>육지 전기차 충전 시간대</b>(2026.4.16 개편)로 자동 계산됩니다. 제주 결과를 보려면 위 ‘분석 지역’을 ‘제주’로 바꾸세요. 요금 시간대와 요금표는 위에서 미리 확인할 수 있습니다.</span></div>
-
-    <aside class="control-panel" aria-label="시나리오 설정">
-
+    <section class="step-sec" data-step="2">
+      <div class="step-head"><span class="step-no eyebrow">02 · Tariff Design</span><h2 class="step-title">전기차 요금제 설계하기</h2><p class="step-desc">새 할인시간과 단가를 정하고, 요금제별 기본요금·전력량요금 수준과 충전사업자용 선택요금 간 차이를 비교합니다.</p></div>
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="disc">① 신규 할인요금</button>
+        <button type="button" class="tab-btn" data-tab="level">② 기본요금·전력량요금 수준</button>
+        <button type="button" class="tab-btn" data-tab="opt">③ 충전사업자 선택요금 비교</button>
+      </div>
+      <div class="tab-pane active" data-pane="disc">
       <section class="panel-section">
-        <h2>2. 신규 할인요금</h2>
+        <h2>신규 할인요금 <button type="button" class="q" data-tip="할인시간을 정하고 그 시간의 단가를 정률 할인 또는 고정 단가로 매깁니다. 오른쪽 상자는 같은 조건에서 현행·신규·매출중립 평균 단가를 비교하고, 아래 두 버튼은 매출중립 값을 입력칸에 넣어 줍니다." aria-label="도움말">?</button></h2>
+        <div class="disc-grid"><div class="disc-left">
         <div class="grid-2">
           <label class="field">
             <span>할인 시작</span>
@@ -154,6 +182,7 @@
             </div>
           </div>
         </label>
+        </div><div class="disc-right">
         <div class="rate-compare-box" aria-label="현재 할인안과 매출중립안 단가 비교">
           <div class="rate-compare-heading">
             <strong>동일 할인조건 단가 비교</strong>
@@ -163,16 +192,52 @@
         </div>
         <button id="neutralFixedBtn" type="button" class="primary-btn">매출중립 근사단가 적용</button>
         <button id="neutralizeBtn" type="button" class="secondary-btn">매출중립 근사 조정률 적용</button>
+        </div></div>
       </section>
+      </div>
+      <div class="tab-pane" data-pane="level">
+      <div class="region-empty-note" role="status"><b>육지 전기차 충전 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 사용량은 <b>육지 SMP</b>와 <b>육지 전기차 충전 시간대</b>(2026.4.16 개편)로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 ‘분석 지역’을 ‘제주’로 바꾸세요. 요금 시간대와 요금표는 1단계에서 미리 확인할 수 있습니다.</span></div>
+      <section class="card level-card" id="levelCard" aria-label="요금제별 기본요금·전력량요금 수준 설계">
+        <div class="card-title-row">
+          <h2>요금제별 기본요금·전력량요금 수준 설계</h2>
+          <span class="muted">현행 사용량 기준(신규 할인·부하이전 미반영) · 기본요금 = 단가 × 계약전력 × 12개월</span>
+        </div>
+        <div class="table-wrap"><table id="levelTable"></table></div>
+        <div class="level-foot" id="levelFoot"></div>
+      </section>
+      </div>
+      <div class="tab-pane" data-pane="opt">
+      <div class="region-empty-note" role="status"><b>육지 전기차 충전 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 사용량은 <b>육지 SMP</b>와 <b>육지 전기차 충전 시간대</b>(2026.4.16 개편)로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 ‘분석 지역’을 ‘제주’로 바꾸세요. 요금 시간대와 요금표는 1단계에서 미리 확인할 수 있습니다.</span></div>
+      <section class="card option-card" id="optionCard" aria-label="충전사업자용 선택요금 이동 분석">
+        <div class="card-title-row">
+          <h2>충전사업자용 선택요금 이동 분석</h2>
+          <span class="muted">같은 사용량을 다른 선택요금으로 계산 · 기본요금은 선택 간 동일</span>
+        </div>
+        <div class="option-controls">
+          <label class="field"><span>이동 후 최대부하 → 경부하 이전율</span>
+            <div class="number-unit"><input type="number" id="optShiftPct" min="0" max="80" step="1" value="0" /><span>%</span></div>
+            <small class="field-help">선택요금을 바꾼 뒤 그 요금의 최대부하 사용량 일부를 같은 날 경부하로 옮긴다고 가정(전체시간 요금은 이전 없음)</small></label>
+          <label class="field"><span>이동하는 고객 비율</span>
+            <div class="number-unit"><input type="number" id="optMovePct" min="0" max="100" step="1" value="100" /><span>%</span></div>
+            <small class="field-help">해당 요금제 사용량 중 다른 선택요금으로 옮기는 비율</small></label>
+        </div>
+        <div id="optionResult"></div>
+      </section>
+      </div>
+      <div class="step-nav-bottom"><button type="button" class="secondary-btn step-prev" data-go="1">← 이전</button><button type="button" class="primary-btn step-next" data-go="3">다음: 고객 반응 →</button></div>
+    </section>
 
+    <section class="step-sec" data-step="3">
+      <div class="step-head"><span class="step-no eyebrow">03 · Customer Response</span><h2 class="step-title">고객이 충전 시간을 얼마나 옮길까요?</h2><p class="step-desc">새 요금에 참여한 사용량 가운데 일부를 같은 날 할인시간으로 옮긴다고 가정합니다. 하루 총 충전량은 바뀌지 않습니다.</p></div>
       <section class="panel-section">
-        <h2>3. 부하이전</h2>
+        <h2>부하이전 <button type="button" class="q" data-tip="참여한 사용량 가운데 고른 시간대(할인시간 제외)의 일부를 같은 날 할인시간으로 옮깁니다. 하루 충전량은 바뀌지 않습니다." aria-label="도움말">?</button></h2>
         <p class="hint">선택한 원천 시간대의 참여고객 사용량 중 일부를 할인시간대로 같은 날짜 안에서 이전.</p>
         <div class="inline-checks compact">
           <label><input type="checkbox" class="sourcePeriod" value="off" checked /> 경부하</label>
           <label><input type="checkbox" class="sourcePeriod" value="mid" checked /> 중간부하</label>
           <label><input type="checkbox" class="sourcePeriod" value="peak" checked /> 최대부하</label>
         </div>
+        <div class="shift-grid">
         <label class="field synced-field">
           <span>자가소비용 저압 이전율</span>
           <div class="range-number-row">
@@ -213,6 +278,7 @@
             </div>
           </div>
         </label>
+        </div>
         <label class="field">
           <span>할인시간 내 배분 방식</span>
           <select id="distributionMode">
@@ -221,23 +287,14 @@
           </select>
         </label>
       </section>
+      <div class="step-nav-bottom"><button type="button" class="secondary-btn step-prev" data-go="2">← 이전</button><button type="button" class="primary-btn step-next" data-go="4">다음: 결과 보기 →</button></div>
+    </section>
 
-      <section class="panel-section note-box">
-        <h2>모델 기준</h2>
-        <ul>
-          <li>2025년 연간 시간대별 사용량을 2026년 현행 전기차 요금으로 재계산</li>
-          <li>요금제 구분: 자가소비용 저압·고압, 충전사업자용 저압·고압(선택Ⅰ~Ⅳ). 요금제별 사용량 확보 전에는 완속→저압, 급속→고압으로 보고 1단계의 임시 비율로 나눔</li>
-          <li>2025.1.27은 평일로 보정</li>
-          <li>부가가치세·전력산업기반기금·기후환경요금·연료비조정요금 제외</li>
-          <li>SMP 기반 구입비 영향: 시간대별 사용량 증감 × 2025년 해당 시각 <span class="smp-region">제주</span> SMP를 합산하여 산정</li>
-          <li>요금 시간대: 제주는 경부하 22~08시·중간부하 08~16시·최대부하 16~22시, 육지는 2026.4.16 개편 시간대(위 띠 참고). 토요일 최대부하는 중간부하, 일요일·공휴일은 전 시간 경부하</li>
-        </ul>
-      </section>
-    </aside>
-
-    <section class="workspace">
+    <section class="step-sec" data-step="4">
+      <div class="step-head"><span class="step-no eyebrow">04 · Results</span><h2 class="step-title">결과 보기</h2><p class="step-desc">2025년 1년 전체, 1단계에서 고른 분석 대상 기준의 전력량요금 매출과 구입비 영향입니다.</p></div>
+      <div class="region-empty-note" role="status"><b>육지 전기차 충전 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 사용량은 <b>육지 SMP</b>와 <b>육지 전기차 충전 시간대</b>(2026.4.16 개편)로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 ‘분석 지역’을 ‘제주’로 바꾸세요. 요금 시간대와 요금표는 1단계에서 미리 확인할 수 있습니다.</span></div>
+      <section class="card result-story" id="resultStory"></section>
       <section class="kpi-grid" id="kpiGrid" aria-label="핵심 결과"></section>
-
       <section class="card smp-card" aria-label="SMP 기반 구입비 영향">
         <div class="card-title-row">
           <h2>SMP 기반 구입비 영향</h2>
@@ -245,7 +302,6 @@
         </div>
         <div class="smp-grid" id="smpGrid"></div>
       </section>
-
       <section class="card neutral-card" aria-label="매출중립 단가 분석">
         <div class="card-title-row">
           <h2>매출중립 할인시간 단가 분석</h2>
@@ -253,32 +309,6 @@
         </div>
         <div class="neutral-grid" id="neutralGrid"></div>
       </section>
-
-      <section class="card level-card" id="levelCard" aria-label="요금제별 기본요금·전력량요금 수준 설계">
-        <div class="card-title-row">
-          <h2>요금제별 기본요금·전력량요금 수준 설계</h2>
-          <span class="muted">현행 사용량 기준(신규 할인·부하이전 미반영) · 기본요금 = 단가 × 계약전력 × 12개월</span>
-        </div>
-        <div class="table-wrap"><table id="levelTable"></table></div>
-        <div class="level-foot" id="levelFoot"></div>
-      </section>
-
-      <section class="card option-card" id="optionCard" aria-label="충전사업자용 선택요금 이동 분석">
-        <div class="card-title-row">
-          <h2>충전사업자용 선택요금 이동 분석</h2>
-          <span class="muted">같은 사용량을 다른 선택요금으로 계산 · 기본요금은 선택 간 동일</span>
-        </div>
-        <div class="option-controls">
-          <label class="field"><span>이동 후 최대부하 → 경부하 이전율</span>
-            <div class="number-unit"><input type="number" id="optShiftPct" min="0" max="80" step="1" value="0" /><span>%</span></div>
-            <small class="field-help">선택요금을 바꾼 뒤 그 요금의 최대부하 사용량 일부를 같은 날 경부하로 옮긴다고 가정(전체시간 요금은 이전 없음)</small></label>
-          <label class="field"><span>이동하는 고객 비율</span>
-            <div class="number-unit"><input type="number" id="optMovePct" min="0" max="100" step="1" value="100" /><span>%</span></div>
-            <small class="field-help">해당 요금제 사용량 중 다른 선택요금으로 옮기는 비율</small></label>
-        </div>
-        <div id="optionResult"></div>
-      </section>
-
       <section class="chart-grid">
         <article class="card wide">
           <div class="card-title-row">
@@ -295,7 +325,12 @@
           <canvas id="monthlyChart" height="110"></canvas>
         </article>
       </section>
+      <div class="step-nav-bottom"><button type="button" class="secondary-btn step-prev" data-go="3">← 이전</button><button type="button" class="primary-btn step-next" data-go="5">다음: 상세 분석 →</button></div>
+    </section>
 
+    <section class="step-sec" data-step="5">
+      <div class="step-head"><span class="step-no eyebrow">05 · Detailed Analysis</span><h2 class="step-title">상세 분석</h2><p class="step-desc">매출 변화를 단가와 부하이전으로 나눠 보고, 부하시간대별·시간대별 결과와 계산 근거(엑셀)를 확인합니다.</p></div>
+      <div class="region-empty-note" role="status"><b>육지 전기차 충전 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 사용량은 <b>육지 SMP</b>와 <b>육지 전기차 충전 시간대</b>(2026.4.16 개편)로 자동 계산됩니다. 제주 결과를 보려면 1단계에서 ‘분석 지역’을 ‘제주’로 바꾸세요. 요금 시간대와 요금표는 1단계에서 미리 확인할 수 있습니다.</span></div>
       <section class="table-grid">
         <article class="card">
           <h2>매출변동 요인분해</h2>
@@ -310,7 +345,6 @@
           </div>
         </article>
       </section>
-
       <section class="card">
         <div class="card-title-row">
           <h2>시간대별 상세 결과</h2>
@@ -320,11 +354,51 @@
           <table id="hourlyTable"></table>
         </div>
       </section>
+      <section class="panel-section note-box">
+        <h2>모델 기준</h2>
+        <ul>
+          <li>2025년 연간 시간대별 사용량을 2026년 현행 전기차 요금으로 재계산</li>
+          <li>요금제 구분: 자가소비용 저압·고압, 충전사업자용 저압·고압(선택Ⅰ~Ⅳ). 요금제별 사용량 확보 전에는 완속→저압, 급속→고압으로 보고 1단계의 임시 비율로 나눔</li>
+          <li>2025.1.27은 평일로 보정</li>
+          <li>부가가치세·전력산업기반기금·기후환경요금·연료비조정요금 제외</li>
+          <li>SMP 기반 구입비 영향: 시간대별 사용량 증감 × 2025년 해당 시각 <span class="smp-region">제주</span> SMP를 합산하여 산정</li>
+          <li>요금 시간대: 제주는 경부하 22~08시·중간부하 08~16시·최대부하 16~22시, 육지는 2026.4.16 개편 시간대(1단계 띠 참고). 토요일 최대부하는 중간부하, 일요일·공휴일은 전 시간 경부하</li>
+        </ul>
+      </section>
+      <div class="step-nav-bottom"><button type="button" class="secondary-btn step-prev" data-go="4">← 이전</button><button type="button" class="primary-btn step-next" data-go="6">자주 묻는 질문 보기 →</button></div>
+    </section>
+
+    <section class="step-sec" data-step="6">
+      <div class="step-head"><span class="step-no eyebrow">FAQ</span><h2 class="step-title">자주 묻는 질문</h2><p class="step-desc">처음 사용할 때 자주 생기는 궁금증을 모았습니다. 질문을 누르면 답이 펼쳐집니다.</p></div>
+      <section class="card faq-panel">
+        <div class="faq-group"><h3>데이터와 기준</h3>
+          <details class="faq-item"><summary>어떤 자료로 계산하나요?</summary><p>제주 전기차 충전기의 2025년 1년 치 시간별 충전량(완속 61.5GWh, 급속 19.7GWh)에 2026.4.16 시행 전기자동차 충전전력요금과 2025년 시간별 SMP를 곱해 계산합니다. 부가세·전력산업기반기금·기후환경요금·연료비조정요금은 넣지 않습니다.</p></details>
+          <details class="faq-item"><summary>요금제(자가소비용·충전사업자용, 저압·고압)별 사용량은 어디서 오나요?</summary><p>아직 요금제별 사용량이 없어, 완속을 저압, 급속을 고압으로 보고 1단계 ‘임시 데이터 배정’ 비율(기본 50%)로 자가소비용과 충전사업자용에 나눕니다. 두 비율을 0%로 하면 이전 버전처럼 완속은 자가소비용 저압, 급속은 자가소비용 고압으로만 계산됩니다. 레코드에 요금제 표시(segment)가 있는 자료가 들어오면 이 칸은 사라지고 실제 자료로 계산됩니다.</p></details>
+          <details class="faq-item"><summary>육지를 고르면 왜 결과가 안 나오나요?</summary><p>육지 충전 사용량이 아직 없기 때문입니다. 요금 시간대 띠와 요금표는 볼 수 있고, 육지 자료(region: inland)가 추가되면 육지 SMP와 2026.4.16 개편 시간대로 바로 계산됩니다.</p></details>
+          <details class="faq-item"><summary>제주와 육지의 시간대는 어떻게 다른가요?</summary><p>제주는 계절에 관계없이 22~08시 경부하, 08~16시 중간부하, 16~22시 최대부하입니다. 육지는 여름·봄가을 15~21시, 겨울 09~12시·16~19시가 최대부하입니다. 토요일 최대부하는 중간부하로, 일요일·공휴일은 전 시간 경부하로 계산합니다.</p></details>
+        </div>
+        <div class="faq-group"><h3>요금제 설계</h3>
+          <details class="faq-item"><summary>정률 할인과 고정 단가는 무엇이 다른가요?</summary><p>정률 할인은 할인시간의 현행 단가(계절·시간대별)에서 같은 비율만큼 깎고, 고정 단가는 할인시간에 계절과 관계없이 한 가지 단가를 매깁니다.</p></details>
+          <details class="faq-item"><summary>매출중립 버튼 두 개는 어떻게 다른가요?</summary><p>‘매출중립 근사단가 적용’은 할인 방식을 고정 단가로 바꾸고 매출 증감이 0에 가장 가까운 할인시간 단가(0.1원 단위)를 넣습니다. ‘매출중립 근사 조정률 적용’은 할인 방식은 그대로 두고 할인시간 외 단가 조정률(0.1% 단위)을 넣습니다.</p></details>
+          <details class="faq-item"><summary>계약전력 기본값은 어떻게 정해졌나요?</summary><p>각 요금제 사용량을 모두 더한 값의 연중 최대 1시간(동시 최대수요)입니다. 충전기별 계약전력을 모두 더한 실제 값보다 작으므로, 보고에 쓸 때는 1단계 요금 카드에 실제 계약전력 합계를 넣으세요.</p></details>
+          <details class="faq-item"><summary>선택Ⅰ~Ⅳ를 옮기면 기본요금도 바뀌나요?</summary><p>아니요. 기본요금 단가는 선택Ⅰ~Ⅳ가 같아(저압 2,390원/kW, 고압 2,580원/kW) 차이는 전력량요금에서만 생깁니다. 이동 후 최대부하→경부하 이전율을 넣으면 사용 시간 변화와 구입비 변화까지 반영됩니다.</p></details>
+          <details class="faq-item"><summary>수준 설계 표에는 신규 할인이 반영되나요?</summary><p>아니요. 수준 설계는 현행(2025년) 사용량에 현행 요금을 매긴 기준이며, 신규 할인과 부하이전은 반영하지 않습니다. 주말 할인과 현행요금 조정 설정은 따릅니다.</p></details>
+        </div>
+        <div class="faq-group"><h3>결과 읽기</h3>
+          <details class="faq-item"><summary>매출이 줄었는데 구입비는 왜 늘어나나요?</summary><p>2025년 제주 SMP는 10~16시 평균(약 111원/kWh)이 심야(약 94원/kWh)보다 높습니다. 심야 충전을 낮으로 옮기면 같은 양이라도 더 비싼 시간에 사게 되어 구입비가 늘어납니다.</p></details>
+          <details class="faq-item"><summary>‘기준매출 보전 필요 현행 평균단가’는 무엇인가요?</summary><p>새 할인을 그대로 두고 현행 요금표 전체를 같은 비율로 올려 매출을 현행 수준으로 되돌리려면 연평균 단가가 얼마가 되어야 하는지를 뜻합니다.</p></details>
+          <details class="faq-item"><summary>연중 최대 시간사용량은 왜 늘 수도 있나요?</summary><p>할인시간을 짧게 잡으면 그 시간에 충전이 몰려 새 피크가 생깁니다. 같은 날·같은 시각의 분석 대상 요금제 사용량을 모두 더해 가장 큰 1시간을 찾습니다.</p></details>
+          <details class="faq-item"><summary>엑셀은 어떻게 검증하나요?</summary><p>5단계 ‘엑셀 다운로드(수식 포함)’로 받은 파일의 ‘요약’ 시트에서 검산 줄이 0인지 확인하세요. 파란 글씨는 시뮬레이터 계산값, 검은 글씨는 엑셀 수식이며, ‘수준설계’ 시트는 계약전력·설계 단가를 바꾸면 엑셀 안에서 다시 계산됩니다.</p></details>
+        </div>
+      </section>
+
+      <div class="step-nav-bottom"><button type="button" class="secondary-btn step-prev" data-go="5">← 이전</button><span></span></div>
     </section>
   </main>
+  <div class="q-pop" id="qPop" role="tooltip" hidden></div>
 
   <footer class="footer">
-    <span>PRAS-EV v2.16 · GitHub Pages 정적 웹앱</span>
+    <span>PRAS-EV v2.17 · GitHub Pages 정적 웹앱</span>
     <span>전력량요금 매출 영향 검토용</span>
   </footer>
 </body>
