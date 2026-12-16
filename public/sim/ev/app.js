@@ -1,4 +1,4 @@
-/* PRAS-EV v2.16 — 전기차 요금설계 및 매출영향 분석 시뮬레이터
+/* PRAS-EV v2.17 — 전기차 요금설계 및 매출영향 분석 시뮬레이터
    - 전력량요금만 산정
    - 2025년 사용량 × 2026년 전기자동차 충전전력요금(전국 동일 단가)
    - 분석 지역: 제주 / 육지
@@ -172,6 +172,7 @@ function init() {
   populateSelects();
   rebuildRecords(true);
   bindEvents();
+  bindSteps();
   updateVisibility();
   update();
 }
@@ -1048,6 +1049,7 @@ function update() {
   renderTables(lastResult);
   renderLevel(lastResult.controls);
   renderOptions(lastResult.controls);
+  renderSummary(lastResult);
 }
 
 /* ===== 요금제 4구분 공통 ===== */
@@ -1330,6 +1332,73 @@ function renderOptions(controls) {
   }
   html += `<p class="option-note">한전 순영향 = 한전 매출 변화 − SMP 구입비 변화. 이전율이 0%이면 사용 시간이 바뀌지 않아 구입비 변화가 없고 순영향은 매출 변화와 같습니다. 기본요금 단가는 선택Ⅰ~Ⅳ가 같아(저압 2,390원/kW, 고압 2,580원/kW) 차이는 전력량요금에서만 생깁니다. 사용량은 ${REAL_SEGMENTS ? "요금제별 실제 자료" : "1단계 임시 배정 비율에 따른 값"}이며, 주말 할인·현행요금 조정 설정을 따릅니다.</p>`;
   $("optionResult").innerHTML = html;
+}
+
+/* ===== 단계형 화면(히트펌프 시뮬레이터와 같은 구조): 단계 이동·탭·도움말·요약줄 ===== */
+function showStep(n) {
+  document.querySelectorAll(".step-sec").forEach((s) => s.classList.toggle("active", Number(s.dataset.step) === n));
+  document.querySelectorAll("#stepNav .step-btn").forEach((b) => {
+    const k = Number(b.dataset.step);
+    b.classList.toggle("active", k === n);
+    b.classList.toggle("done", k < n && n <= 5 && k <= 5);
+    b.setAttribute("aria-current", k === n ? "step" : "false");
+  });
+  const nav = $("stepNav");
+  const ab = nav && nav.querySelector(".step-btn.active");
+  if (ab && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: ab.offsetLeft - nav.offsetLeft - 12, behavior: "smooth" });
+  if (nav) {
+    const y = nav.getBoundingClientRect().top + window.scrollY - ($("sumBar")?.offsetHeight || 0) - 8;
+    if (window.scrollY > y) window.scrollTo({ top: y, behavior: "smooth" });
+  }
+  // 숨겨진 상태에서 만든 그래프는 크기가 0이므로 보일 때 다시 맞춤
+  if (n === 4) setTimeout(() => { if (hourlyChart) hourlyChart.resize(); if (monthlyChart) monthlyChart.resize(); }, 30);
+}
+
+function showTab(name) {
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.dataset.pane === name));
+}
+
+function bindSteps() {
+  document.querySelectorAll("#stepNav .step-btn").forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.step))));
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.go))));
+  document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  const pop = $("qPop");
+  const close = () => { pop.hidden = true; document.querySelectorAll(".q[aria-expanded='true']").forEach((q) => q.setAttribute("aria-expanded", "false")); };
+  document.addEventListener("click", (e) => {
+    const q = e.target.closest(".q");
+    if (!q) { if (!e.target.closest("#qPop")) close(); return; }
+    e.preventDefault();
+    if (q.getAttribute("aria-expanded") === "true") { close(); return; }
+    close();
+    pop.textContent = q.dataset.tip || "";
+    pop.hidden = false;
+    const r = q.getBoundingClientRect();
+    const left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 12);
+    pop.style.left = `${Math.max(8, left)}px`;
+    pop.style.top = `${window.scrollY + r.bottom + 8}px`;
+    q.setAttribute("aria-expanded", "true");
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  const n = document.querySelectorAll(".faq-item").length;
+  if ($("faqCount")) $("faqCount").textContent = `FAQ ${n}개`;
+}
+
+function renderSummary(result) {
+  const c = result.controls;
+  const set = (id, txt, cls) => { const el = $(id); el.textContent = txt; el.className = "sk-v" + (cls ? " " + cls : ""); };
+  const net = result.revenueDelta - result.purchaseCostDelta;
+  set("sbRev", formatSignedWon(result.revenueDelta), result.revenueDelta >= 0 ? "good" : "bad");
+  set("sbSmp", formatSignedWon(result.purchaseCostDelta), result.purchaseCostDelta <= 0 ? "good" : "bad");
+  set("sbNet", formatSignedWon(net), net >= 0 ? "good" : "bad");
+  const dMax = result.annualMaxScenarioHourKwh - result.annualMaxCurrentHourKwh;
+  set("sbPeak", `${dMax >= 0 ? "+" : ""}${formatKwh(dMax)}`, dMax <= 0 ? "good" : "bad");
+  $("sbBasis").textContent = `${REGION_LABEL[c.region]} · ${FILTER_LABEL[c.filterType] || "전체"} · 할인 ${timeRangeText(c.discountStart, c.discountEnd)} ${pricingConditionLabel(c)} · 참여 ${Math.round(c.participation * 100)}%`;
+  $("sbNote").textContent = REAL_SEGMENTS ? "요금제별 실제 사용량" : "요금제별 사용량은 임시 배정";
+  const sh = SEG_KEYS.filter((k) => segMatches(k, c.filterType)).map((k) => Math.round(c.shift[k] * 100));
+  if ($("snShift")) $("snShift").textContent = sh.length ? `부하이전 ${Math.min(...sh)}~${Math.max(...sh)}%`.replace(/(\d+)~\1%/, "$1%") : "부하이전";
+  const pct = result.currentRevenue ? result.revenueDelta / result.currentRevenue * 100 : 0;
+  $("resultStory").innerHTML = `${REGION_LABEL[c.region]}의 ${FILTER_LABEL[c.filterType] || "전체"} 충전(연 ${formatKwh(result.currentKwh)})에 <b>${timeRangeText(c.discountStart, c.discountEnd)} ${pricingConditionLabel(c)}</b>을 적용하고 사용량의 ${Math.round(c.participation * 100)}%가 참여하면, 전력량요금 매출은 연 <b>${formatWon(result.currentRevenue)} → ${formatWon(result.scenarioRevenue)}</b>(${formatSignedWon(result.revenueDelta)}, ${formatSignedPct(pct)})으로 바뀝니다. 그중 단가·할인 효과가 ${formatSignedWon(result.priceEffect)}, 부하이전 효과가 ${formatSignedWon(result.shiftEffect)}입니다. 사용 시간이 바뀌어 SMP 기반 구입비는 ${formatSignedWon(result.purchaseCostDelta)} 변하므로 <b>한전 순영향은 ${formatSignedWon(net)}</b>이고, 연중 최대 시간사용량은 ${formatKwh(result.annualMaxCurrentHourKwh)}에서 ${formatKwh(result.annualMaxScenarioHourKwh)}로 바뀝니다.`;
 }
 
 /* ===== 분석 기준 밴드: 지역 안내 · 요금 카드 · 요금 시간대 띠 ===== */
