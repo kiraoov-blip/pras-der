@@ -533,6 +533,7 @@ function computeScenario(controls) {
     outside: { kwh: 0, revenue: 0, currentRevenue: 0 }
   };
 
+  const dayAggMap = new Map();
   for (const rec of records) {
     const tariffKey = getTariffKey(rec, controls);
     const partShare = controls.participation;
@@ -580,8 +581,10 @@ function computeScenario(controls) {
 
     const currentDayTotal = rec.hours.reduce((a, b) => a + b, 0);
     const scenarioDayTotal = totalAfter.reduce((a, b) => a + b, 0);
-    annualMaxCurrentHourKwh = Math.max(annualMaxCurrentHourKwh, ...rec.hours);
-    annualMaxScenarioHourKwh = Math.max(annualMaxScenarioHourKwh, ...totalAfter);
+    // 연중 최대 시간사용량은 같은 날·같은 시각의 선택 요금제 사용량을 모두 더한 뒤 최대값을 찾는다
+    let dayAgg = dayAggMap.get(rec.date_key);
+    if (!dayAgg) { dayAgg = { cur: new Array(24).fill(0), scn: new Array(24).fill(0) }; dayAggMap.set(rec.date_key, dayAgg); }
+    for (let h = 0; h < 24; h += 1) { dayAgg.cur[h] += Number(rec.hours[h] || 0); dayAgg.scn[h] += totalAfter[h]; }
     typeTotals[rec.segment].kwh += currentDayTotal;
     typeTotals[rec.segment].scenarioKwh += scenarioDayTotal;
     typeTotals[rec.segment].shifted += movedTotal;
@@ -656,6 +659,10 @@ function computeScenario(controls) {
     }
   }
 
+  for (const d of dayAggMap.values()) {
+    annualMaxCurrentHourKwh = Math.max(annualMaxCurrentHourKwh, ...d.cur);
+    annualMaxScenarioHourKwh = Math.max(annualMaxScenarioHourKwh, ...d.scn);
+  }
   const recordCount = records.length;
   const dayCount = Math.max(1, new Set(records.map((rec) => rec.date_key)).size);
   hourly.forEach((row) => {
