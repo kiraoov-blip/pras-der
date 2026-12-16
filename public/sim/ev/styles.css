@@ -476,3 +476,42 @@ body.region-empty .workspace,body.region-empty .rate-compare-box,body.region-emp
 .primary-btn.small{width:auto;margin:0;padding:8px 12px;font-size:12px}
 @media (max-width:1180px){.basis-row{grid-template-columns:1fr 1fr}.basis-foot{grid-template-columns:1fr}}
 @media (max-width:820px){.basis-row,.rate-cards{grid-template-columns:1fr}.ts-row{grid-template-columns:1fr}.ts-axis{margin-left:0}}
+
+/* ===== v2.16 요금제 4구분 · 임시 배정 · 수준 설계 · 선택요금 이동 ===== */
+.rate-cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rate-card .rc-sub{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:#334155;margin-top:6px}
+.rate-card .rc-sub input{width:110px;padding:5px 7px;font-size:13px;text-align:right}
+.rate-card .rc-sub b{font-variant-numeric:tabular-nums}
+.rate-card .rc-fixed{padding:9px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-size:14px}
+.rate-card .rc-empty{font-size:12px;color:#b45309;margin-top:4px}
+.badge.warn{background:#fef3c7;color:#92400e}
+.map-panel{margin-top:14px;border:1px dashed #f59e0b;border-radius:12px;padding:10px 14px;background:#fffdf5}
+.map-panel summary{cursor:pointer;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.map-panel .muted{font-size:12px;color:var(--muted)}
+.map-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px;align-items:start;margin-top:6px}
+.map-grid .number-unit input{max-width:120px}
+.map-note{font-size:12px;color:#78350f;line-height:1.55;padding-top:10px}
+.map-note code{background:#fef3c7;padding:0 4px;border-radius:4px}
+.level-card table input{width:92px;padding:5px 6px;font-size:12.5px;text-align:right}
+.level-card td,.option-card td{font-variant-numeric:tabular-nums}
+.level-card tr.total td{font-weight:800;background:#f8fafc}
+.level-foot,.option-note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55}
+.level-foot button{margin-right:8px}
+.option-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.option-controls .field{margin:0 0 6px}
+.option-controls .number-unit input{max-width:120px}
+.opt-block{margin-top:14px}
+.opt-block h3{font-size:14px;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.opt-matrix td.cur{background:#eef4ff;font-weight:700}
+.opt-matrix td.pos{color:var(--good)}.opt-matrix td.neg{color:var(--bad)}
+.opt-table td.pos{color:var(--good)}.opt-table td.neg{color:var(--bad)}
+.opt-table tr.sel td{background:#f0fdf4}
+@media (max-width:1180px){.map-grid{grid-template-columns:1fr 1fr}.map-note{grid-column:1/-1}}
+@media (max-width:820px){.rate-cards.four,.option-controls,.map-grid{grid-template-columns:1fr}}
+.option-controls .number-unit,.map-grid .number-unit{grid-template-columns:120px auto;justify-content:start}
+.level-card table{min-width:0;width:100%}
+.level-card td small{font-size:11.5px}
+.level-card td{vertical-align:middle;line-height:1.35}
+.level-card th,.level-card td{padding:8px 7px;font-size:12.5px}
+.level-card th{white-space:normal;line-height:1.3}
+.level-card table input{width:76px}

@@ -1,4 +1,4 @@
-/* PRAS-EV v2.15 — 전기차 요금설계 및 매출영향 분석 시뮬레이터
+/* PRAS-EV v2.16 — 전기차 요금설계 및 매출영향 분석 시뮬레이터
    - 전력량요금만 산정
    - 2025년 사용량 × 2026년 전기자동차 충전전력요금(전국 동일 단가)
    - 분석 지역: 제주 / 육지
@@ -10,6 +10,10 @@
    - SMP: 제주는 data/smp_jeju_2025.js, 육지는 data/smp_inland_2025.js
    - 사용량: data/ev_usage_2025.js의 records. region 값이 없으면 제주로 본다.
      육지 사용량은 같은 형식의 레코드에 region:"inland"를 붙여 추가하면 자동 계산된다.
+   - 요금제 4구분(v2.16): 자가소비용 저압·고압, 충전사업자용 저압·고압(선택Ⅰ~Ⅳ)
+     레코드에 segment("self_low"|"self_high"|"svc_low"|"svc_high")가 있으면 그대로 쓰고,
+     없으면(현재 완속·급속 합계 자료) 완속→저압, 급속→고압으로 보고 1단계 임시 비율로 자가소비용·충전사업자용에 나눈다.
+   - 기본요금(원/kW): 자가소비용·충전사업자용 저압 2,390, 고압 2,580(선택 간 동일)
 */
 
 const RATE_TABLES = {
@@ -116,6 +120,16 @@ const RATE_TABLES = {
 };
 
 const PERIOD_LABEL = { off: "경부하", mid: "중간부하", peak: "최대부하" };
+const BASIC_RATE = { low: 2390, high: 2580 }; // 원/kW·월, 2026.4.16 전기자동차 충전전력요금
+const SEGMENTS = {
+  self_low: { label: "자가소비용 · 저압", short: "자가 저압", group: "self", volt: "low", source: "slow" },
+  self_high: { label: "자가소비용 · 고압", short: "자가 고압", group: "self", volt: "high", source: "fast" },
+  svc_low: { label: "충전사업자용 · 저압", short: "사업자 저압", group: "svc", volt: "low", source: "slow" },
+  svc_high: { label: "충전사업자용 · 고압", short: "사업자 고압", group: "svc", volt: "high", source: "fast" }
+};
+const SEG_KEYS = Object.keys(SEGMENTS);
+const OPT_LABEL = { 1: "선택Ⅰ", 2: "선택Ⅱ", 3: "선택Ⅲ", 4: "선택Ⅳ(전체시간)" };
+const SHIFT_IDS = { self_low: "shiftSelfLow", self_high: "shiftSelfHigh", svc_low: "shiftSvcLow", svc_high: "shiftSvcHigh" };
 const REGION_LABEL = { jeju: "제주", inland: "육지" };
 const SEASON_LABEL = { summer: "여름(6~8월)", springfall: "봄·가을(3~5·9~10월)", winter: "겨울(11~2월)" };
 const P = ["off", "mid", "peak"];
@@ -129,7 +143,9 @@ const BANDS = {
     winter:     [0,0,0,0,0,0,0,0,1,2,2,2,1,1,1,1,2,2,2,1,1,1,0,0].map((v) => P[v])
   }
 };
-const TYPE_LABEL = { all: "전체", slow: "완속", fast: "급속" };
+const FILTER_LABEL = { all: "전체", self: "자가소비용 전체", svc: "충전사업자용 전체", self_low: "자가소비용 · 저압", self_high: "자가소비용 · 고압", svc_low: "충전사업자용 · 저압", svc_high: "충전사업자용 · 고압" };
+let REAL_SEGMENTS = false;
+let MAP_KEY = "";
 
 const $ = (id) => document.getElementById(id);
 let hourlyChart = null;
@@ -149,9 +165,12 @@ function init() {
     document.body.innerHTML = "<main class='card' style='margin:20px'>제주 SMP 데이터가 로드되지 않았습니다. data/smp_jeju_2025.js 파일을 확인하십시오.</main>";
     return;
   }
-  ALL_RECORDS = window.EV_USAGE_DATA.records.map((rec) => (rec.region === "inland" || rec.region === "jeju" ? rec : { ...rec, region: "jeju" }));
+  REAL_SEGMENTS = window.EV_USAGE_DATA.records.some((rec) => SEGMENTS[rec.segment]);
   buildSmpIndex();
+  buildRateCards();
+  buildLevelTable();
   populateSelects();
+  rebuildRecords(true);
   bindEvents();
   updateVisibility();
   update();
@@ -181,10 +200,7 @@ function populateSelects() {
   const tariffOptions = Object.entries(RATE_TABLES)
     .map(([key, item]) => `<option value="${key}">${item.label}</option>`)
     .join("");
-  $("slowTariff").innerHTML = tariffOptions;
-  $("fastTariff").innerHTML = tariffOptions;
-  $("slowTariff").value = "self_low";
-  $("fastTariff").value = "self_high";
+  void tariffOptions;
 
   let hourOptions = "";
   for (let h = 0; h <= 24; h += 1) {
@@ -202,8 +218,10 @@ const PAIRED_CONTROLS = [
   { rangeId: "discountPct", numberId: "discountPctNumber", digits: 1 },
   { rangeId: "nonDiscountAdj", numberId: "nonDiscountAdjNumber", digits: 1, dynamicMax: true },
   { rangeId: "participation", numberId: "participationNumber", digits: 0 },
-  { rangeId: "slowShiftPct", numberId: "slowShiftPctNumber", digits: 0 },
-  { rangeId: "fastShiftPct", numberId: "fastShiftPctNumber", digits: 0 }
+  { rangeId: "shiftSelfLow", numberId: "shiftSelfLowNumber", digits: 0 },
+  { rangeId: "shiftSelfHigh", numberId: "shiftSelfHighNumber", digits: 0 },
+  { rangeId: "shiftSvcLow", numberId: "shiftSvcLowNumber", digits: 0 },
+  { rangeId: "shiftSvcHigh", numberId: "shiftSvcHighNumber", digits: 0 }
 ];
 
 function bindEvents() {
@@ -314,8 +332,8 @@ function getControls(override = {}) {
   return {
     region: $("region").value === "inland" ? "inland" : "jeju",
     filterType: $("filterType").value,
-    slowTariff: $("slowTariff").value,
-    fastTariff: $("fastTariff").value,
+    svcLowOpt: Number($("svcLowOpt").value) || 1,
+    svcHighOpt: Number($("svcHighOpt").value) || 1,
     currentTariffAdjMode: $("currentTariffAdjMode").value,
     currentTariffAdjPct: Number($("currentTariffAdjPct").value),
     currentTariffAvgPrice: Number($("currentTariffAvgPrice").value),
@@ -328,8 +346,7 @@ function getControls(override = {}) {
     fixedPrice: Number($("fixedPrice").value),
     nonDiscountAdj: Number($("nonDiscountAdj").value),
     participation: Number($("participation").value) / 100,
-    slowShiftPct: Number($("slowShiftPct").value) / 100,
-    fastShiftPct: Number($("fastShiftPct").value) / 100,
+    shift: Object.fromEntries(SEG_KEYS.map((k) => [k, Number($(SHIFT_IDS[k]).value) / 100])),
     sourcePeriods: selectedPeriods,
     distributionMode: $("distributionMode").value,
     ...override
@@ -369,7 +386,7 @@ function weekendDiscountEligible(record, hour) {
 }
 
 function getTariffKey(record, controls) {
-  return record.charge_type === "slow" ? controls.slowTariff : controls.fastTariff;
+  return segTariffKey(record.segment, controls);
 }
 
 function baseRate(record, hour, tariffKey) {
@@ -387,8 +404,9 @@ function rawCurrentAnnualAverage(controls) {
   const cacheKey = [
     controls.region,
     controls.filterType,
-    controls.slowTariff,
-    controls.fastTariff,
+    controls.svcLowOpt,
+    controls.svcHighOpt,
+    MAP_KEY,
     controls.applyWeekendDiscount ? "1" : "0"
   ].join("|");
   if (rawCurrentAvgCache.has(cacheKey)) return rawCurrentAvgCache.get(cacheKey);
@@ -458,7 +476,7 @@ function newRate(record, hour, tariffKey, controls) {
 
 function selectRecords(controls) {
   const region = controls.region || "jeju";
-  return ALL_RECORDS.filter((rec) => rec.region === region && (controls.filterType === "all" || rec.charge_type === controls.filterType));
+  return ALL_RECORDS.filter((rec) => rec.region === region && segMatches(rec.segment, controls.filterType));
 }
 
 function regionRecordCount(region) {
@@ -490,7 +508,7 @@ function computeScenario(controls) {
   const monthly = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, currentRevenue: 0, scenarioRevenue: 0, currentKwh: 0, scenarioKwh: 0 }));
   const hourly = Array.from({ length: 24 }, (_, h) => ({ hour: h, currentKwh: 0, scenarioKwh: 0, currentRevenue: 0, scenarioRevenue: 0, currentSmpCost: 0, scenarioSmpCost: 0, smpPurchaseImpact: 0 }));
   const period = blankPeriodStats();
-  const typeTotals = { slow: { kwh: 0, scenarioKwh: 0, shifted: 0 }, fast: { kwh: 0, scenarioKwh: 0, shifted: 0 } };
+  const typeTotals = Object.fromEntries(SEG_KEYS.map((k) => [k, { kwh: 0, scenarioKwh: 0, shifted: 0 }]));
 
   let currentRevenue = 0;
   let noShiftRevenue = 0;
@@ -518,7 +536,7 @@ function computeScenario(controls) {
   for (const rec of records) {
     const tariffKey = getTariffKey(rec, controls);
     const partShare = controls.participation;
-    const shiftPct = rec.charge_type === "slow" ? controls.slowShiftPct : controls.fastShiftPct;
+    const shiftPct = controls.shift[rec.segment] || 0;
     const participant = rec.hours.map((kwh) => kwh * partShare);
     const nonParticipant = rec.hours.map((kwh) => kwh * (1 - partShare));
     const participantAfter = participant.slice();
@@ -564,9 +582,9 @@ function computeScenario(controls) {
     const scenarioDayTotal = totalAfter.reduce((a, b) => a + b, 0);
     annualMaxCurrentHourKwh = Math.max(annualMaxCurrentHourKwh, ...rec.hours);
     annualMaxScenarioHourKwh = Math.max(annualMaxScenarioHourKwh, ...totalAfter);
-    typeTotals[rec.charge_type].kwh += currentDayTotal;
-    typeTotals[rec.charge_type].scenarioKwh += scenarioDayTotal;
-    typeTotals[rec.charge_type].shifted += movedTotal;
+    typeTotals[rec.segment].kwh += currentDayTotal;
+    typeTotals[rec.segment].scenarioKwh += scenarioDayTotal;
+    typeTotals[rec.segment].shifted += movedTotal;
     currentKwh += currentDayTotal;
     scenarioKwh += scenarioDayTotal;
     shiftedKwh += movedTotal;
@@ -639,7 +657,7 @@ function computeScenario(controls) {
   }
 
   const recordCount = records.length;
-  const dayCount = controls.filterType === "all" ? Math.max(1, recordCount / 2) : Math.max(1, recordCount);
+  const dayCount = Math.max(1, new Set(records.map((rec) => rec.date_key)).size);
   hourly.forEach((row) => {
     row.avgCurrentKwh = row.currentKwh / dayCount;
     row.avgScenarioKwh = row.scenarioKwh / dayCount;
@@ -871,14 +889,11 @@ function selectedTariffRangeText(controls) {
     if (Math.abs(scale - 1) < 0.0000001) return `${prefix} ${range.label} ${original}`;
     return `${prefix} ${range.label} ${original} → 조정 후 ${number(range.min * scale, 1)}~${number(range.max * scale, 1)}원/kWh`;
   };
-  if (controls.filterType === "all" || controls.filterType === "slow") {
-    const range = tariffRateRange(controls.slowTariff);
-    if (range) items.push(rangeText("완속", range));
-  }
-  if (controls.filterType === "all" || controls.filterType === "fast") {
-    const range = tariffRateRange(controls.fastTariff);
-    if (range) items.push(rangeText("급속", range));
-  }
+  SEG_KEYS.forEach((seg) => {
+    if (!segMatches(seg, controls.filterType)) return;
+    const range = tariffRateRange(segTariffKey(seg, controls));
+    if (range) items.push(rangeText(SEGMENTS[seg].short, range));
+  });
   return items.join(" · ");
 }
 
@@ -1001,6 +1016,7 @@ function applyRevenueNeutralFixedPrice() {
 }
 
 function update() {
+  rebuildRecords();
   let controls = getControls();
   renderBasis(controls);
   if (document.body.classList.contains("region-empty")) {
@@ -1023,6 +1039,290 @@ function update() {
   renderNeutralSummary(lastResult);
   renderCharts(lastResult);
   renderTables(lastResult);
+  renderLevel(lastResult.controls);
+  renderOptions(lastResult.controls);
+}
+
+/* ===== 요금제 4구분 공통 ===== */
+function segTariffKey(seg, controls) {
+  if (seg === "self_low") return "self_low";
+  if (seg === "self_high") return "self_high";
+  if (seg === "svc_low") return `service_low_${controls.svcLowOpt || 1}`;
+  return `service_high_${controls.svcHighOpt || 1}`;
+}
+
+function segMatches(seg, filter) {
+  if (!filter || filter === "all") return true;
+  if (filter === "self" || filter === "svc") return SEGMENTS[seg] && SEGMENTS[seg].group === filter;
+  return seg === filter;
+}
+
+function basicRateOf(seg) {
+  return BASIC_RATE[SEGMENTS[seg].volt];
+}
+
+function mapShares() {
+  const v = (id) => Math.min(100, Math.max(0, Number($(id).value) || 0)) / 100;
+  return { slow: v("mapSlowSvc"), fast: v("mapFastSvc") };
+}
+
+// 요금제별 레코드 만들기: 실제 segment 자료가 있으면 그대로, 없으면 완속→저압·급속→고압을 임시 비율로 나눔
+function rebuildRecords(force = false) {
+  const m = mapShares();
+  const key = REAL_SEGMENTS ? "real" : `${m.slow}|${m.fast}`;
+  if (!force && key === MAP_KEY) return false;
+  MAP_KEY = key;
+  const base = window.EV_USAGE_DATA.records.map((rec) => (rec.region === "inland" || rec.region === "jeju" ? rec : { ...rec, region: "jeju" }));
+  if (REAL_SEGMENTS) {
+    ALL_RECORDS = base.filter((rec) => SEGMENTS[rec.segment]);
+  } else {
+    const out = [];
+    for (const rec of base) {
+      const src = rec.charge_type === "fast" ? "fast" : "slow";
+      const share = m[src];
+      const parts = src === "slow" ? [["self_low", 1 - share], ["svc_low", share]] : [["self_high", 1 - share], ["svc_high", share]];
+      for (const [seg, w] of parts) {
+        if (w <= 0) continue;
+        out.push({ ...rec, segment: seg, hours: rec.hours.map((v) => Number(v || 0) * w) });
+      }
+    }
+    ALL_RECORDS = out;
+  }
+  rawCurrentAvgCache.clear();
+  SEG_EST_CACHE.clear();
+  const panel = $("mapPanel");
+  if (panel) panel.classList.toggle("is-hidden", REAL_SEGMENTS);
+  return true;
+}
+
+const SEG_EST_CACHE = new Map();
+// 요금제별 연간 사용량과 연중 최대 시간사용량(kWh/h = 평균 kW) — 계약전력 기본값으로 씀
+function segmentEstimates(region) {
+  const ck = region + "|" + MAP_KEY;
+  if (SEG_EST_CACHE.has(ck)) return SEG_EST_CACHE.get(ck);
+  const out = Object.fromEntries(SEG_KEYS.map((k) => [k, { kwh: 0, maxKw: 0 }]));
+  const byDay = new Map();
+  for (const rec of ALL_RECORDS) {
+    if (rec.region !== region) continue;
+    const dk = rec.segment + "|" + rec.date_key;
+    let arr = byDay.get(dk);
+    if (!arr) { arr = new Array(24).fill(0); byDay.set(dk, arr); }
+    for (let h = 0; h < 24; h += 1) arr[h] += Number(rec.hours[h] || 0);
+  }
+  for (const [dk, arr] of byDay) {
+    const seg = dk.split("|")[0];
+    out[seg].kwh += arr.reduce((a, b) => a + b, 0);
+    out[seg].maxKw = Math.max(out[seg].maxKw, ...arr);
+  }
+  SEG_EST_CACHE.set(ck, out);
+  return out;
+}
+
+function syncContractDefault(seg, kw) {
+  const el = $("kw_" + seg);
+  if (!el) return;
+  const v = Math.round(kw);
+  el.placeholder = String(v);
+  if (el.dataset.user !== "1") el.value = v > 0 ? String(v) : "";
+}
+
+function contractKw(seg) {
+  const el = $("kw_" + seg);
+  const v = Number(el && el.value);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+function buildRateCards() {
+  const optSel = (id) => `<select id="${id}">${[1, 2, 3, 4].map((o) => `<option value="${o}">${OPT_LABEL[o]}</option>`).join("")}</select>`;
+  $("rateCards").innerHTML = SEG_KEYS.map((seg) => {
+    const g = SEGMENTS[seg];
+    const sel = g.group === "svc" ? optSel(seg === "svc_low" ? "svcLowOpt" : "svcHighOpt") : `<div class="rc-fixed">${g.volt === "low" ? "자가소비용 저압(단일 요금)" : "자가소비용 고압(단일 요금)"}</div>`;
+    return `<article class="rate-card" id="card_${seg}">
+      <div class="rate-card-head"><label>${g.label}</label><span class="badge base">비교 기준(현행)</span></div>
+      ${sel}
+      <div class="rc-sub"><span>기본요금 <b>${number(basicRateOf(seg), 0)}</b>원/kW</span>
+        <label>계약전력 <input type="number" id="kw_${seg}" min="0" step="1" /> kW</label>
+        <span class="muted" id="use_${seg}"></span></div>
+      <div class="rate-table" id="rt_${seg}"></div>
+    </article>`;
+  }).join("");
+  SEG_KEYS.forEach((seg) => {
+    const el = $("kw_" + seg);
+    el.addEventListener("input", () => { el.dataset.user = el.value === "" ? "0" : "1"; });
+  });
+}
+
+/* ===== 요금제별 기본요금·전력량요금 수준 설계 ===== */
+function buildLevelTable() {
+  const head = ["요금제", "사용량 · 계약전력", "현행 기본 / 전력량", "현행 합계 · 평균단가", "설계 기본요금 단가(원/kW)", "설계 전력량요금 조정률(%)", "설계 합계 · 증감", "설계 평균단가 · 기본요금 비중", ""];
+  const row = (id, label, inputs) => `<tr id="${id}"${id === "lv_total" ? ' class="total"' : ""}>
+    <td data-label="요금제">${label}<br><small class="lv-tariff muted"></small></td>
+    <td data-label="사용량 · 계약전력"><span class="lv-kwh"></span><br><small class="lv-kw muted"></small></td>
+    <td data-label="현행 기본 / 전력량"><span class="lv-b0"></span><br><small class="lv-e0 muted"></small></td>
+    <td data-label="현행 합계 · 평균단가"><b class="lv-t0"></b><br><small class="lv-u0 muted"></small></td>
+    ${inputs}
+    <td data-label="설계 합계 · 증감"><b class="lv-t1"></b><br><small class="lv-d"></small></td>
+    <td data-label="설계 평균단가 · 기본요금 비중"><span class="lv-u1"></span><br><small class="lv-share muted"></small></td>`;
+  $("levelTable").innerHTML = `<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${SEG_KEYS.map((seg) => row(`lv_${seg}`, SEGMENTS[seg].label,
+    `<td data-label="설계 기본요금 단가"><input type="number" id="lvb_${seg}" min="0" step="10" value="${basicRateOf(seg)}" /></td>
+     <td data-label="설계 전력량요금 조정률"><input type="number" id="lve_${seg}" step="0.01" value="0.00" /></td>`) + `<td><button type="button" class="secondary-btn small" data-neutral="${seg}">매출중립</button></td></tr>`).join("")}
+    ${row("lv_total", "합계", "<td></td><td></td>")}<td></td></tr></tbody>`;
+  $("levelFoot").innerHTML = `<button type="button" class="secondary-btn small" id="lvNeutralAll">전체 매출중립(전력량요금 조정률 자동)</button><button type="button" class="secondary-btn small" id="lvReset">현행으로 되돌리기</button>
+    <span>‘매출중립’은 설계 기본요금 단가를 그대로 두고, 그 요금제의 기본요금+전력량요금 합계가 현행과 같아지도록 전력량요금 조정률을 계산해 넣습니다. 계약전력은 1단계 요금 카드의 값이며, 기본값은 각 요금제 사용량의 연중 최대 시간사용량(동시 최대수요)이어서 실제 계약전력 합계보다 작을 수 있습니다. 사용량은 현행(2025년) 그대로이며 신규 할인·부하이전은 반영하지 않습니다.</span>`;
+  $("levelTable").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-neutral]");
+    if (!b) return;
+    levelNeutral(b.dataset.neutral);
+    update();
+  });
+  $("lvNeutralAll").addEventListener("click", () => { SEG_KEYS.forEach(levelNeutral); update(); });
+  $("lvReset").addEventListener("click", () => { SEG_KEYS.forEach((seg) => { $("lvb_" + seg).value = String(basicRateOf(seg)); $("lve_" + seg).value = "0.00"; }); update(); });
+}
+
+function levelNeutral(seg) {
+  const L = lastLevel && lastLevel.rows[seg];
+  if (!L || L.e0 <= 0) return;
+  const adj = ((L.t0 - L.b1) / L.e0 - 1) * 100;
+  $("lve_" + seg).value = (Math.round(adj * 100) / 100).toFixed(2);
+}
+
+let lastLevel = null;
+function computeLevel(controls) {
+  const region = controls.region;
+  const rows = {};
+  for (const seg of SEG_KEYS) rows[seg] = { kwh: 0, e0: 0 };
+  const scaleCtl = { ...controls, currentTariffScale: controls.currentTariffScale ?? 1 };
+  for (const rec of ALL_RECORDS) {
+    if (rec.region !== region) continue;
+    const key = segTariffKey(rec.segment, controls);
+    const r = rows[rec.segment];
+    for (let h = 0; h < 24; h += 1) {
+      const u = Number(rec.hours[h] || 0);
+      r.kwh += u;
+      r.e0 += u * currentRate(rec, h, key, scaleCtl);
+    }
+  }
+  const tot = { kwh: 0, kw: 0, b0: 0, e0: 0, t0: 0, b1: 0, e1: 0, t1: 0 };
+  for (const seg of SEG_KEYS) {
+    const r = rows[seg];
+    r.kw = contractKw(seg);
+    r.rate0 = basicRateOf(seg);
+    r.rate1 = Math.max(0, Number($("lvb_" + seg).value) || 0);
+    r.adj = Number($("lve_" + seg).value) || 0;
+    r.b0 = r.rate0 * r.kw * 12;
+    r.b1 = r.rate1 * r.kw * 12;
+    r.t0 = r.b0 + r.e0;
+    r.e1 = r.e0 * (1 + r.adj / 100);
+    r.t1 = r.b1 + r.e1;
+    r.tariff = RATE_TABLES[segTariffKey(seg, controls)].label.replace("충전서비스 제공사업자용 · ", "");
+    for (const k of Object.keys(tot)) tot[k] += r[k] || 0;
+  }
+  lastLevel = { rows, tot };
+  return lastLevel;
+}
+
+function renderLevel(controls) {
+  const L = computeLevel(controls);
+  const fill = (tr, r) => {
+    const q = (c) => tr.querySelector("." + c);
+    if (q("lv-tariff")) q("lv-tariff").textContent = r.tariff || "";
+    q("lv-kwh").textContent = formatKwh(r.kwh);
+    q("lv-kw").textContent = `계약 ${number(r.kw, 0)}kW`;
+    q("lv-b0").textContent = `기본 ${formatWon(r.b0)}`;
+    q("lv-e0").textContent = `전력량 ${formatWon(r.e0)}`;
+    q("lv-t0").textContent = formatWon(r.t0);
+    q("lv-u0").textContent = r.kwh > 0 ? `${number(r.t0 / r.kwh, 1)}원/kWh` : "–";
+    q("lv-t1").textContent = formatWon(r.t1);
+    const d = r.t1 - r.t0;
+    q("lv-d").textContent = formatSignedWon(d);
+    q("lv-d").style.color = Math.abs(d) < 1 ? "" : d > 0 ? "var(--good)" : "var(--bad)";
+    q("lv-u1").textContent = r.kwh > 0 ? `${number(r.t1 / r.kwh, 1)}원/kWh` : "–";
+    q("lv-share").textContent = r.t1 > 0 ? `기본요금 ${number(r.b1 / r.t1 * 100, 1)}%` : "–";
+  };
+  SEG_KEYS.forEach((seg) => fill($("lv_" + seg), L.rows[seg]));
+  fill($("lv_total"), L.tot);
+}
+
+/* ===== 충전사업자용 선택요금 이동 분석 ===== */
+// usage: 해당 요금제 레코드 묶음. opt 요금으로 계산, shiftPct>0이면 그 요금의 최대부하 사용량 일부를 같은 날 경부하로 옮김
+function evalOption(recs, volt, opt, controls, shiftPct) {
+  const key = `service_${volt}_${opt}`;
+  let rev = 0, smpCost = 0, kwh = 0;
+  for (const rec of recs) {
+    let hrs = rec.hours.map((v) => Number(v || 0));
+    if (shiftPct > 0 && opt !== 4) {
+      const per = hrs.map((_, h) => billingPeriod(rec, h));
+      let moved = 0;
+      hrs = hrs.map((v, h) => { if (per[h] === "peak") { const m = v * shiftPct; moved += m; return v - m; } return v; });
+      if (moved > 0) {
+        const offH = per.map((p, h) => (p === "off" ? h : -1)).filter((h) => h >= 0);
+        const w = offH.map((h) => rec.hours[h] || 0), ws = w.reduce((a, b) => a + b, 0);
+        offH.forEach((h, i) => { hrs[h] += moved * (ws > 0 ? w[i] / ws : 1 / offH.length); });
+      }
+    }
+    for (let h = 0; h < 24; h += 1) {
+      const u = hrs[h];
+      kwh += u;
+      rev += u * currentRate(rec, h, key, controls);
+      const p = smpRate(rec.region, rec.date_key, h);
+      if (p != null) smpCost += u * p;
+    }
+  }
+  return { rev, smpCost, kwh };
+}
+
+let lastOption = null;
+function computeOptions(controls) {
+  const shiftPct = Math.min(80, Math.max(0, Number($("optShiftPct").value) || 0)) / 100;
+  const move = Math.min(100, Math.max(0, Number($("optMovePct").value) || 0)) / 100;
+  const out = { shiftPct, move, seg: {} };
+  for (const seg of ["svc_low", "svc_high"]) {
+    const volt = SEGMENTS[seg].volt;
+    const recs = ALL_RECORDS.filter((r) => r.region === controls.region && r.segment === seg);
+    const cur = seg === "svc_low" ? controls.svcLowOpt : controls.svcHighOpt;
+    const kw = contractKw(seg);
+    const basic = basicRateOf(seg) * kw * 12;
+    const stay = {}, moved = {};
+    for (const o of [1, 2, 3, 4]) { stay[o] = evalOption(recs, volt, o, controls, 0); moved[o] = shiftPct > 0 ? evalOption(recs, volt, o, controls, shiftPct) : stay[o]; }
+    // from i to j: 이동 고객분(move)만 j 요금·이전 반영, 나머지는 i 그대로
+    const cell = (i, j) => {
+      if (i === j) return { dRev: 0, dSmp: 0, save: 0, net: 0 };
+      const dRev = (moved[j].rev - stay[i].rev) * move;
+      const dSmp = (moved[j].smpCost - stay[i].smpCost) * move;
+      return { dRev, dSmp, save: -dRev, net: dRev - dSmp };
+    };
+    out.seg[seg] = { cur, kw, basic, stay, moved, cell, kwh: stay[1].kwh, has: recs.length > 0 };
+  }
+  lastOption = out;
+  return out;
+}
+
+function renderOptions(controls) {
+  const O = computeOptions(controls);
+  const signCls = (v) => (Math.abs(v) < 0.5 ? "" : v > 0 ? "pos" : "neg");
+  let html = "";
+  for (const seg of ["svc_low", "svc_high"]) {
+    const S = O.seg[seg];
+    if (!S.has) { html += `<div class="opt-block"><h3>${SEGMENTS[seg].label}</h3><p class="option-note">이 요금제의 사용량이 없습니다.</p></div>`; continue; }
+    const rows = [1, 2, 3, 4].map((j) => {
+      const c = S.cell(S.cur, j);
+      const bill = S.basic + (S.cur === j ? S.stay[j].rev : S.stay[S.cur].rev + c.dRev);
+      return `<tr class="${j === S.cur ? "sel" : ""}"><td data-label="이동 후">${OPT_LABEL[j]}${j === S.cur ? " (현재)" : ""}</td>
+        <td data-label="사업자 연 요금">${formatWon(bill)}</td>
+        <td data-label="사업자 요금 절감" class="${signCls(c.save)}">${formatSignedWon(c.save)}</td>
+        <td data-label="한전 매출 변화" class="${signCls(c.dRev)}">${formatSignedWon(c.dRev)}</td>
+        <td data-label="SMP 구입비 변화">${formatSignedWon(c.dSmp)}</td>
+        <td data-label="한전 순영향" class="${signCls(c.net)}">${formatSignedWon(c.net)}</td>
+        <td data-label="평균 전력량요금">${number(S.moved[j].rev / Math.max(1, S.moved[j].kwh), 1)}원</td></tr>`;
+    }).join("");
+    const mx = `<table class="opt-matrix"><thead><tr><th>현재 \\ 이동 후</th>${[1, 2, 3, 4].map((j) => `<th>${OPT_LABEL[j]}</th>`).join("")}</tr></thead><tbody>${[1, 2, 3, 4].map((i) => `<tr><td data-label="현재">${OPT_LABEL[i]}</td>${[1, 2, 3, 4].map((j) => { const c = S.cell(i, j); return `<td class="${i === j ? "cur" : signCls(c.save)}" data-label="${OPT_LABEL[j]}">${i === j ? "–" : formatSignedWon(c.save)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+    html += `<div class="opt-block"><h3>${SEGMENTS[seg].label} <span class="badge base">현재 ${OPT_LABEL[S.cur]}</span> <span class="muted" style="font-weight:500;font-size:12px">연 ${formatKwh(S.kwh)} · 계약전력 ${number(S.kw, 0)}kW · 기본요금 연 ${formatWon(S.basic)}(선택 간 동일)</span></h3>
+      <div class="table-wrap"><table class="opt-table"><thead><tr><th>이동 후 요금</th><th>사업자 연 요금(기본+전력량)</th><th>사업자 요금 절감</th><th>한전 매출 변화</th><th>SMP 구입비 변화</th><th>한전 순영향</th><th>평균 전력량요금(원/kWh)</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="option-note">선택요금 간 이동 시 충전사업자 요금 절감액 (행: 현재 선택, 열: 이동 후 선택, +는 사업자 절감·한전 매출 감소)</p>
+      <div class="table-wrap">${mx}</div></div>`;
+  }
+  html += `<p class="option-note">한전 순영향 = 한전 매출 변화 − SMP 구입비 변화. 이전율이 0%이면 사용 시간이 바뀌지 않아 구입비 변화가 없고 순영향은 매출 변화와 같습니다. 기본요금 단가는 선택Ⅰ~Ⅳ가 같아(저압 2,390원/kW, 고압 2,580원/kW) 차이는 전력량요금에서만 생깁니다. 사용량은 ${REAL_SEGMENTS ? "요금제별 실제 자료" : "1단계 임시 배정 비율에 따른 값"}이며, 주말 할인·현행요금 조정 설정을 따릅니다.</p>`;
+  $("optionResult").innerHTML = html;
 }
 
 /* ===== 분석 기준 밴드: 지역 안내 · 요금 카드 · 요금 시간대 띠 ===== */
@@ -1031,7 +1331,7 @@ function renderBasis(controls) {
   const count = regionRecordCount(region);
   const empty = count === 0;
   document.body.classList.toggle("region-empty", empty);
-  const days = count ? Math.round(count / 2) : 0;
+  const days = count ? new Set(ALL_RECORDS.filter((r) => r.region === region).map((r) => r.date_key)).size : 0;
   $("regionHint").textContent = region === "inland"
     ? (empty ? "육지 충전 사용량 미확보 · 육지 SMP · 육지 시간대(2026.4.16 개편)" : `육지 충전 사용량 ${number(days, 0)}일 · 육지 SMP · 육지 시간대`)
     : `제주 충전 사용량 ${number(days, 0)}일 · 제주 SMP · 제주 시간대`;
@@ -1043,11 +1343,13 @@ function renderBasis(controls) {
     : controls.currentTariffAdjMode === "avg" && !empty
       ? (() => { const a = rawCurrentAnnualAverage(controls); return a > 0 ? Number(controls.currentTariffAvgPrice || 0) / a : 1; })()
       : 1;
-  const card = (kind) => {
-    const key = kind === "slow" ? controls.slowTariff : controls.fastTariff;
-    const used = controls.filterType === "all" || controls.filterType === kind;
-    $(kind + "Card").classList.toggle("is-muted", !used);
-    const badge = $(kind + "Card").querySelector(".badge");
+  const est = segmentEstimates(region);
+  SEG_KEYS.forEach((seg) => {
+    const key = segTariffKey(seg, controls);
+    const used = segMatches(seg, controls.filterType);
+    const card = $("card_" + seg);
+    card.classList.toggle("is-muted", !used);
+    const badge = card.querySelector(".badge");
     badge.className = "badge " + (used ? "base" : "off");
     badge.textContent = used ? "비교 기준(현행)" : "분석 제외";
     const t = RATE_TABLES[key];
@@ -1055,10 +1357,11 @@ function renderBasis(controls) {
     for (const sKey of ["summer", "springfall", "winter"]) {
       h += `<div class="s">${SEASON_LABEL[sKey].split("(")[0]}</div>` + P.map((p) => `<div class="${p === "peak" ? "pk" : p === "off" ? "off" : ""}">${number(t.season[sKey][p] * scale, 1)}</div>`).join("");
     }
-    $(kind + "RateTable").innerHTML = h + (Math.abs(scale - 1) > 1e-9 ? `<div class="s" style="grid-column:1/-1;text-align:left;font-weight:500;color:#64748b">현행요금 조정(×${number(scale, 3)}) 반영 단가 · 원/kWh</div>` : `<div class="s" style="grid-column:1/-1;text-align:left;font-weight:500;color:#64748b">원/kWh · 부가세·기금·기후환경·연료비조정 제외</div>`);
-  };
-  card("slow");
-  card("fast");
+    $("rt_" + seg).innerHTML = h + `<div class="s" style="grid-column:1/-1;text-align:left;font-weight:500;color:#64748b">${Math.abs(scale - 1) > 1e-9 ? `전력량요금은 현행요금 조정(×${number(scale, 3)}) 반영 · ` : ""}원/kWh · 부가세·기금·기후환경·연료비조정 제외</div>`;
+    const e = est[seg];
+    syncContractDefault(seg, e.maxKw);
+    $("use_" + seg).textContent = e.kwh > 0 ? `연 ${formatKwh(e.kwh)} · 연중 최대 ${number(e.maxKw, 0)}kW${REAL_SEGMENTS ? "" : " (임시 배정)"}` : "사용량 없음";
+  });
 
   const bar = (cells) => `<div class="ts-bar">${cells.join("")}</div>`;
   let html = `<div class="ts-head"><b>요금 시간대 · ${REGION_LABEL[region]} ${region === "inland" ? "(2026.4.16 개편, 평일)" : "(제주 전기차 시간대, 평일)"}</b><span>비교 기준 = 현행 요금 시간대 · 시나리오 = 2단계 신규 할인시간</span></div>`;
@@ -1177,7 +1480,7 @@ function renderKpis(result) {
     recoveryCard,
     { label: "매출 증감", value: `${result.revenueDelta >= 0 ? "+" : ""}${formatWon(result.revenueDelta)}`, sub: `${formatSignedPct(revenuePct)} · 현행 대비`, cls: `delta ${deltaClass}` },
     { label: "할인 적용 사용량", value: formatKwh(result.discountKwh), sub: `${timeRangeText(result.controls.discountStart, result.controls.discountEnd)} 참여고객 기준` },
-    { label: "부하 이전량", value: formatKwh(result.shiftedKwh), sub: `완속 ${Math.round(result.controls.slowShiftPct*100)}% · 급속 ${Math.round(result.controls.fastShiftPct*100)}%` },
+    { label: "부하 이전량", value: formatKwh(result.shiftedKwh), sub: SEG_KEYS.filter((k) => segMatches(k, result.controls.filterType)).map((k) => `${SEGMENTS[k].short} ${Math.round(result.controls.shift[k] * 100)}%`).join(" · ") },
     { label: "최대부하 시간대 변화", value: `${result.peakDelta >= 0 ? "+" : ""}${formatKwh(result.peakDelta)}`, sub: `${formatSignedPct(peakPct)} · 경부하화 기준 반영`, cls: `delta ${result.peakDelta <= 0 ? "positive" : "negative"}` },
     { label: "할인시간대 부하 변화", value: `${result.targetWindowDelta >= 0 ? "+" : ""}${formatKwh(result.targetWindowDelta)}`, sub: `${formatSignedPct(targetPct)} · ${timeRangeText(result.controls.discountStart, result.controls.discountEnd)}` },
     { label: "연중 최대 시간사용량 변화", value: `${formatKwh(result.annualMaxScenarioHourKwh - result.annualMaxCurrentHourKwh)}`, sub: `현행 ${formatKwh(result.annualMaxCurrentHourKwh)} → 변경 ${formatKwh(result.annualMaxScenarioHourKwh)}` }
@@ -1424,8 +1727,8 @@ function buildXlsx(result) {
   const inputs = [
     ["분석 지역", REGION_LABEL[c.region]],
     ["분석 대상", sel("filterType")],
-    ["완속 현행 요금", RATE_TABLES[c.slowTariff].label],
-    ["급속 현행 요금", RATE_TABLES[c.fastTariff].label],
+    ...SEG_KEYS.map((k) => [`${SEGMENTS[k].label} 현행 요금`, RATE_TABLES[segTariffKey(k, c)].label]),
+    ["요금제별 사용량", REAL_SEGMENTS ? "요금제별 실제 자료" : `임시 배정(완속 중 충전사업자용 ${Math.round(mapShares().slow * 100)}%, 급속 중 충전사업자용 ${Math.round(mapShares().fast * 100)}%)`],
     ["현행요금 조정 방식", sel("currentTariffAdjMode")],
     ["현행요금 조정 배율(×)", { v: c.currentTariffScale, s: 9 }],
     ["현행 연평균 단가(원기준, 원/kWh)", { v: c.currentTariffOriginalAvg, s: 4 }],
@@ -1437,8 +1740,7 @@ function buildXlsx(result) {
     ["고정 단가(원/kWh)", { v: c.fixedPrice, s: 4 }],
     ["할인시간 외 단가 조정률(%)", { v: c.nonDiscountAdj, s: 4 }],
     ["요금제 참여율", { v: c.participation, s: 3 }],
-    ["완속 이전율", { v: c.slowShiftPct, s: 3 }],
-    ["급속 이전율", { v: c.fastShiftPct, s: 3 }],
+    ...SEG_KEYS.map((k) => [`${SEGMENTS[k].label} 이전율`, { v: c.shift[k], s: 3 }]),
     ["이전 원천 시간대", c.sourcePeriods.map((p) => PERIOD_LABEL[p]).join("·") || "없음"],
     ["할인시간 내 배분 방식", sel("distributionMode")],
     ["분석 일수(평균부하 산정)", { v: result.dayCount, s: 2 }],
@@ -1496,7 +1798,7 @@ function buildXlsx(result) {
   // 요금표
   const tr = [[T("적용 요금표(2026.4.16 전기자동차 충전전력요금, 원/kWh)", 7)], ["조정 후 단가 = 원단가 × 현행요금 조정 배율(조건 시트)"], ["구분", "요금제", "계절", "시간대", "원단가", "조정 후 단가"].map(H)];
   let tri = 4;
-  [["완속", c.slowTariff], ["급속", c.fastTariff]].forEach(([kind, key]) => {
+  SEG_KEYS.map((k) => [SEGMENTS[k].label, segTariffKey(k, c)]).forEach(([kind, key]) => {
     for (const sKey of ["summer", "springfall", "winter"]) for (const p of P) {
       tr.push([kind, RATE_TABLES[key].label, SEASON_LABEL[sKey], PERIOD_LABEL[p], { v: RATE_TABLES[key].season[sKey][p], s: 4 }, F(`E${tri}*${SCALE}`, RATE_TABLES[key].season[sKey][p] * c.currentTariffScale, 4)]);
       tri += 1;
@@ -1523,13 +1825,45 @@ function buildXlsx(result) {
     ["변경 연평균 단가(원/kWh)", F(`IFERROR(B5/${HS}!C${RT},0)`, null, 4), "변경 매출 ÷ 변경 사용량"]
   ];
 
+  // 수준 설계
+  const L = computeLevel(c);
+  const lv = [[T("요금제별 기본요금·전력량요금 수준 설계(현행 사용량 기준)", 7)], ["파란 글씨(계약전력·설계 단가·조정률)를 바꾸면 수식으로 다시 계산됩니다. 기본요금 = 단가 × 계약전력 × 12"],
+    ["요금제", "현행 요금", "사용량(kWh)", "계약전력(kW)", "현행 기본요금 단가", "현행 기본요금", "현행 전력량요금", "현행 합계", "현행 평균단가", "설계 기본요금 단가", "설계 전력량요금 조정률", "설계 기본요금", "설계 전력량요금", "설계 합계", "증감", "설계 평균단가", "기본요금 비중"].map(H)];
+  SEG_KEYS.forEach((k, i) => {
+    const r = L.rows[k], n = 4 + i;
+    lv.push([SEGMENTS[k].label, r.tariff, { v: r.kwh, s: 10 }, { v: r.kw, s: 10 }, { v: r.rate0, s: 2 }, F(`E${n}*D${n}*12`, r.b0, 2), { v: r.e0, s: 10 }, F(`F${n}+G${n}`, r.t0, 2), F(`IFERROR(H${n}/C${n},0)`, null, 4),
+      { v: r.rate1, s: 10 }, { v: r.adj / 100, s: 11 }, F(`J${n}*D${n}*12`, r.b1, 2), F(`G${n}*(1+K${n})`, r.e1, 2), F(`L${n}+M${n}`, r.t1, 2), F(`N${n}-H${n}`, r.t1 - r.t0, 2), F(`IFERROR(N${n}/C${n},0)`, null, 4), F(`IFERROR(L${n}/N${n},0)`, null, 3)]);
+  });
+  lv.push([{ v: "합계", s: 1 }, "", F("SUM(C4:C7)", null, 5), F("SUM(D4:D7)", null, 5), "", F("SUM(F4:F7)", null, 5), F("SUM(G4:G7)", null, 5), F("SUM(H4:H7)", null, 5), F("IFERROR(H8/C8,0)", null, 4), "", "", F("SUM(L4:L7)", null, 5), F("SUM(M4:M7)", null, 5), F("SUM(N4:N7)", null, 5), F("N8-H8", null, 5), F("IFERROR(N8/C8,0)", null, 4), F("IFERROR(L8/N8,0)", null, 8)]);
+  lv.push([]); lv.push(["매출중립 전력량요금 조정률 = (현행 합계 − 설계 기본요금) ÷ 현행 전력량요금 − 1"]);
+  SEG_KEYS.forEach((k, i) => { const n = 4 + i; lv.push([`${SEGMENTS[k].label} 매출중립 조정률`, F(`IFERROR((H${n}-L${n})/G${n}-1,0)`, null, 3)]); });
+
+  // 선택요금 이동
+  const O = computeOptions(c);
+  const op = [[T("충전사업자용 선택요금 이동 분석", 7)], [`이동 고객 비율 ${Math.round(O.move * 100)}% · 이동 후 최대부하→경부하 이전율 ${Math.round(O.shiftPct * 100)}% · 기본요금은 선택 간 동일`],
+    ["요금제", "현재 선택", "이동 후 선택", "현재 전력량요금", "이동 후 전력량요금(이동분 반영)", "한전 매출 변화", "사업자 요금 절감", "SMP 구입비 변화", "한전 순영향"].map(H)];
+  let on = 4;
+  ["svc_low", "svc_high"].forEach((k) => {
+    const S = O.seg[k];
+    if (!S.has) return;
+    [1, 2, 3, 4].forEach((j) => {
+      const cc = S.cell(S.cur, j);
+      op.push([SEGMENTS[k].label, OPT_LABEL[S.cur], OPT_LABEL[j], { v: S.stay[S.cur].rev, s: 10 }, { v: S.stay[S.cur].rev + cc.dRev, s: 10 }, F(`E${on}-D${on}`, cc.dRev, 2), F(`-F${on}`, cc.save, 2), { v: cc.dSmp, s: 10 }, F(`F${on}-H${on}`, cc.net, 2)]);
+      on += 1;
+    });
+  });
+  op.push([]); op.push(["선택요금별 연 전력량요금(이동·이전 없음, 원)"]);
+  ["svc_low", "svc_high"].forEach((k) => { const S = O.seg[k]; if (!S.has) return; op.push([SEGMENTS[k].label, ...[1, 2, 3, 4].map((o) => `${OPT_LABEL[o]}`)]); op.push(["", ...[1, 2, 3, 4].map((o) => ({ v: S.stay[o].rev, s: 10 }))]); });
+
   const sheets = [
     { name: "요약", rows: sm, cols: [30, 20, 52] },
     { name: "조건", rows: condRows, cols: [34, 60] },
     { name: "시간대별", rows: hr, cols: [14, 15, 15, 14, 13, 13, 15, 15, 14, 12, 12, 15, 15, 14, 12], freeze: 3 },
     { name: "부하시간대별", rows: pr, cols: [12, 15, 15, 14, 10, 15, 15, 14, 12, 12], freeze: 3 },
     { name: "월별", rows: mr, cols: [8, 15, 15, 15, 15, 14, 10], freeze: 3 },
-    { name: "요금표", rows: tr, cols: [8, 36, 20, 10, 10, 12], freeze: 3 }
+    { name: "요금표", rows: tr, cols: [20, 36, 20, 10, 10, 12], freeze: 3 },
+    { name: "수준설계", rows: lv, cols: [20, 20, 14, 12, 12, 15, 15, 15, 10, 12, 12, 15, 15, 15, 14, 10, 10], freeze: 3 },
+    { name: "선택요금이동", rows: op, cols: [20, 16, 16, 18, 20, 15, 15, 15, 15], freeze: 3 }
   ];
   return XLSXW.build(sheets, {});
 }

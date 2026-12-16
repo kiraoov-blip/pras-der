@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PRAS - EV</title>
-  <link rel="stylesheet" href="styles.css?v=20261216-region1" />
+  <link rel="stylesheet" href="styles.css?v=20261216-seg1" />
   <!-- Chart.js 4.4.8을 저장소에 내장(vendor/): 외부 서버가 막힌 사내망에서도 그래프가 그려지도록 -->
   <script src="vendor/chart.umd.min.js" defer></script>
   <script src="data/ev_usage_2025.js" defer></script>
@@ -36,8 +36,12 @@
           <span>분석 대상</span>
           <select id="filterType">
             <option value="all">전체</option>
-            <option value="slow">완속 50kW 미만</option>
-            <option value="fast">급속 50kW 이상</option>
+            <option value="self">자가소비용 전체</option>
+            <option value="svc">충전사업자용 전체</option>
+            <option value="self_low">자가소비용 · 저압</option>
+            <option value="self_high">자가소비용 · 고압</option>
+            <option value="svc_low">충전사업자용 · 저압</option>
+            <option value="svc_high">충전사업자용 · 고압</option>
           </select>
         </label>
         <div class="field adj-field">
@@ -68,18 +72,19 @@
           </label>
         </div>
       </div>
-      <div class="rate-cards">
-        <article class="rate-card" id="slowCard">
-          <div class="rate-card-head"><label for="slowTariff">완속 현행 요금</label><span class="badge base">비교 기준</span></div>
-          <select id="slowTariff"></select>
-          <div class="rate-table" id="slowRateTable"></div>
-        </article>
-        <article class="rate-card" id="fastCard">
-          <div class="rate-card-head"><label for="fastTariff">급속 현행 요금</label><span class="badge base">비교 기준</span></div>
-          <select id="fastTariff"></select>
-          <div class="rate-table" id="fastRateTable"></div>
-        </article>
-      </div>
+      <div class="rate-cards four" id="rateCards"></div>
+      <details class="map-panel" id="mapPanel" open>
+        <summary><b>임시 데이터 배정</b> <span class="badge warn">요금제별 사용량 확보 전</span> <span class="muted" id="mapStatus">지금 자료는 완속·급속 합계뿐이어서, 아래 비율로 네 요금제에 나눠 계산합니다.</span></summary>
+        <div class="map-grid">
+          <label class="field"><span>완속(50kW 미만) → 저압 중 충전사업자용 비중</span>
+            <div class="number-unit"><input type="number" id="mapSlowSvc" min="0" max="100" step="1" value="50" /><span>%</span></div>
+            <small class="field-help">나머지는 자가소비용 저압</small></label>
+          <label class="field"><span>급속(50kW 이상) → 고압 중 충전사업자용 비중</span>
+            <div class="number-unit"><input type="number" id="mapFastSvc" min="0" max="100" step="1" value="50" /><span>%</span></div>
+            <small class="field-help">나머지는 자가소비용 고압</small></label>
+          <div class="map-note">임시 가정: 완속은 저압, 급속은 고압 요금제로 보고, 각 사용량을 같은 시간 패턴 그대로 비율만큼 나눕니다. 요금제별 실제 사용량(레코드에 <code>segment</code> 표시)이 들어오면 이 칸은 자동으로 사라지고 실제 자료로 계산됩니다.</div>
+        </div>
+      </details>
       <div class="basis-foot">
         <div id="currentTariffSummary" class="current-rate-summary"></div>
         <div class="inline-checks">
@@ -169,21 +174,41 @@
           <label><input type="checkbox" class="sourcePeriod" value="peak" checked /> 최대부하</label>
         </div>
         <label class="field synced-field">
-          <span>완속 이전율</span>
+          <span>자가소비용 저압 이전율</span>
           <div class="range-number-row">
-            <input type="range" id="slowShiftPct" min="0" max="80" step="1" value="50" data-paired="true" aria-label="완속 이전율 슬라이드" />
+            <input type="range" id="shiftSelfLow" min="0" max="80" step="1" value="50" data-paired="true" aria-label="자가소비용 저압 이전율 슬라이드" />
             <div class="number-unit">
-              <input type="number" id="slowShiftPctNumber" min="0" max="80" step="1" value="50" data-paired="true" aria-label="완속 이전율 직접 입력" />
+              <input type="number" id="shiftSelfLowNumber" min="0" max="80" step="1" value="50" data-paired="true" aria-label="자가소비용 저압 이전율 직접 입력" />
               <span>%</span>
             </div>
           </div>
         </label>
         <label class="field synced-field">
-          <span>급속 이전율</span>
+          <span>자가소비용 고압 이전율</span>
           <div class="range-number-row">
-            <input type="range" id="fastShiftPct" min="0" max="80" step="1" value="30" data-paired="true" aria-label="급속 이전율 슬라이드" />
+            <input type="range" id="shiftSelfHigh" min="0" max="80" step="1" value="30" data-paired="true" aria-label="자가소비용 고압 이전율 슬라이드" />
             <div class="number-unit">
-              <input type="number" id="fastShiftPctNumber" min="0" max="80" step="1" value="30" data-paired="true" aria-label="급속 이전율 직접 입력" />
+              <input type="number" id="shiftSelfHighNumber" min="0" max="80" step="1" value="30" data-paired="true" aria-label="자가소비용 고압 이전율 직접 입력" />
+              <span>%</span>
+            </div>
+          </div>
+        </label>
+        <label class="field synced-field">
+          <span>충전사업자용 저압 이전율</span>
+          <div class="range-number-row">
+            <input type="range" id="shiftSvcLow" min="0" max="80" step="1" value="50" data-paired="true" aria-label="충전사업자용 저압 이전율 슬라이드" />
+            <div class="number-unit">
+              <input type="number" id="shiftSvcLowNumber" min="0" max="80" step="1" value="50" data-paired="true" aria-label="충전사업자용 저압 이전율 직접 입력" />
+              <span>%</span>
+            </div>
+          </div>
+        </label>
+        <label class="field synced-field">
+          <span>충전사업자용 고압 이전율</span>
+          <div class="range-number-row">
+            <input type="range" id="shiftSvcHigh" min="0" max="80" step="1" value="30" data-paired="true" aria-label="충전사업자용 고압 이전율 슬라이드" />
+            <div class="number-unit">
+              <input type="number" id="shiftSvcHighNumber" min="0" max="80" step="1" value="30" data-paired="true" aria-label="충전사업자용 고압 이전율 직접 입력" />
               <span>%</span>
             </div>
           </div>
@@ -201,6 +226,7 @@
         <h2>모델 기준</h2>
         <ul>
           <li>2025년 연간 시간대별 사용량을 2026년 현행 전기차 요금으로 재계산</li>
+          <li>요금제 구분: 자가소비용 저압·고압, 충전사업자용 저압·고압(선택Ⅰ~Ⅳ). 요금제별 사용량 확보 전에는 완속→저압, 급속→고압으로 보고 1단계의 임시 비율로 나눔</li>
           <li>2025.1.27은 평일로 보정</li>
           <li>부가가치세·전력산업기반기금·기후환경요금·연료비조정요금 제외</li>
           <li>SMP 기반 구입비 영향: 시간대별 사용량 증감 × 2025년 해당 시각 <span class="smp-region">제주</span> SMP를 합산하여 산정</li>
@@ -226,6 +252,31 @@
           <span class="muted">현재 참여율·부하이전·주말할인 조건을 그대로 반영</span>
         </div>
         <div class="neutral-grid" id="neutralGrid"></div>
+      </section>
+
+      <section class="card level-card" id="levelCard" aria-label="요금제별 기본요금·전력량요금 수준 설계">
+        <div class="card-title-row">
+          <h2>요금제별 기본요금·전력량요금 수준 설계</h2>
+          <span class="muted">현행 사용량 기준(신규 할인·부하이전 미반영) · 기본요금 = 단가 × 계약전력 × 12개월</span>
+        </div>
+        <div class="table-wrap"><table id="levelTable"></table></div>
+        <div class="level-foot" id="levelFoot"></div>
+      </section>
+
+      <section class="card option-card" id="optionCard" aria-label="충전사업자용 선택요금 이동 분석">
+        <div class="card-title-row">
+          <h2>충전사업자용 선택요금 이동 분석</h2>
+          <span class="muted">같은 사용량을 다른 선택요금으로 계산 · 기본요금은 선택 간 동일</span>
+        </div>
+        <div class="option-controls">
+          <label class="field"><span>이동 후 최대부하 → 경부하 이전율</span>
+            <div class="number-unit"><input type="number" id="optShiftPct" min="0" max="80" step="1" value="0" /><span>%</span></div>
+            <small class="field-help">선택요금을 바꾼 뒤 그 요금의 최대부하 사용량 일부를 같은 날 경부하로 옮긴다고 가정(전체시간 요금은 이전 없음)</small></label>
+          <label class="field"><span>이동하는 고객 비율</span>
+            <div class="number-unit"><input type="number" id="optMovePct" min="0" max="100" step="1" value="100" /><span>%</span></div>
+            <small class="field-help">해당 요금제 사용량 중 다른 선택요금으로 옮기는 비율</small></label>
+        </div>
+        <div id="optionResult"></div>
       </section>
 
       <section class="chart-grid">
@@ -273,7 +324,7 @@
   </main>
 
   <footer class="footer">
-    <span>PRAS-EV v2.15 · GitHub Pages 정적 웹앱</span>
+    <span>PRAS-EV v2.16 · GitHub Pages 정적 웹앱</span>
     <span>전력량요금 매출 영향 검토용</span>
   </footer>
 </body>
