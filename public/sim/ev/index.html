@@ -4,11 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PRAS - EV</title>
-  <link rel="stylesheet" href="styles.css?v=20261105-unify1" />
+  <link rel="stylesheet" href="styles.css?v=20261216-region1" />
   <!-- Chart.js 4.4.8을 저장소에 내장(vendor/): 외부 서버가 막힌 사내망에서도 그래프가 그려지도록 -->
   <script src="vendor/chart.umd.min.js" defer></script>
   <script src="data/ev_usage_2025.js" defer></script>
   <script src="data/smp_jeju_2025.js" defer></script>
+  <script src="data/smp_inland_2025.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -20,9 +21,17 @@
   </header>
 
   <main class="layout">
-    <aside class="control-panel" aria-label="시나리오 설정">
-      <section class="panel-section">
-        <h2>1. 분석 기준</h2>
+  <section class="card basis-band" aria-label="분석 기준">
+      <div class="card-title-row"><h2>1. 분석 기준</h2><span class="muted" id="basisHint">제주 · 2025년 충전 사용량 · 2026년 전기자동차 충전전력요금</span></div>
+      <div class="basis-row">
+        <label class="field region-field">
+          <span>분석 지역</span>
+          <select id="region">
+            <option value="jeju" selected>제주</option>
+            <option value="inland">육지</option>
+          </select>
+          <small class="field-help" id="regionHint">제주 충전 사용량 · 제주 SMP · 제주 시간대</small>
+        </label>
         <label class="field">
           <span>분석 대상</span>
           <select id="filterType">
@@ -31,45 +40,59 @@
             <option value="fast">급속 50kW 이상</option>
           </select>
         </label>
-        <label class="field">
-          <span>완속 현행 요금</span>
-          <select id="slowTariff"></select>
-        </label>
-        <label class="field">
-          <span>급속 현행 요금</span>
-          <select id="fastTariff"></select>
-        </label>
-        <label class="field">
-          <span>현행요금 조정 방식</span>
-          <select id="currentTariffAdjMode">
-            <option value="none">조정 없음</option>
-            <option value="pct">요금표 일괄 조정률(%)</option>
-            <option value="avg">연평균 단가 직접 입력</option>
-          </select>
-        </label>
-        <label class="field synced-field is-hidden" id="currentTariffAdjPctWrap">
-          <span>현행요금 조정률</span>
-          <div class="range-number-row">
-            <input type="range" id="currentTariffAdjPct" min="-100" max="200" step="0.1" value="0.0" data-paired="true" aria-label="현행요금 조정률 슬라이드" />
-            <div class="number-unit">
-              <input type="number" id="currentTariffAdjPctNumber" min="-100" step="0.1" value="0.0" data-paired="true" aria-label="현행요금 조정률 직접 입력" />
-              <span>%</span>
+        <div class="field adj-field">
+          <label class="field" style="margin:0">
+            <span>현행요금 조정 방식</span>
+            <select id="currentTariffAdjMode">
+              <option value="none">조정 없음</option>
+              <option value="pct">요금표 일괄 조정률(%)</option>
+              <option value="avg">연평균 단가 직접 입력</option>
+            </select>
+          </label>
+          <label class="field synced-field is-hidden" id="currentTariffAdjPctWrap">
+            <span>현행요금 조정률</span>
+            <div class="range-number-row">
+              <input type="range" id="currentTariffAdjPct" min="-100" max="200" step="0.1" value="0.0" data-paired="true" aria-label="현행요금 조정률 슬라이드" />
+              <div class="number-unit">
+                <input type="number" id="currentTariffAdjPctNumber" min="-100" step="0.1" value="0.0" data-paired="true" aria-label="현행요금 조정률 직접 입력" />
+                <span>%</span>
+              </div>
             </div>
-          </div>
-          <small class="field-help">직접 입력값에 따라 슬라이더 상한 자동 확장</small>
-        </label>
-        <label class="field with-output is-hidden" id="currentTariffAvgPriceWrap">
-          <span>조정 후 현행 연평균 단가</span>
-          <input type="number" id="currentTariffAvgPrice" min="0" step="0.1" value="0.0" />
-          <output>원/kWh</output>
-          <small class="field-help full-span">기존 TOU 시간대별 상대구조를 유지하면서 전체 단가를 비례 조정</small>
-        </label>
+            <small class="field-help">직접 입력값에 따라 슬라이더 상한 자동 확장</small>
+          </label>
+          <label class="field with-output is-hidden" id="currentTariffAvgPriceWrap">
+            <span>조정 후 현행 연평균 단가</span>
+            <input type="number" id="currentTariffAvgPrice" min="0" step="0.1" value="0.0" />
+            <output>원/kWh</output>
+            <small class="field-help full-span">기존 TOU 시간대별 상대구조를 유지하면서 전체 단가를 비례 조정</small>
+          </label>
+        </div>
+      </div>
+      <div class="rate-cards">
+        <article class="rate-card" id="slowCard">
+          <div class="rate-card-head"><label for="slowTariff">완속 현행 요금</label><span class="badge base">비교 기준</span></div>
+          <select id="slowTariff"></select>
+          <div class="rate-table" id="slowRateTable"></div>
+        </article>
+        <article class="rate-card" id="fastCard">
+          <div class="rate-card-head"><label for="fastTariff">급속 현행 요금</label><span class="badge base">비교 기준</span></div>
+          <select id="fastTariff"></select>
+          <div class="rate-table" id="fastRateTable"></div>
+        </article>
+      </div>
+      <div class="basis-foot">
         <div id="currentTariffSummary" class="current-rate-summary"></div>
         <div class="inline-checks">
-          <label><input type="checkbox" id="applyWeekendDiscount" checked /> 봄·가을 주말 11~14시 50% 할인 반영</label>
+          <label><input type="checkbox" id="applyWeekendDiscount" checked /> 봄·가을 주말·공휴일 11~14시 50% 할인 반영</label>
           <label><input type="checkbox" id="allowStacking" checked /> 신규 할인과 기존 주말할인 중복 허용</label>
         </div>
-      </section>
+      </div>
+      <div class="tou-strips" id="touStrips" aria-label="요금 시간대"></div>
+    </section>
+
+    <div class="region-empty-note" role="status"><b>육지 전기차 충전 사용량 데이터가 아직 확보되지 않아 결과를 보여줄 수 없습니다.</b><span>데이터가 추가되면 육지 사용량은 <b>육지 SMP</b>와 <b>육지 전기차 충전 시간대</b>(2026.4.16 개편)로 자동 계산됩니다. 제주 결과를 보려면 위 ‘분석 지역’을 ‘제주’로 바꾸세요. 요금 시간대와 요금표는 위에서 미리 확인할 수 있습니다.</span></div>
+
+    <aside class="control-panel" aria-label="시나리오 설정">
 
       <section class="panel-section">
         <h2>2. 신규 할인요금</h2>
@@ -180,7 +203,8 @@
           <li>2025년 연간 시간대별 사용량을 2026년 현행 전기차 요금으로 재계산</li>
           <li>2025.1.27은 평일로 보정</li>
           <li>부가가치세·전력산업기반기금·기후환경요금·연료비조정요금 제외</li>
-          <li>SMP 기반 구입비 영향: 시간대별 사용량 증감 × 2025년 해당 시각 제주 SMP를 합산하여 산정</li>
+          <li>SMP 기반 구입비 영향: 시간대별 사용량 증감 × 2025년 해당 시각 <span class="smp-region">제주</span> SMP를 합산하여 산정</li>
+          <li>요금 시간대: 제주는 경부하 22~08시·중간부하 08~16시·최대부하 16~22시, 육지는 2026.4.16 개편 시간대(위 띠 참고). 토요일 최대부하는 중간부하, 일요일·공휴일은 전 시간 경부하</li>
         </ul>
       </section>
     </aside>
@@ -191,7 +215,7 @@
       <section class="card smp-card" aria-label="SMP 기반 구입비 영향">
         <div class="card-title-row">
           <h2>SMP 기반 구입비 영향</h2>
-          <span class="muted">2025년 제주 시간대별 SMP 고정 · 시간대별 사용량 증감 × 해당 시각 SMP로 직접 산정</span>
+          <span class="muted">2025년 <span class="smp-region">제주</span> 시간대별 SMP 고정 · 시간대별 사용량 증감 × 해당 시각 SMP로 직접 산정</span>
         </div>
         <div class="smp-grid" id="smpGrid"></div>
       </section>
@@ -239,7 +263,7 @@
       <section class="card">
         <div class="card-title-row">
           <h2>시간대별 상세 결과</h2>
-          <button id="downloadCsv" type="button" class="secondary-btn small">CSV 다운로드</button>
+          <div class="dl-btns"><button id="downloadXlsx" type="button" class="primary-btn small">⬇ 엑셀 다운로드(수식 포함)</button><button id="downloadCsv" type="button" class="secondary-btn small">CSV</button></div>
         </div>
         <div class="table-wrap tall">
           <table id="hourlyTable"></table>
@@ -249,7 +273,7 @@
   </main>
 
   <footer class="footer">
-    <span>PRAS-EV v2.14 · GitHub Pages 정적 웹앱</span>
+    <span>PRAS-EV v2.15 · GitHub Pages 정적 웹앱</span>
     <span>전력량요금 매출 영향 검토용</span>
   </footer>
 </body>
