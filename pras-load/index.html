@@ -339,6 +339,7 @@ footer{background:#123214;color:#cfdfc6}
 .ws-kpi .kpi .s{margin:0;font-size:12px;color:#676c77;line-height:1.45;word-break:keep-all}
 .loading{padding:60px 20px;text-align:center;color:#6b7686}
 .two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.two-col>*{min-width:0}
+#s-peak .two-col table{min-width:0}#s-peak .tbl th{white-space:normal;word-break:keep-all;vertical-align:bottom}#pkBandTable td small{white-space:nowrap}
 @media (max-width:980px){.two-col{grid-template-columns:1fr}}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
 .kv b{color:#173f19}
@@ -588,6 +589,7 @@ details.adv[open]>summary{margin-bottom:6px}
           <button type="button" class="subtab" data-sub="s-trend">사용량 변화 (연도·지역·업종)</button>
           <button type="button" class="subtab" data-sub="s-reform">요금 개편 진단</button>
           <button type="button" class="subtab" data-sub="s-cost">원가 신호</button>
+          <button type="button" class="subtab" data-sub="s-peak">피크 기여·시간대 설계</button>
           <button type="button" class="subtab" data-sub="s-ami">AMI 보급·자료 신뢰도</button>
         </div>
         <section class="sec" id="s-diag">
@@ -637,6 +639,56 @@ details.adv[open]>summary{margin-bottom:6px}
               <div><h3 class="sub-h">계통 상위 100시간의 시각 분포</h3><div class="lg" id="topLegend"></div><div class="chart" id="topChart"></div><p class="mini-note">한 해 8,760시간 중 수요가 가장 높았던 100시간(약 1%)이 하루 중 몇 시에 몰렸는지 센 것입니다. 이 100시간은 여름 평일 오후·저녁과 겨울 오전·저녁의 냉난방 수요 정점에서 나옵니다. 밤·새벽(21시~이튿날 8시)은 1년 중 가장 높았던 때도 100번째 시간보다 8~16% 낮아(2016~2025) 한 번도 들지 못하므로 0입니다. 시장수요 = 태양광(PPA·자가용) 차감 후 한전이 사서 공급해야 하는 수요. 총수요 = 실제 소비.</p></div>
               <div><h3 class="sub-h">계약종별 부하가중 SMP ÷ 계통가중 SMP</h3><div class="chart" id="clsSmpChart"></div><p class="mini-note">1보다 크면 SMP가 비싼 시간에 더 많이 쓰는 계약종. 2016~2025 시간별 정확 계산(육지 SMP). 피크는 2016년부터 KPX 실측.</p></div>
             </div>
+          </div>
+        </section>
+        <section class="sec" id="s-peak" hidden>
+          <div class="sec-h">
+            <div><p class="eyebrow">진단 · Peak responsibility</p><h2>③ 피크 기여와 시간대 설비비 배분</h2><p class="desc">시장수요 피크가 언제·누구 때문에 생기는지 보고, 그 피크 발생 비중으로 시간대별 설비비를 다시 나눠 봅니다. 「전력 소비패턴 분석 보고서」 1·2번 항목(시간대 요금 차등폭 개선, 피크 기여 원가 신호 강화)의 근거와 개선안 설계용입니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="pkWhen">발생 시기 <small>CSV</small></button><button class="btn" type="button" data-csv="pkCls">피크 기여 <small>CSV</small></button><button class="btn" type="button" data-csv="pdDesign">설비비 배분 <small>CSV</small></button></div>
+          </div>
+          <div class="sec-b">
+            <div id="pkFindings"></div>
+            <div class="grid-in wide" style="margin:6px 0 12px">
+              <div class="field"><label for="pkN">피크 기준</label><select id="pkN"><option value="100m" selected>시장수요(태양광 차감) 상위 100시간 · 기본</option><option value="300m">시장수요(태양광 차감) 상위 300시간</option><option value="100">총수요 상위 100시간</option><option value="300">총수요 상위 300시간</option></select><span class="hint">시장수요 = 한전이 사서 공급해야 하는 수요(PPA·자가용 태양광 차감)</span></div>
+              <div class="field"><label for="pkYear">기준 연도</label><select id="pkYear"></select><span class="hint">2026년은 자료가 있는 날까지</span></div>
+              <div class="field"><label for="pkCmp">비교 연도</label><select id="pkCmp"></select></div>
+            </div>
+            <h3 class="sub-h">1. 피크는 언제 생기나 — 상위 시간의 발생 시기 (%)</h3>
+            <div class="tbl-scroll" id="pkWhenTable"></div>
+            <p class="mini-note">상위 N시간 중 해당 월·시각에 든 시간의 비중. 시각은 시작 기준(17시 = 17~18시). 계통부하 실측(KPX) 시간값으로 연도마다 직접 셌습니다.</p>
+            <div class="two-col" style="margin-top:16px">
+              <div><h3 class="sub-h">월 × 시각 분포 — <span id="pkHeatLab"></span></h3><div class="chart" id="pkHeat"></div><p class="mini-note">칸 색이 진할수록 그 월·시각에 상위 시간이 많이 몰린 것(시간 수).</p></div>
+              <div><h3 class="sub-h">요금 시간대로 본 피크 발생 비중 (2026 개편 시간대, %)</h3><div class="tbl-scroll" id="pkBandTable"></div><p class="mini-note">상위 시간을 현행(2026.4.16) 계절·시간대 구분에 넣어 센 비중. 토요일 최대부하 → 중간부하, 일요일·공휴일 → 경부하 규칙 적용. 아래 설비비 배분 설계의 '피크 발생 비중'이 이 값입니다.</p></div>
+            </div>
+            <h3 class="sub-h" style="margin-top:20px">2. 누가 피크를 만드나 — 계약종별 피크 기여</h3>
+            <div class="two-col">
+              <div><div class="tbl-scroll" id="pkClsTable"></div><p class="mini-note">사용량 비중 = 판매량(월보 기준으로 보정한 시간별 자료) 비중, 피크 시간 부하 비중 = 상위 N시간 동안 쓴 양의 비중. 배율이 1보다 크면 쓰는 양에 비해 피크를 더 많이 만든 것. 피크÷연평균 = 피크 시간 평균 부하 ÷ 연평균 부하.</p></div>
+              <div><div class="lg" id="pkTrendLegend"></div><div class="chart" id="pkTrendChart"></div><p class="mini-note">피크 기여 배율(피크 부하 비중 ÷ 사용량 비중)의 연도별 추이.</p></div>
+            </div>
+            <h3 class="sub-h" style="margin-top:20px">3. 저녁 사용과 부하율 — 계약종별 추이</h3>
+            <div class="grid-in wide" style="margin:0 0 10px"><div class="field"><label for="pkEvCls">계약종</label><select id="pkEvCls"></select></div></div>
+            <div class="two-col">
+              <div><div class="lg" id="pkEvLegend"></div><div class="chart" id="pkEvChart"></div></div>
+              <div><div class="tbl-scroll" id="pkEvTable"></div><p class="mini-note">저녁 비중 = 평일 18~21시 사용량 ÷ 평일 사용량(계절 평균). 부하율 = 연평균 부하 ÷ 연최대 부하. 부하율이 낮을수록 같은 전력량에 더 많은 설비가 필요합니다.</p></div>
+            </div>
+
+            <h3 class="sub-h" style="margin-top:26px">4. 시간대 설비비 배분 설계 — 구입비는 SMP로, 설비비는 피크 발생 비중으로</h3>
+            <p class="mini-note" style="margin:0 0 8px">현행 시간대 단가를 ① 구입비(그 시간대의 SMP)와 ② 나머지(설비비 몫)로 나누고, 설비비 몫을 피크 발생 비중에 맞춰 다시 나눕니다. 같은 사용 패턴에서 전력량요금 수입은 현행과 같게 맞춥니다(수입 중립).</p>
+            <div class="grid-in wide" style="margin:6px 0 10px">
+              <div class="field"><label for="pdCls">요금</label><select id="pdCls"><option value="산업용(을)" selected>산업용(을)</option><option value="일반용(을)">일반용(을)</option><option value="교육용(을)">교육용(을)</option></select></div>
+              <div class="field"><label for="pdVolt">전압</label><select id="pdVolt"></select></div>
+              <div class="field"><label for="pdOpt">선택요금</label><select id="pdOpt"><option value="I">선택Ⅰ</option><option value="II" selected>선택Ⅱ</option><option value="III">선택Ⅲ</option></select></div>
+              <div class="field"><label for="pdLoad">사용 패턴 연도</label><select id="pdLoad"></select></div>
+              <div class="field"><label for="pdSmp">SMP 연도 (육지)</label><select id="pdSmp"></select></div>
+              <div class="field"><label for="pdBeta">설비비 중 모든 시간에 고르게 나눌 몫 (%)</label><input id="pdBeta" type="number" min="0" max="100" step="5" value="20"><span class="hint">나머지는 피크 발생 비중으로 배분. 100이면 설비비를 kWh마다 같게</span></div>
+              <div class="field"><label for="pdAlpha">개편 반영 정도 (%)</label><input id="pdAlpha" type="number" min="0" max="100" step="10" value="100"><span class="hint">100 = 완전 전환, 50 = 현행과 절반씩(단계적 도입)</span></div>
+            </div>
+            <div class="kpis" id="pdKpi"></div>
+            <div class="tbl-scroll" id="pdTable" style="margin-top:14px"></div>
+            <div class="lg" id="pdLegend" style="margin-top:14px"></div>
+            <div class="chart" id="pdChart"></div>
+            <div id="pdFind"></div>
+            <p class="mini-note" id="pdNote"></p>
           </div>
         </section>
         <section class="sec" id="s-trend" hidden>
@@ -1098,7 +1150,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "042499b554";
+const VER = "cfd1810e5e";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -3100,8 +3152,186 @@ function showView(v, force) {
   (VIEW_RENDER[v] || (() => {}))(); redrawVisible();
   if (changed && !force) window.scrollTo({ top: 0 });
 }
+// ── 피크 기여·시간대 설비비 배분 (보고서 Agenda 1·2) ──────────────────────────
+const PK = { cache: {}, init: false };
+const PK_SEASON = ["여름", "봄·가을", "겨울"];
+const PK_NLAB = { "100m": "시장수요 상위 100시간", "300m": "시장수요 상위 300시간", "100": "총수요 상위 100시간", "300": "총수요 상위 300시간" };
+const pkJ = () => D.cost.peak_joint;
+const pkList = (N, y) => (pkJ()[N] || {})[String(y)] || [];
+const pkYLab = y => String(y) === String(pkJ().partial_year) ? `${y} (~${pkJ().end.slice(5).replace("-", ".")})` : String(y);
+const clamp01 = v => Math.min(1, Math.max(0, isFinite(v) ? v : 0));
+function pkInit() {
+  if (PK.init) return; PK.init = true;
+  const ys = Object.keys(pkJ()["100m"]);
+  const full = ys.filter(y => String(y) !== String(pkJ().partial_year));
+  opts($("#pkYear"), ys.map(y => [y, pkYLab(y)]), full.at(-1));
+  opts($("#pkCmp"), ys.map(y => [y, pkYLab(y)]), ys[0]);
+  const evs = Object.keys(D.ana.evening_share);
+  opts($("#pkEvCls"), evs, evs.includes("주택용전력") ? "주택용전력" : evs[0]);
+  opts($("#pdLoad"), D.meta.years, D.meta.years.at(-1));
+  opts($("#pdSmp"), D.cost.smp_years.map(y => [y, y + (y === 2026 ? " (~11.14)" : "")]), D.meta.years.at(-1));
+  const fillVolt = () => { const c = $("#pdCls").value, v = ["고압A", "고압B", "고압C"].filter(x => D.meta.tariffs.includes(c + x) && D.tar.versions.at(-1).tou[c] && D.tar.versions.at(-1).tou[c][x + "-II"]); opts($("#pdVolt"), v, v[0]); };
+  fillVolt();
+  $("#pdCls").addEventListener("change", () => { fillVolt(); renderPeakDesign(); });
+  ["#pkN", "#pkYear", "#pkCmp"].forEach(id => $(id).addEventListener("change", () => renderPeak()));
+  $("#pkEvCls").addEventListener("change", () => renderPeakEvening());
+  ["#pdVolt", "#pdOpt", "#pdLoad", "#pdSmp"].forEach(id => $(id).addEventListener("change", () => renderPeakDesign()));
+  ["#pdBeta", "#pdAlpha"].forEach(id => $(id).addEventListener("input", () => renderPeakDesign()));
+}
+/** 상위 시간 발생 시기 비중(%) */
+function pkWhen(N, y) {
+  const L = pkList(N, y), n = L.length || 1, c = f => L.filter(f).length / n * 100;
+  return {
+    n: L.length,
+    m: [c(([m]) => m === 5), c(([m]) => m === 6 || m === 7), c(([m]) => m === 8), c(([m]) => m === 11 || m <= 1), c(([m]) => [2, 3, 4, 9, 10].includes(m))],
+    h: [c(([, , h]) => h < 8), c(([, , h]) => h >= 8 && h < 14), c(([, , h]) => h >= 14 && h < 17), c(([, , h]) => h >= 17 && h < 20), c(([, , h]) => h >= 20)],
+    wd: c(([, d]) => d === 0)
+  };
+}
+/** 상위 시간의 (계절 × 요금 시간대) 비중 3×3, 2026 개편 시간대 */
+function pkBandShare(N, y, scheme = "2026") {
+  const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], L = pkList(N, y);
+  for (const [m, d, h] of L) M[D.tar.season_of_month[m]][bandRow(scheme, m, d)[h]]++;
+  const n = L.length || 1; return M.map(r => r.map(v => v / n * 100));
+}
+/** 계약종 대분류별 사용량 비중·피크 부하 비중 (개선안 시뮬레이터와 같은 보정·기준) */
+function pkClass(y, N) {
+  const key = y + "|" + N; if (key in PK.cache) return PK.cache[key];
+  const L = S.ovBase || S.lastSim; let out = null;
+  try {
+    if (L && D.ref.years.includes(+y) && D.meta.years.includes(+y)) {
+      const P = Object.assign({}, L.P, { loadYear: String(y), refYear: String(y), smpYear: String(y), N });
+      const rows = simulate(D.tar.versions.at(-1).effective, "auto", {}, P);
+      const g = {}; let tp = 0, te = 0;
+      for (const r of rows) { const o = g[r.big] = g[r.big] || { kwh: 0, pk: 0 }; o.kwh += r.salesKWh; o.pk += r.peakL; tp += r.peakL; te += r.salesKWh; }
+      const days = D.meta.days[String(y)], hours = 24 * sum(days.map(m => sum(m))), nH = N.startsWith("300") ? 300 : 100;
+      out = Object.entries(g).map(([b, o]) => ({ b, es: o.kwh / te * 100, ps: o.pk / tp * 100, ratio: te && o.kwh ? (o.pk / tp) / (o.kwh / te) : null, pa: o.kwh ? (o.pk / nH) / (o.kwh / 1e3 / hours) : null }));
+    }
+  } catch (e) { console.warn("pkClass", e); out = null; }
+  return PK.cache[key] = out;
+}
+const PK_MAIN = ["주택용", "일반용", "교육용", "산업용", "농사용"];
+function renderPeak() {
+  if (!pkJ()) return; pkInit();
+  const N = $("#pkN").value, y = $("#pkYear").value, y0 = $("#pkCmp").value, ys = Object.keys(pkJ()[N]);
+  // 1) 발생 시기 표
+  const MH = ["6월", "7~8월", "9월", "12~2월", "그 외 달"], HH = ["08시 전", "08~14시", "14~17시", "17~20시", "20시 이후"];
+  let h = `<table class="tbl"><thead><tr><th rowspan="2">연도</th><th colspan="5">월별</th><th colspan="5">시각별</th><th rowspan="2">평일</th></tr><tr>${[...MH, ...HH].map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+  const rows = [["연도", ...MH, ...HH, "평일"]];
+  for (const yy of ys) {
+    const w = pkWhen(N, yy), hl = yy === y ? ' style="background:#eef6e6;font-weight:700"' : yy === y0 ? ' style="background:#f7f8fa"' : "";
+    const cell = v => `<td>${v ? fmt(v, 0) : "–"}</td>`;
+    h += `<tr${hl}><td>${pkYLab(yy)}</td>${w.m.map(cell).join("")}${w.h.map(cell).join("")}<td>${fmt(w.wd, 0)}</td></tr>`;
+    rows.push([yy, ...w.m.map(v => v.toFixed(1)), ...w.h.map(v => v.toFixed(1)), w.wd.toFixed(1)]);
+  }
+  $("#pkWhenTable").innerHTML = h + "</tbody></table>"; CSV.pkWhen = rows;
+  // 월 × 시각 지도
+  const HM = [...Array(12)].map(() => new Array(24).fill(0)); for (const [m, , hh] of pkList(N, y)) HM[m][hh]++;
+  $("#pkHeatLab").textContent = `${pkYLab(y)}년 ${PK_NLAB[N]}`;
+  heatmap($("#pkHeat"), HM, { rowLabels: [...Array(12).keys()].map(m => (m + 1) + "월"), ch: 15 });
+  // 계절 × 시간대 비중
+  const B1 = pkBandShare(N, y), B0 = pkBandShare(N, y0);
+  let bt = `<table class="tbl"><thead><tr><th>계절</th>${BAND_NAMES.map(b => `<th>${b}</th>`).join("")}<th>계</th></tr></thead><tbody>`;
+  for (let s = 0; s < 3; s++) bt += `<tr><td>${PK_SEASON[s]}</td>${[0, 1, 2].map(b => `<td>${B1[s][b] ? fmt(B1[s][b], 0) : "–"}<small style="color:#8a9099"> (${B0[s][b] ? fmt(B0[s][b], 0) : "–"})</small></td>`).join("")}<td>${fmt(sum(B1[s]), 0)}</td></tr>`;
+  $("#pkBandTable").innerHTML = bt + `</tbody></table><p class="mini-note" style="margin-top:4px">괄호 = 비교 연도(${pkYLab(y0)})</p>`;
+  // 2) 계약종별 피크 기여
+  const C1 = pkClass(y, N), C0 = pkClass(y0, N);
+  if (C1) {
+    const ord = PK_MAIN.concat(C1.map(r => r.b).filter(b => !PK_MAIN.includes(b)));
+    const by = Object.fromEntries(C1.map(r => [r.b, r])), by0 = C0 ? Object.fromEntries(C0.map(r => [r.b, r])) : {};
+    let ct = `<table class="tbl"><thead><tr><th>계약종</th><th>① 사용량 비중</th><th>② 피크 시간 부하 비중</th><th>③ 피크 기여 배율 (②÷①)</th><th>${pkYLab(y0)} 배율</th><th>피크 ÷ 연평균 부하</th></tr></thead><tbody>`;
+    const cr = [["계약종", "사용량비중", "피크부하비중", "배율", "비교연도배율", "피크/연평균"]];
+    for (const b of ord) { const r = by[b]; if (!r) continue; const r0 = by0[b];
+      ct += `<tr><td>${b}</td><td>${fmt(r.es, 1)}%</td><td>${fmt(r.ps, 1)}%</td><td class="${r.ratio > 1.05 ? "pos" : r.ratio < .95 ? "neg" : ""}"><b>${fmt(r.ratio, 2)}배</b></td><td>${r0 ? fmt(r0.ratio, 2) + "배" : "–"}</td><td>${fmt(r.pa, 2)}배</td></tr>`;
+      cr.push([b, r.es.toFixed(2), r.ps.toFixed(2), r.ratio && r.ratio.toFixed(3), r0 && r0.ratio && r0.ratio.toFixed(3), r.pa && r.pa.toFixed(3)]); }
+    $("#pkClsTable").innerHTML = ct + "</tbody></table>"; CSV.pkCls = cr;
+  } else $("#pkClsTable").innerHTML = `<p class="mini-note">${pkYLab(y)}년은 판매량 보정 자료가 없어 계산하지 않습니다(2016~2025).</p>`;
+  const ty = D.ref.years.filter(v => D.meta.years.includes(v));
+  const cols = { 주택용: "#b42318", 일반용: "#a16207", 교육용: "#7c3aed", 산업용: "#003b8e" };
+  const tser = Object.keys(cols).map(b => ({ name: b, color: cols[b], values: ty.map(v => { const c = pkClass(v, N); const r = c && c.find(x => x.b === b); return r ? r.ratio : null; }) }));
+  legend($("#pkTrendLegend"), tser);
+  lineChart($("#pkTrendChart"), { labels: ty.map(String), series: tser, ref: 1, zero: false, yTitle: "배율", height: 260, tipFmt: v => fmt(v, 2) + "배" });
+  renderPeakEvening();
+  // 발견
+  const w1 = pkWhen(N, y), w0 = pkWhen(N, y0), cur = by => C1 && C1.find(r => r.b === by);
+  const f = [`<b>피크 시기</b> — ${PK_NLAB[N]} 중 7~8월이 ${pkYLab(y0)}년 ${fmt(w0.m[1], 0)}% → ${pkYLab(y)}년 ${fmt(w1.m[1], 0)}%, 17~20시가 ${fmt(w0.h[3], 0)}% → ${fmt(w1.h[3], 0)}%입니다. 요금 시간대로는 여름 최대부하에 ${fmt(B1[0][2], 0)}%가 들어갑니다(${pkYLab(y0)}년 ${fmt(B0[0][2], 0)}%).`];
+  if (C1 && cur("주택용")) f.push(`<b>피크 기여</b> — ${pkYLab(y)}년 주택용은 사용량 ${fmt(cur("주택용").es, 1)}%로 피크 시간 부하의 ${fmt(cur("주택용").ps, 1)}%를 차지해 배율 ${fmt(cur("주택용").ratio, 2)}배, 산업용은 ${fmt(cur("산업용").ratio, 2)}배입니다. 주택용 피크 시간 부하는 연평균의 ${fmt(cur("주택용").pa, 2)}배(산업용 ${fmt(cur("산업용").pa, 2)}배)입니다.`);
+  $("#pkFindings").innerHTML = f.map(x => `<p class="finding">${x}</p>`).join("");
+  renderPeakDesign();
+}
+function renderPeakEvening() {
+  const t = $("#pkEvCls").value, ev = D.ana.evening_share[t] || [], lf = (D.ana.load_factor[t] || []), ys = D.ana.years || D.meta.years;
+  const evA = ev.map(r => r && r.length ? sum(r) / r.length : null), lfA = lf.map(r => r ? r.lf : null);
+  const ser = [{ name: "평일 저녁(18~21시) 사용 비중 (%)", color: "#003b8e", values: evA }];
+  legend($("#pkEvLegend"), ser);
+  lineChart($("#pkEvChart"), { labels: ys.map(String), series: ser, zero: false, yTitle: "%", height: 240, tipFmt: v => fmt(v, 1) + "%" });
+  let h = `<table class="tbl"><thead><tr><th>연도</th><th>저녁 비중 (%)</th><th>부하율 (%)</th><th>최대부하 발생</th></tr></thead><tbody>`;
+  ys.forEach((y, i) => { const r = lf[i] || {}; h += `<tr><td>${y}</td><td>${fmt(evA[i], 1)}</td><td>${fmt(lfA[i], 1)}</td><td>${r.peak_month ? `${r.peak_month}월 ${r.peak_hour}시` : "–"}</td></tr>`; });
+  $("#pkEvTable").innerHTML = h + "</tbody></table>";
+}
+/** 시간대 설비비 배분 설계 */
+function renderPeakDesign() {
+  if (!PK.init) return;
+  const cls = $("#pdCls").value, volt = $("#pdVolt").value, opt = $("#pdOpt").value, key = volt + "-" + opt;
+  const ver = D.tar.versions.at(-1), o = ver.tou[cls] && ver.tou[cls][key], t = cls + volt, idx = D.meta.tariffs.indexOf(t);
+  const ly = $("#pdLoad").value, sy = $("#pdSmp").value, N = $("#pkN").value, py = $("#pkYear").value;
+  const beta = clamp01((+$("#pdBeta").value) / 100), alpha = clamp01((+$("#pdAlpha").value) / 100);
+  if (!o || idx < 0) { $("#pdTable").innerHTML = `<p class="mini-note">이 요금(${t} 선택${opt})의 단가나 사용 패턴 자료가 없습니다.</p>`; return; }
+  const Y = D.cube_tariff.data[idx][yIdx(ly)], smpC = D.cost.smp_cube.inland[String(sy)];
+  const smpAt = (m, d, h) => { const v = smpC[m][d][h]; if (v != null) return v; const alt = smpC[m].map(r => r[h]).filter(x => x != null); return alt.length ? sum(alt) / alt.length : 0; };
+  const sch = schemeFor(ver, cls), SOM = D.tar.season_of_month, SK = D.tar.season_keys, wd = ver.weekend_discount;
+  const E = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], ES = E.map(r => r.slice()), EP = E.map(r => r.slice());
+  for (let m = 0; m < 12; m++) { const s = SOM[m]; for (let d = 0; d < 3; d++) { const bm = bandRow(sch, m, d); for (let h = 0; h < 24; h++) {
+    const e = Y[m][d][h]; if (!e) continue; const b = bm[h];
+    let p = [o.energy.off[s], o.energy.mid[s], o.energy.peak[s]][b];
+    if (wd && wd.classes.includes(cls) && wd.seasons.includes(SK[s]) && d > 0 && wd.hours.includes(h)) p *= wd.rate;
+    E[s][b] += e; ES[s][b] += e * smpAt(m, d, h); EP[s][b] += e * p; } } }
+  const W = pkBandShare(N, py).map(r => r.map(v => v / 100));
+  const Et = sum(E.map(r => sum(r))), Rt = sum(EP.map(r => sum(r))), St = sum(ES.map(r => sum(r))), F = Rt - St;
+  const cells = [];
+  for (let s = 0; s < 3; s++) for (let b = 0; b < 3; b++) {
+    const e = E[s][b]; if (e <= 0 && W[s][b] <= 0) continue;
+    const smp = e ? ES[s][b] / e : 0, cur = e ? EP[s][b] / e : 0, fac = cur - smp;
+    const newFac = e ? (beta * F / Et + (1 - beta) * F * W[s][b] / e) : 0;
+    const adj = smp + (1 - alpha) * fac + alpha * newFac;
+    cells.push({ s, b, e, share: e / Et * 100, smp, fac, cur, w: W[s][b] * 100, adj, d: adj - cur, orphan: e <= 0 });
+  }
+  const used = cells.filter(c => !c.orphan), orphanW = sum(cells.filter(c => c.orphan).map(c => c.w));
+  // 사용량이 없는 칸에 든 피크 몫은 나머지 칸에 피크 비중대로 다시 나눠 수입 중립을 지킨다
+  if (orphanW > 0) { const wS = sum(used.map(c => c.w)) || 1; for (const c of used) { const w2 = c.w / wS; const newFac = beta * F / Et + (1 - beta) * F * w2 / c.e; c.adj = c.smp + (1 - alpha) * c.fac + alpha * newFac; c.d = c.adj - c.cur; } }
+  const Ra = sum(used.map(c => c.adj * c.e)), avgCur = Rt / Et, avgAdj = Ra / Et;
+  const mxC = Math.max(...used.map(c => c.cur)), mnC = Math.min(...used.map(c => c.cur)), mxA = Math.max(...used.map(c => c.adj)), mnA = Math.min(...used.map(c => c.adj));
+  const sp = used.find(c => c.s === 0 && c.b === 2), top = [...used].sort((a, b) => b.d - a.d)[0], low = [...used].sort((a, b) => a.d - b.d)[0];
+  $("#pdKpi").innerHTML =
+    kpiBox("평균 단가 (현행 → 조정)", `${fmt(avgCur, 1)} → ${fmt(avgAdj, 1)} <small>원/kWh</small>`, `수입 ${Math.abs(avgAdj - avgCur) < .05 ? "동일(수입 중립)" : pct((avgAdj / avgCur - 1) * 100, 2)}`, true) +
+    kpiBox("설비비 몫 (현행 단가 − SMP)", `${fmt(F / Et, 1)} <small>원/kWh</small>`, `평균 SMP ${fmt(St / Et, 1)}원 · ${sy}년 육지`) +
+    kpiBox("최고 ÷ 최저 단가", `${fmt(mxC / mnC, 2)} → ${fmt(mxA / mnA, 2)} <small>배</small>`, `현행 ${fmt(mnC, 1)}~${fmt(mxC, 1)}원 → 조정 ${fmt(mnA, 1)}~${fmt(mxA, 1)}원`) +
+    kpiBox("여름 최대부하 단가", sp ? `${fmt(sp.cur, 1)} → ${fmt(sp.adj, 1)} <small>원/kWh</small>` : "–", sp ? `${pct((sp.adj / sp.cur - 1) * 100, 1)} · 피크 발생 비중 ${fmt(sp.w, 0)}%` : "");
+  let h = `<table class="tbl"><thead><tr><th>계절</th><th>시간대</th><th>사용량 비중</th><th>① 구입비(SMP)</th><th>② 설비비 몫 (③−①)</th><th>③ 현행 단가</th><th>④ 피크 발생 비중</th><th>⑤ 조정 단가</th><th>⑥ 차이 (⑤−③)</th></tr></thead><tbody>`;
+  const cr = [["계절", "시간대", "사용량비중%", "SMP", "설비비몫", "현행단가", "피크발생비중%", "조정단가", "차이"]];
+  for (const c of cells) {
+    h += `<tr${c.orphan ? ' style="color:#9aa0a8"' : ""}><td>${PK_SEASON[c.s]}</td><td>${BAND_NAMES[c.b]}</td><td>${fmt(c.share, 1)}%</td><td>${c.orphan ? "–" : fmt(c.smp, 1)}</td><td>${c.orphan ? "–" : fmt(c.fac, 1)}</td><td>${c.orphan ? "–" : fmt(c.cur, 1)}</td><td>${c.w ? fmt(c.w, 0) + "%" : "–"}</td><td><b>${c.orphan ? "사용 없음" : fmt(c.adj, 1)}</b></td><td class="${c.d > .05 ? "pos" : c.d < -.05 ? "neg" : ""}">${c.orphan ? "–" : (c.d > 0 ? "+" : "") + fmt(c.d, 1)}</td></tr>`;
+    cr.push([PK_SEASON[c.s], BAND_NAMES[c.b], c.share.toFixed(2), c.smp.toFixed(2), c.fac.toFixed(2), c.cur.toFixed(2), c.w.toFixed(1), c.adj.toFixed(2), c.d.toFixed(2)]);
+  }
+  h += `<tr style="font-weight:700;background:#f7f8fa"><td colspan="2">전체 (사용량 가중)</td><td>100%</td><td>${fmt(St / Et, 1)}</td><td>${fmt(F / Et, 1)}</td><td>${fmt(avgCur, 1)}</td><td>100%</td><td>${fmt(avgAdj, 1)}</td><td>${(avgAdj - avgCur > 0 ? "+" : "") + fmt(avgAdj - avgCur, 1)}</td></tr>`;
+  $("#pdTable").innerHTML = h + "</tbody></table>"; CSV.pdDesign = cr;
+  const labs = used.map(c => `${PK_SEASON[c.s].replace("봄·가을", "봄가을")} ${BAND_NAMES[c.b].replace("부하", "")}`);
+  const ser = [{ name: "③ 현행 단가", color: "#94a3b8", values: used.map(c => c.cur) }, { name: "⑤ 조정 단가", color: "#2d7e2e", values: used.map(c => c.adj) }, { name: "① 구입비(SMP)", color: "#c2410c", values: used.map(c => c.smp) }];
+  legend($("#pdLegend"), ser); barChart($("#pdChart"), labs, ser, { yTitle: "원/kWh" });
+  const f = [];
+  if (F <= 0) f.push(`<b>주의</b> — 이 조건에서는 현행 단가가 SMP보다 낮아 나눌 설비비 몫이 없습니다(${sy}년 SMP가 높음). SMP 연도를 바꿔 보세요.`);
+  else {
+    f.push(`<b>무엇이 바뀌나</b> — ${t} 선택${opt === "I" ? "Ⅰ" : opt === "II" ? "Ⅱ" : "Ⅲ"}에서 설비비 몫 ${fmt(F / Et, 1)}원/kWh를 ${pkYLab(py)}년 ${PK_NLAB[N]}의 발생 비중으로 다시 나누면, 가장 오르는 곳은 ${PK_SEASON[top.s]} ${BAND_NAMES[top.b]}(${fmt(top.cur, 1)} → ${fmt(top.adj, 1)}원), 가장 내리는 곳은 ${PK_SEASON[low.s]} ${BAND_NAMES[low.b]}(${fmt(low.cur, 1)} → ${fmt(low.adj, 1)}원)입니다. 전력량요금 수입은 같은 사용 패턴에서 현행과 같습니다.`);
+    const zero = used.filter(c => c.w === 0 && c.fac > 1).map(c => `${PK_SEASON[c.s]} ${BAND_NAMES[c.b]}`);
+    if (zero.length) f.push(`<b>피크가 없는 시간대의 설비비</b> — ${zero.slice(0, 5).join(", ")}${zero.length > 5 ? " 등" : ""}에는 상위 시간이 한 번도 들지 않았는데 현행 단가에 설비비 몫이 실려 있습니다. 조정안에서는 고르게 나누는 몫(${fmt(beta * 100, 0)}%)만 남습니다.`);
+    if (mxA / mnA > 4) f.push(`<b>차등이 매우 커짐</b> — 최고÷최저 ${fmt(mxA / mnA, 1)}배. 피크가 몇 개 시간대에 몰려 있기 때문입니다. '고르게 나눌 몫'을 늘리거나 '개편 반영 정도'를 낮춰 단계적으로 도입하는 경로를 검토하세요.`);
+    if (orphanW > 0) f.push(`<b>사용량이 없는 칸의 피크</b> — 상위 시간 중 ${fmt(orphanW, 0)}%가 이 요금의 사용량이 없는 칸에 들어, 나머지 칸에 피크 비중대로 다시 나눴습니다.`);
+  }
+  $("#pdFind").innerHTML = f.map(x => `<p class="finding">${x}</p>`).join("");
+  $("#pdNote").innerHTML = `계산: ⑤ = ① + (1 − 반영 정도) × ② + 반영 정도 × [고르게 나눌 몫 × 설비비 총액 ÷ 전체 사용량 + (1 − 고르게 나눌 몫) × 설비비 총액 × ④ ÷ 그 칸 사용량]. 설비비 총액 = Σ사용량 × (현행 단가 − SMP). 요금표 ${ver.effective.replace(/-/g, ".")} 전력량요금(기본요금·기후환경·연료비조정 제외, 산업용(을) 봄·가을 주말 할인 포함), 사용 패턴 ${ly}년 시간별 자료(${t}), SMP ${sy}년 육지 월×날짜유형×시 평균, 피크 ${pkYLab(py)}년 ${PK_NLAB[N]}(위 기준 연도·피크 기준을 따름). 보고서 예시처럼 설비비 일부를 kWh 대신 피크 시간 최대수요(kW) 기준 기본요금으로 옮기는 방안은 이 표의 '피크 몫'이 그 후보입니다.`;
+}
 const SUB_RENDER = { "s-res": () => { renderDiag(); }, "s-fuel": () => renderFuel(), "s-region": () => { renderRegion(); }, "s-fin": () => renderFin(),
-  "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi() };
+  "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-peak": () => renderPeak(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi() };
 // 하위 탭: 심화 분석·요금제 진단 공용. 섹션이 속한 보기 안에서만 전환한다.
 function showSub(id) {
   const sec = document.getElementById(id); if (!sec) return;
