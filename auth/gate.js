@@ -29,8 +29,10 @@
   var me = document.currentScript;
   if (me && me.getAttribute('data-api')) { API = me.getAttribute('data-api'); API_FALLBACK = me.getAttribute('data-api-fallback') || ''; }
   var SIM = (me && me.getAttribute('data-sim')) || location.pathname.split('/')[1] || '';
-  // 점검 중 모드(data-mode="admin"): 사이트 전체를 관리자만 쓰게 한다. 일반 승인 통행증으로는 들어오지 못한다.
-  var ADMIN_ONLY = !!(me && me.getAttribute('data-mode') === 'admin');
+  // 점검 중 모드: data-mode="admin"이면 관리자만, "approved"이면 관리자가 허용한 사람(승인 코드·사전승인)과 관리자만 들어온다.
+  var MODE = (me && me.getAttribute('data-mode')) || '';
+  var ADMIN_ONLY = MODE === 'admin';
+  var MAINT = MODE === 'admin' || MODE === 'approved';
   var SIMNAME = NAMES[SIM] || SIM;
   var K_TOKEN = 'simgate.v1', K_PEND = 'simgate.pending.v1';
   var doc = document.documentElement;
@@ -272,7 +274,8 @@
     var p = sget(K_PEND) || {};
     var h = '';
     if (s === 'req') {
-      h = head('접근 승인이 필요한 시뮬레이터') +
+      h = head(MAINT ? '점검 중 · 관리자가 허용한 분만 이용 가능' : '접근 승인이 필요한 시뮬레이터') +
+        (MAINT ? '<p class="sg-lead">시뮬레이터는 현재 <b>점검 중</b>이라 관리자가 허용한 분만 이용할 수 있습니다.</p>' : '') +
         '<p class="sg-lead">사번·소속·이름을 입력하면 관리자에게 접속 요청이 전달됩니다. 관리자에게 받은 <b>6자리 코드</b>를 입력하면 이용할 수 있습니다. 미리 등록된 분은 코드 없이 바로 입장합니다.</p>' +
         '<form id="sg-f" novalidate>' +
         '<label>사번 (8자리)<input id="sg-emp" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="예: 12345678" value="' + esc(p.empId || '') + '"></label>' +
