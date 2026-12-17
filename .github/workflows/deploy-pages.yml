@@ -40,7 +40,7 @@ concurrency:
 #   "off"      : 점검 해제. 원래 사이트(기존 승인 잠금 포함) 그대로
 # 사람별 허용·차단은 승인 시트 「사용자」 탭에서 관리한다(auth/README.md 「평소 관리」).
 env:
-  MAINTENANCE: "approved"
+  MAINTENANCE: "off"
 
 jobs:
   build:
