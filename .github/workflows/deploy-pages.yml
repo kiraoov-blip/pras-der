@@ -34,8 +34,9 @@ concurrency:
   cancel-in-progress: true
 
 # ---------- 점검 중 모드 ----------
-# "on"이면 사이트 전체(허브·모든 시뮬레이터·모든 하위 주소)에 maintenance/index.html의
-# 「점검 중」 안내만 배포한다. 다시 공개하려면 "off"로 바꿔 main에 반영하면 원래 사이트가 그대로 다시 배포된다.
+# "on"이면 사이트 전체(허브·모든 시뮬레이터)에 「점검 중 · 관리자만 이용」 잠금 화면을 넣는다.
+# 관리자는 잠금 화면에서 사번·비밀번호로 로그인하면 평소처럼 쓸 수 있고, 일반 승인 통행증으로는 들어오지 못한다.
+# 다시 공개하려면 "off"로 바꿔 main에 반영하면 원래 사이트(기존 승인 잠금 포함)가 그대로 다시 배포된다.
 env:
   MAINTENANCE: "on"
 
@@ -173,16 +174,22 @@ jobs:
             echo "잠금: $d ($(grep -rl '/auth/gate.js' "public-root/$d" --include='*.html' | wc -l)개 파일)"
           done
 
-      - name: Maintenance mode (점검 중 화면으로 전체 교체)
+      - name: Maintenance mode (점검 중 · 관리자만 이용)
         if: env.MAINTENANCE == 'on'
         run: |
-          rm -rf public-root
-          mkdir -p public-root
-          cp maintenance/index.html public-root/index.html
-          # 없는 주소는 모두 404.html로 가므로, 하위 주소(/pras/… 등)도 같은 안내를 보여 준다
-          cp maintenance/index.html public-root/404.html
+          # 모든 HTML에 잠금 화면을 관리자 전용 모드(data-mode="admin")로 넣는다.
+          # 이미 승인 잠금이 들어간 파일은 모드만 덧붙이고, 나머지(허브·공개 시뮬레이터)는 새로 넣는다.
+          [ -f public-root/auth/gate.js ] || { mkdir -p public-root/auth; cp auth/gate.js public-root/auth/gate.js; }
+          find public-root -name '*.html' -print0 | while IFS= read -r -d '' f; do
+            rel="${f#public-root/}"; top="${rel%%/*}"; [ "$top" = "$rel" ] && top=""
+            if grep -q '/auth/gate.js' "$f"; then
+              perl -0pi -e 's{<script src="/auth/gate\.js"(?![^>]*data-mode)}{<script src="/auth/gate.js" data-mode="admin"}g' "$f"
+            else
+              SIM="$top" perl -0pi -e 's{<head(\s[^>]*)?>}{$&<script src="/auth/gate.js" data-mode="admin" data-sim="$ENV{SIM}"></script><meta name="robots" content="noindex,nofollow">}i' "$f"
+            fi
+          done
           printf 'User-agent: *\nDisallow: /\n' > public-root/robots.txt
-          echo "점검 중 모드: 사이트 전체를 안내 페이지로 교체했습니다."
+          echo "점검 중 모드: 관리자 전용 잠금 $(grep -rl 'data-mode="admin"' public-root --include='*.html' | wc -l)개 / 전체 HTML $(find public-root -name '*.html' | wc -l)개"
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
