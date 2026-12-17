@@ -176,6 +176,12 @@ jobs:
             echo "잠금: $d ($(grep -rl '/auth/gate.js' "public-root/$d" --include='*.html' | wc -l)개 파일)"
           done
 
+      - name: Admin pages (카카오 알림 차단 화면)
+        run: |
+          # 관리자 카카오 알림의 「차단하기」 버튼이 여는 화면. 잠금 화면을 넣지 않는다(일회용 열쇠로만 동작)
+          mkdir -p public-root/auth
+          cp auth/block.html public-root/auth/block.html
+
       - name: Maintenance mode (점검 중 잠금)
         if: env.MAINTENANCE == 'admin' || env.MAINTENANCE == 'approved'
         run: |
@@ -184,6 +190,7 @@ jobs:
           [ -f public-root/auth/gate.js ] || { mkdir -p public-root/auth; cp auth/gate.js public-root/auth/gate.js; }
           find public-root -name '*.html' -print0 | while IFS= read -r -d '' f; do
             rel="${f#public-root/}"; top="${rel%%/*}"; [ "$top" = "$rel" ] && top=""
+            [ "$top" = "auth" ] && continue   # 관리자 차단 화면은 제외
             if grep -q '/auth/gate.js' "$f"; then
               MODE="$MAINTENANCE" perl -0pi -e 's{<script src="/auth/gate\.js"(?![^>]*data-mode)}{<script src="/auth/gate.js" data-mode="$ENV{MODE}"}g' "$f"
             else

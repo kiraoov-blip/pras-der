@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>이용자 차단 · 시뮬레이터 관리</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:#f3f4f6;
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#1f2329;word-break:keep-all}
+  .card{width:100%;max-width:420px;background:#fff;border:1px solid #e3e5e9;border-radius:18px;box-shadow:0 12px 40px rgba(17,24,39,.08);padding:26px 24px 22px}
+  .kicker{margin:0;font-size:12px;font-weight:700;color:#6b7280}
+  h1{margin:2px 0 16px;font-size:20px;font-weight:800}
+  dl{display:grid;grid-template-columns:72px 1fr;gap:8px 12px;margin:0 0 16px;font-size:14px}
+  dt{color:#6b7280;font-weight:700}
+  dd{margin:0;font-weight:600}
+  .st{display:inline-block;padding:2px 9px;border-radius:7px;font-size:13px;font-weight:800;background:#ecfdf5;color:#047857}
+  .st.block{background:#fef2f2;color:#b91c1c}
+  button{display:block;width:100%;height:48px;margin-top:8px;border:0;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer}
+  .danger{background:#b91c1c;color:#fff}
+  .plain{background:#f3f4f6;color:#374151}
+  button[disabled]{opacity:.55;cursor:default}
+  .msg{min-height:20px;margin:12px 0 0;font-size:13.5px;line-height:1.55;color:#b91c1c}
+  .msg.ok{color:#047857}
+  .note{margin:16px 0 0;padding-top:12px;border-top:1px solid #eef0f2;font-size:11.5px;line-height:1.55;color:#8a9099}
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="kicker">시뮬레이터 관리 · 관리자 전용</p>
+  <h1>이용자 차단</h1>
+  <div id="box"><p class="msg" id="msg" style="color:#6b7280">확인 중…</p></div>
+  <p class="note">이 화면은 관리자 카카오톡 알림의 「차단하기」 버튼으로만 열립니다. 주소를 다른 사람에게 보내지 마세요. 차단·해제는 구글 시트 「사용자」 탭 상태에 바로 반영되고 「접속기록」에 남습니다.</p>
+</main>
+<script>
+(function () {
+  var API = ['https://api.simulator-kepco.co.kr/', 'https://script.google.com/macros/s/AKfycbyimpa3X5-KDXxJC8_iqLtXn1uHOhidJ6XqJ2o-0H_UkP6jDKE4XMa8N8PLj09-hsu2DA/exec'];
+  var key = (location.hash || '').replace(/^#/, '');
+  // 주소창·방문 기록에서 열쇠를 지운다(화면을 연 뒤에는 필요 없음)
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  var box = document.getElementById('box');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function post(i, body) {
+    return fetch(API[i], { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return i + 1 < API.length ? post(i + 1, body) : { ok: false, msg: '서버에 연결하지 못했습니다. 잠시 뒤 다시 열어주세요.' }; });
+  }
+  function call(kind) { return post(0, { action: 'guard', kind: kind, key: key, sim: 'admin' }); }
+  function render(r, note) {
+    if (!r.ok) { box.innerHTML = '<p class="msg">' + esc(r.msg || '처리하지 못했습니다.') + '</p>'; return; }
+    var blocked = r.status === '차단';
+    box.innerHTML =
+      '<dl><dt>이름</dt><dd>' + esc(r.name) + '</dd><dt>사번</dt><dd>' + esc(r.empId) + '</dd><dt>소속</dt><dd>' + esc(r.dept || '-') + '</dd>' +
+      '<dt>알림 사유</dt><dd>' + esc(r.reason || '-') + '</dd><dt>알림 시각</dt><dd>' + esc(r.at || '-') + '</dd>' +
+      '<dt>지금 상태</dt><dd><span class="st' + (blocked ? ' block' : '') + '">' + esc(r.status) + '</span></dd></dl>' +
+      (blocked ? '<button class="plain" id="go" data-k="unblock">차단 해제</button>'
+               : '<button class="danger" id="go" data-k="block">이 사람 차단하기</button>') +
+      '<p class="msg' + (note && r.msg ? ' ok' : '') + '" id="msg">' + esc(note ? r.msg : '') + '</p>';
+    var b = document.getElementById('go');
+    b.onclick = function () {
+      var k = b.getAttribute('data-k');
+      if (k === 'block' && !confirm(r.name + '(' + r.empId + ')님을 차단할까요?\n모든 시뮬레이터 이용이 1분 안에 막힙니다.')) return;
+      b.disabled = true; b.textContent = '처리 중…';
+      call(k).then(function (x) { render(x.ok ? x : r, true); if (!x.ok) { var m = document.getElementById('msg'); m.className = 'msg'; m.textContent = x.msg || '처리하지 못했습니다.'; } });
+    };
+  }
+  if (!/^[0-9a-f]{64}$/.test(key)) { render({ ok: false, msg: '주소가 올바르지 않습니다. 카카오 알림의 「차단하기」 버튼으로 다시 열어주세요.' }); return; }
+  call('blockinfo').then(function (r) { render(r, false); });
+})();
+</script>
+</body>
+</html>
