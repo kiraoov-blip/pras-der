@@ -1150,7 +1150,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "cfd1810e5e";
+const VER = "12c73a706f";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -3293,18 +3293,18 @@ function renderPeakDesign() {
     const e = E[s][b]; if (e <= 0 && W[s][b] <= 0) continue;
     const smp = e ? ES[s][b] / e : 0, cur = e ? EP[s][b] / e : 0, fac = cur - smp;
     const newFac = e ? (beta * F / Et + (1 - beta) * F * W[s][b] / e) : 0;
-    const adj = smp + (1 - alpha) * fac + alpha * newFac;
+    const adj = F <= 0 ? cur : smp + (1 - alpha) * fac + alpha * newFac;   // 나눌 설비비가 없으면 현행 그대로
     cells.push({ s, b, e, share: e / Et * 100, smp, fac, cur, w: W[s][b] * 100, adj, d: adj - cur, orphan: e <= 0 });
   }
   const used = cells.filter(c => !c.orphan), orphanW = sum(cells.filter(c => c.orphan).map(c => c.w));
   // 사용량이 없는 칸에 든 피크 몫은 나머지 칸에 피크 비중대로 다시 나눠 수입 중립을 지킨다
-  if (orphanW > 0) { const wS = sum(used.map(c => c.w)) || 1; for (const c of used) { const w2 = c.w / wS; const newFac = beta * F / Et + (1 - beta) * F * w2 / c.e; c.adj = c.smp + (1 - alpha) * c.fac + alpha * newFac; c.d = c.adj - c.cur; } }
+  if (orphanW > 0 && F > 0) { const wS = sum(used.map(c => c.w)) || 1; for (const c of used) { const w2 = c.w / wS; const newFac = beta * F / Et + (1 - beta) * F * w2 / c.e; c.adj = c.smp + (1 - alpha) * c.fac + alpha * newFac; c.d = c.adj - c.cur; } }
   const Ra = sum(used.map(c => c.adj * c.e)), avgCur = Rt / Et, avgAdj = Ra / Et;
   const mxC = Math.max(...used.map(c => c.cur)), mnC = Math.min(...used.map(c => c.cur)), mxA = Math.max(...used.map(c => c.adj)), mnA = Math.min(...used.map(c => c.adj));
   const sp = used.find(c => c.s === 0 && c.b === 2), top = [...used].sort((a, b) => b.d - a.d)[0], low = [...used].sort((a, b) => a.d - b.d)[0];
   $("#pdKpi").innerHTML =
     kpiBox("평균 단가 (현행 → 조정)", `${fmt(avgCur, 1)} → ${fmt(avgAdj, 1)} <small>원/kWh</small>`, `수입 ${Math.abs(avgAdj - avgCur) < .05 ? "동일(수입 중립)" : pct((avgAdj / avgCur - 1) * 100, 2)}`, true) +
-    kpiBox("설비비 몫 (현행 단가 − SMP)", `${fmt(F / Et, 1)} <small>원/kWh</small>`, `평균 SMP ${fmt(St / Et, 1)}원 · ${sy}년 육지`) +
+    kpiBox("설비비 몫 (현행 단가 − SMP)", `${fmt(F / Et, 1)} <small>원/kWh</small>`, F <= 0 ? `나눌 설비비 없음 — 전력량요금 평균(${fmt(avgCur, 1)}원)이 SMP 평균(${fmt(St / Et, 1)}원)보다 낮음` : `평균 SMP ${fmt(St / Et, 1)}원 · ${sy}년 육지`) +
     kpiBox("최고 ÷ 최저 단가", `${fmt(mxC / mnC, 2)} → ${fmt(mxA / mnA, 2)} <small>배</small>`, `현행 ${fmt(mnC, 1)}~${fmt(mxC, 1)}원 → 조정 ${fmt(mnA, 1)}~${fmt(mxA, 1)}원`) +
     kpiBox("여름 최대부하 단가", sp ? `${fmt(sp.cur, 1)} → ${fmt(sp.adj, 1)} <small>원/kWh</small>` : "–", sp ? `${pct((sp.adj / sp.cur - 1) * 100, 1)} · 피크 발생 비중 ${fmt(sp.w, 0)}%` : "");
   let h = `<table class="tbl"><thead><tr><th>계절</th><th>시간대</th><th>사용량 비중</th><th>① 구입비(SMP)</th><th>② 설비비 몫 (③−①)</th><th>③ 현행 단가</th><th>④ 피크 발생 비중</th><th>⑤ 조정 단가</th><th>⑥ 차이 (⑤−③)</th></tr></thead><tbody>`;
@@ -3319,7 +3319,7 @@ function renderPeakDesign() {
   const ser = [{ name: "③ 현행 단가", color: "#94a3b8", values: used.map(c => c.cur) }, { name: "⑤ 조정 단가", color: "#2d7e2e", values: used.map(c => c.adj) }, { name: "① 구입비(SMP)", color: "#c2410c", values: used.map(c => c.smp) }];
   legend($("#pdLegend"), ser); barChart($("#pdChart"), labs, ser, { yTitle: "원/kWh" });
   const f = [];
-  if (F <= 0) f.push(`<b>주의</b> — 이 조건에서는 현행 단가가 SMP보다 낮아 나눌 설비비 몫이 없습니다(${sy}년 SMP가 높음). SMP 연도를 바꿔 보세요.`);
+  if (F <= 0) f.push(`<b>나눌 설비비가 없음</b> — ${t}의 전력량요금 평균 ${fmt(avgCur, 1)}원/kWh가 ${sy}년 SMP 평균 ${fmt(St / Et, 1)}원보다 낮아, 전력량요금 안에 설비비 몫이 남아 있지 않습니다. 그래서 조정 단가는 현행과 같게 두었습니다. 이 요금은 설비비를 주로 기본요금(원/kW)으로 회수하므로, 피크 신호는 전력량요금보다 기본요금 쪽에서 검토해야 합니다. SMP 연도를 낮은 해(예: 2021년 이전)로 바꾸면 계산해 볼 수 있습니다.`);
   else {
     f.push(`<b>무엇이 바뀌나</b> — ${t} 선택${opt === "I" ? "Ⅰ" : opt === "II" ? "Ⅱ" : "Ⅲ"}에서 설비비 몫 ${fmt(F / Et, 1)}원/kWh를 ${pkYLab(py)}년 ${PK_NLAB[N]}의 발생 비중으로 다시 나누면, 가장 오르는 곳은 ${PK_SEASON[top.s]} ${BAND_NAMES[top.b]}(${fmt(top.cur, 1)} → ${fmt(top.adj, 1)}원), 가장 내리는 곳은 ${PK_SEASON[low.s]} ${BAND_NAMES[low.b]}(${fmt(low.cur, 1)} → ${fmt(low.adj, 1)}원)입니다. 전력량요금 수입은 같은 사용 패턴에서 현행과 같습니다.`);
     const zero = used.filter(c => c.w === 0 && c.fac > 1).map(c => `${PK_SEASON[c.s]} ${BAND_NAMES[c.b]}`);
