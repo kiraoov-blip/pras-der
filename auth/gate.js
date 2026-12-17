@@ -29,6 +29,8 @@
   var me = document.currentScript;
   if (me && me.getAttribute('data-api')) { API = me.getAttribute('data-api'); API_FALLBACK = me.getAttribute('data-api-fallback') || ''; }
   var SIM = (me && me.getAttribute('data-sim')) || location.pathname.split('/')[1] || '';
+  // 점검 중 모드(data-mode="admin"): 사이트 전체를 관리자만 쓰게 한다. 일반 승인 통행증으로는 들어오지 못한다.
+  var ADMIN_ONLY = !!(me && me.getAttribute('data-mode') === 'admin');
   var SIMNAME = NAMES[SIM] || SIM;
   var K_TOKEN = 'simgate.v1', K_PEND = 'simgate.pending.v1';
   var doc = document.documentElement;
@@ -82,7 +84,7 @@
 
   var tok = sget(K_TOKEN);
   if (/[?&]sg-logout\b/.test(location.search)) { if (tok) api({ action: 'logout', token: tok.token }); sdel(K_TOKEN); sdel(K_PEND); tok = null; }
-  var hasLocal = !!(tok && tok.token && tok.exp > Date.now());
+  var hasLocal = !!(tok && tok.token && tok.exp > Date.now() && (!ADMIN_ONLY || tok.role === 'admin'));
   if (!hasLocal) doc.classList.add('sg-lock');
 
   /* ---------- 유포 방지: 워터마크·저장물 표시·기록 (관리자는 제외) ---------- */
@@ -253,6 +255,7 @@
     root.setAttribute('aria-label', '시뮬레이터 접근 승인');
     document.body.appendChild(root);
     var p = sget(K_PEND);
+    if (ADMIN_ONLY) { show('admin'); return; }
     if (p && p.exp > Date.now()) show('code'); else { sdel(K_PEND); show('req'); }
   }
 
@@ -289,13 +292,14 @@
         '<div class="sg-links"><button class="sg-link" type="button" id="sg-resend">코드 다시 요청</button><button class="sg-link" type="button" id="sg-back">정보 다시 입력</button></div>' +
         foot('');
     } else if (s === 'admin') {
-      h = head('관리자 로그인') +
+      h = head(ADMIN_ONLY ? '점검 중 · 관리자만 이용 가능' : '관리자 로그인') +
+        (ADMIN_ONLY ? '<p class="sg-lead">시뮬레이터는 현재 <b>점검 중</b>이라 잠시 이용할 수 없습니다. 관리자는 사번과 비밀번호로 로그인하면 이용할 수 있습니다.</p>' : '') +
         '<form id="sg-f" novalidate>' +
         '<label>사번<input id="sg-emp" inputmode="numeric" autocomplete="username" maxlength="8"></label>' +
         '<label>비밀번호<input id="sg-pw" type="password" autocomplete="current-password"></label>' +
         '<button class="sg-btn" id="sg-go" type="submit">로그인</button>' +
         '<p class="sg-msg" id="sg-msg" role="status"></p></form>' +
-        foot('<button class="sg-link" type="button" id="sg-back">일반 접속으로</button>');
+        foot(ADMIN_ONLY ? '' : '<button class="sg-link" type="button" id="sg-back">일반 접속으로</button>');
     }
     root.innerHTML = '<div class="sg-card">' + h + '</div>';
     if (notice) msg(notice.text, notice.ok);
@@ -383,11 +387,12 @@
           if (r.ok) grant(r); else { busy(false); $('#sg-pw').value = ''; msg(r.msg); }
         });
       });
-      $('#sg-back').addEventListener('click', function () { show('req'); });
+      if ($('#sg-back')) $('#sg-back').addEventListener('click', function () { show('req'); });
     }
   }
 
   function grant(r) {
+    if (ADMIN_ONLY && r.role !== 'admin') { show('admin', { text: '점검 중에는 관리자만 이용할 수 있습니다.' }); return; }
     sset(K_TOKEN, { token: r.token, exp: r.exp, name: r.name, empId: r.empId, role: r.role, nowm: !!r.nowm });
     unlock(); placeWatermark();
   }
@@ -400,7 +405,7 @@
   }
   function lock(notice) {
     doc.classList.add('sg-lock'); placeWatermark();
-    whenBody(function () { mount(); if (notice) show('req', notice); });
+    whenBody(function () { mount(); if (notice) show(ADMIN_ONLY ? 'admin' : 'req', notice); });
   }
   function whenBody(fn) { if (document.body) fn(); else document.addEventListener('DOMContentLoaded', fn); }
 
@@ -409,6 +414,7 @@
     placeWatermark();
     // 저장된 통행증이 있으면 바로 보여 주고, 서버에서 다시 확인해 취소·차단된 경우에만 잠근다(서버 연결 실패 시에는 그대로 둔다)
     api({ action: 'check', token: tok.token }).then(function (r) {
+      if (r.ok && ADMIN_ONLY && r.role !== 'admin') { lock({ text: '점검 중에는 관리자만 이용할 수 있습니다.' }); return; }
       if (r.ok) { tok.name = r.name; tok.role = r.role; if (r.empId) tok.empId = r.empId; tok.nowm = !!r.nowm; if (r.exp) tok.exp = r.exp; sset(K_TOKEN, tok); placeWatermark(); }
       else if (r.revoked) { sdel(K_TOKEN); lock({ text: r.msg || '통행증이 만료되었습니다. 다시 요청해주세요.' }); }
     });
