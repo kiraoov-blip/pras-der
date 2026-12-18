@@ -1153,7 +1153,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "45163155c1";
+const VER = "4eaf55a790";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -1939,7 +1939,7 @@ function barChart(el, labels, series0, o) {
   // 음수가 있으면 0 아래로도 그린다(눈금 간격을 같게 맞춰 0선이 눈금에 오도록)
   let lo = 0, hi, step;
   if (vMin < 0) { step = niceMax((vMax - vMin) * 1.08 / 4); lo = Math.floor(vMin * 1.04 / step) * step; hi = Math.ceil(vMax * 1.04 / step) * step; if (hi <= 0) hi = step; }
-  else { hi = niceMax(vMax * 1.08); step = hi / 4; }
+  else { step = niceMax(vMax * 1.08 / 4); hi = Math.max(step, Math.ceil(vMax * 1.08 / step - 1e-9) * step); }   // 눈금 간격을 먼저 정하고 최댓값을 그 배수로(예: 568 → 600, 이전에는 1000)
   const ys = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
   const bw = gw * .7 / Math.max(1, series.length), showV = bw >= 16, vfs = bw >= 24 ? 10 : 9;
   const vd = o.vDec != null ? o.vDec : (Math.max(...vals.map(Math.abs), 0) < 20 ? 1 : 0), td = step < 1 ? 1 : 0;
