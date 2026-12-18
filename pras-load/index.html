@@ -339,7 +339,7 @@ footer{background:#123214;color:#cfdfc6}
 .ws-kpi .kpi .s{margin:0;font-size:12px;color:#676c77;line-height:1.45;word-break:keep-all}
 .loading{padding:60px 20px;text-align:center;color:#6b7686}
 .two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.two-col>*{min-width:0}
-#s-peak .two-col table{min-width:0}#s-peak .tbl th{white-space:normal;word-break:keep-all;vertical-align:bottom}#pkBandTable td small{white-space:nowrap}
+.grid-in.pd-row{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-in.pd-row4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:760px){.grid-in.pd-row,.grid-in.pd-row4{grid-template-columns:repeat(2,minmax(0,1fr))}}.pd-explain{margin:0 0 14px;padding:12px 14px;border:1px solid #dbe4f3;border-radius:10px;background:#f6f9ff;font-size:13px;line-height:1.65;color:#374151}.pd-explain p{margin:0 0 6px}.pd-explain p:last-child{margin:0}.pd-explain b{color:#111827}#s-peak .two-col table{min-width:0}#s-peak .tbl th{white-space:normal;word-break:keep-all;vertical-align:bottom}#pkBandTable td small{white-space:nowrap}
 @media (max-width:980px){.two-col{grid-template-columns:1fr}}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
 .kv b{color:#173f19}
@@ -674,15 +674,18 @@ details.adv[open]>summary{margin-bottom:6px}
 
             <h3 class="sub-h" style="margin-top:26px">4. 시간대 설비비 배분 설계 — 구입비는 SMP로, 설비비는 피크 발생 비중으로</h3>
             <p class="mini-note" style="margin:0 0 8px">현행 시간대 단가를 ① 구입비(그 시간대의 SMP)와 ② 나머지(설비비 몫)로 나누고, 설비비 몫을 피크 발생 비중에 맞춰 다시 나눕니다. 같은 사용 패턴에서 전력량요금 수입은 현행과 같게 맞춥니다(수입 중립).</p>
-            <div class="grid-in wide" style="margin:6px 0 10px">
+            <div class="grid-in pd-row" style="margin:6px 0 10px">
               <div class="field"><label for="pdCls">요금</label><select id="pdCls"><option value="산업용(을)" selected>산업용(을)</option><option value="일반용(을)">일반용(을)</option><option value="교육용(을)">교육용(을)</option></select></div>
               <div class="field"><label for="pdVolt">전압</label><select id="pdVolt"></select></div>
               <div class="field"><label for="pdOpt">선택요금</label><select id="pdOpt"><option value="I">선택Ⅰ</option><option value="II" selected>선택Ⅱ</option><option value="III">선택Ⅲ</option></select></div>
+            </div>
+            <div class="grid-in pd-row4" style="margin:0 0 10px">
               <div class="field"><label for="pdLoad">사용 패턴 연도</label><select id="pdLoad"></select></div>
               <div class="field"><label for="pdSmp">SMP 연도 (육지)</label><select id="pdSmp"></select></div>
-              <div class="field"><label for="pdBeta">설비비 중 모든 시간에 고르게 나눌 몫 (%)</label><input id="pdBeta" type="number" min="0" max="100" step="5" value="20"><span class="hint">나머지는 피크 발생 비중으로 배분. 100이면 설비비를 kWh마다 같게</span></div>
-              <div class="field"><label for="pdAlpha">개편 반영 정도 (%)</label><input id="pdAlpha" type="number" min="0" max="100" step="10" value="100"><span class="hint">100 = 완전 전환, 50 = 현행과 절반씩(단계적 도입)</span></div>
+              <div class="field"><label for="pdBeta">고르게 나눌 몫 (%)</label><input id="pdBeta" type="number" min="0" max="100" step="5" value="20"><span class="hint">설비비 중 모든 kWh에 똑같이 붙일 비율</span></div>
+              <div class="field"><label for="pdAlpha">개편 반영 정도 (%)</label><input id="pdAlpha" type="number" min="0" max="100" step="10" value="100"><span class="hint">0 = 현행 그대로, 100 = 조정안 그대로</span></div>
             </div>
+            <div class="pd-explain" id="pdExplain"></div>
             <div class="kpis" id="pdKpi"></div>
             <div class="tbl-scroll" id="pdTable" style="margin-top:14px"></div>
             <div class="lg" id="pdLegend" style="margin-top:14px"></div>
@@ -1150,7 +1153,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "12c73a706f";
+const VER = "45163155c1";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -3294,12 +3297,25 @@ function renderPeakDesign() {
     const smp = e ? ES[s][b] / e : 0, cur = e ? EP[s][b] / e : 0, fac = cur - smp;
     const newFac = e ? (beta * F / Et + (1 - beta) * F * W[s][b] / e) : 0;
     const adj = F <= 0 ? cur : smp + (1 - alpha) * fac + alpha * newFac;   // 나눌 설비비가 없으면 현행 그대로
-    cells.push({ s, b, e, share: e / Et * 100, smp, fac, cur, w: W[s][b] * 100, adj, d: adj - cur, orphan: e <= 0 });
+    cells.push({ s, b, e, share: e / Et * 100, smp, fac, cur, w: W[s][b] * 100, adj, nf: newFac, d: adj - cur, orphan: e <= 0 });
   }
   const used = cells.filter(c => !c.orphan), orphanW = sum(cells.filter(c => c.orphan).map(c => c.w));
   // 사용량이 없는 칸에 든 피크 몫은 나머지 칸에 피크 비중대로 다시 나눠 수입 중립을 지킨다
-  if (orphanW > 0 && F > 0) { const wS = sum(used.map(c => c.w)) || 1; for (const c of used) { const w2 = c.w / wS; const newFac = beta * F / Et + (1 - beta) * F * w2 / c.e; c.adj = c.smp + (1 - alpha) * c.fac + alpha * newFac; c.d = c.adj - c.cur; } }
+  if (orphanW > 0 && F > 0) { const wS = sum(used.map(c => c.w)) || 1; for (const c of used) { const w2 = c.w / wS; const newFac = beta * F / Et + (1 - beta) * F * w2 / c.e; c.nf = newFac; c.adj = c.smp + (1 - alpha) * c.fac + alpha * newFac; c.d = c.adj - c.cur; } }
   const Ra = sum(used.map(c => c.adj * c.e)), avgCur = Rt / Et, avgAdj = Ra / Et;
+  { // 쉽게 이해하기: 지금 설정을 원 단위로 풀어 쓰기
+    const fA = F / Et, sp0 = used.find(c => c.s === 0 && c.b === 2);
+    let h = "";
+    if (F <= 0) h = `<p><b>이 요금은 나눌 설비비가 없습니다.</b> 전력량요금이 SMP보다 낮아 ‘고르게 나눌 몫’과 ‘개편 반영 정도’를 바꿔도 단가는 현행 그대로입니다.</p>`;
+    else {
+      h += `<p><b>설비비가 무엇인가</b> — 이 요금의 전력량요금은 평균 ${fmt(avgCur, 1)}원/kWh이고, 이 가운데 ${fmt(St / Et, 1)}원은 한전이 전기를 사 오는 값(SMP)이며 나머지 <b>${fmt(fA, 1)}원</b>이 발전소·송배전망 같은 설비 비용(설비비)입니다. 위의 ‘고르게 나눌 몫’과 ‘개편 반영 정도’는 이 ${fmt(fA, 1)}원을 시간대별로 어떻게 나눌지를 정합니다.</p>`;
+      h += `<p><b>① 고르게 나눌 몫 ${fmt(beta * 100, 0)}%</b> — 설비비 ${fmt(fA, 1)}원 중 <b>${fmt(beta * fA, 1)}원</b>은 언제 쓰든 모든 kWh에 똑같이 붙이고, 나머지 <b>${fmt((1 - beta) * fA, 1)}원어치</b>는 피크가 생긴 시간대에만 몰아서 붙입니다. 구내식당에 빗대면, 좌석·주방 비용 가운데 몇 %를 모든 식권에 똑같이 붙이고 나머지를 가장 붐비는 석식 식권에만 붙일지입니다. `
+        + `0%로 하면 피크가 없는 시간대는 SMP만 내고 피크 시간대가 가장 비싸지며, 100%로 하면 모든 시간대가 SMP + ${fmt(fA, 1)}원이 되어 시간대 차이는 SMP 차이만 남습니다. 설비가 피크 때만이 아니라 평소에도 쓰인다고 보는 만큼 이 값을 높게 잡습니다.</p>`;
+      if (sp0) h += `<p><b>② 개편 반영 정도 ${fmt(alpha * 100, 0)}%</b> — 현행 단가에서 조정안 단가까지 얼마나 옮겨 갈지입니다. 여름 최대부하로 보면 0%는 현행 <b>${fmt(sp0.cur, 1)}원</b>, 100%는 조정안 <b>${fmt(sp0.smp + sp0.nf, 1)}원</b>${alpha >= 1 ? `이며, 지금은 100%라 조정안 그대로입니다.` : alpha <= 0 ? `이며, 지금은 0%라 현행 그대로입니다.` : `이고, 지금 ${fmt(alpha * 100, 0)}%는 그 사이 ${fmt(alpha * 100, 0)}% 지점인 <b>${fmt(sp0.adj, 1)}원</b>입니다.`} 한 번에 바꾸기 부담스러우면 1년 차 50%, 2년 차 100%처럼 단계적으로 올려 가는 경로를 볼 때 씁니다.</p>`;
+    }
+    $("#pdExplain").innerHTML = h;
+  }
+
   const mxC = Math.max(...used.map(c => c.cur)), mnC = Math.min(...used.map(c => c.cur)), mxA = Math.max(...used.map(c => c.adj)), mnA = Math.min(...used.map(c => c.adj));
   const sp = used.find(c => c.s === 0 && c.b === 2), top = [...used].sort((a, b) => b.d - a.d)[0], low = [...used].sort((a, b) => a.d - b.d)[0];
   $("#pdKpi").innerHTML =
