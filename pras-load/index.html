@@ -330,6 +330,17 @@ footer{background:#123214;color:#cfdfc6}
 .adj-grid input{width:100%;padding:5px 6px;border:1px solid #d6dde7;border-radius:7px;font:inherit;text-align:right}
 .hm text{font-size:10px;fill:#6b7686}
 .mini-note{font-size:12px;color:#6b7686;margin-top:6px;line-height:1.55}
+.st-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:980px){.st-grid2{grid-template-columns:minmax(0,1fr)}}
+.st-card{border:1px solid var(--card-line);border-radius:14px;padding:14px 16px;background:#fff;min-width:0}
+.st-svg{width:100%;height:auto;display:block}.st-map{max-width:520px}
+.st-svg .st-t{font-size:12px;fill:#555962}.st-svg .st-v{font-size:11.5px;fill:#222428;font-weight:650}.st-svg .st-b{font-size:12.5px;fill:#173f19;font-weight:750}
+.st-svg .st-in{font-size:11px;fill:#fff;font-weight:700}.st-svg .st-ax{stroke:#c9ced6;stroke-width:1}.st-svg .st-ref{stroke:#9aa1ab;stroke-width:1;stroke-dasharray:4 3}
+.st-lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#404349;margin:0 0 8px}.st-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.st-so{margin:10px 0 0;padding-top:8px;border-top:1px dashed #d6dae0;font-size:13px;color:#1e5d20;font-weight:600;line-height:1.55}
+.st-tag{display:inline-block;font-size:11px;font-weight:800;color:#1e5d20;background:#eef6e6;border:1px solid #cfe6c0;border-radius:99px;padding:1px 8px;margin-right:8px;vertical-align:1px}
+.st-heat td{text-align:center}
+
 .ws-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:4px 0 12px}
 .ws-kpi .kpi{min-height:0;padding:14px 15px;gap:4px}
 .ws-kpi .kpi .v{font-size:21px}
@@ -433,6 +444,7 @@ details.adv[open]>summary{margin-bottom:6px}
     <a href="#top" class="site-brand"><b class="brand-long">전력 사용 패턴·</b>요금제 진단<span>SIMULATOR</span></a>
     <ul id="navList">
       <li><a href="#overview" data-view="overview" class="active">개요</a></li>
+      <li><a href="#status" data-view="status">현황</a></li>
       <li><a href="#usage" data-view="usage">사용량·패턴</a></li>
       <li><a href="#diag" data-view="diag">요금제 진단</a></li>
       <li><a href="#sim" data-view="sim">개선안 시뮬레이터</a></li>
@@ -466,6 +478,80 @@ details.adv[open]>summary{margin-bottom:6px}
           <div class="sec-b">
             <div class="ov-grid" id="ovGrid"></div>
             <p class="mini-note" id="ovNote"></p>
+          </div>
+        </section>
+      </div>
+      <div class="view" data-view="status" hidden>
+        <div class="subtabs" role="tablist" aria-label="현황">
+          <button type="button" class="subtab active" data-sub="s-st-all">종합</button>
+          <button type="button" class="subtab" data-sub="s-st-cls">계약종</button>
+          <button type="button" class="subtab" data-sub="s-st-reg">지역</button>
+          <button type="button" class="subtab" data-sub="s-st-ind">업종</button>
+        </div>
+        <section class="sec" id="s-st-all">
+          <div class="sec-h">
+            <div><p class="eyebrow">현황 · Status</p><h2>10년 현황 한눈에 — 누가 얼마나 쓰고, 얼마를 내고, 어떻게 바뀌었나</h2><p class="desc">시계열·요금 분석에 앞서 2016년과 2025년을 비교합니다. 판매량·수입·고객은 한국전력통계(전수), 사용 패턴은 AMI 시간별 자료(판매량 보정)입니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="stpat">패턴 <small>CSV</small></button></div>
+          </div>
+          <div class="sec-b">
+            <div class="kpis" id="stKpis"></div>
+            <h3 class="sub-h" style="margin-top:22px">현황에서 읽히는 핵심 메시지 후보</h3>
+            <div id="stFind"></div>
+            <h3 class="sub-h" style="margin-top:22px">계약종별 판매량 지수 (2016 = 100)</h3>
+            <div class="lg" id="stIdxLegend"></div>
+            <div class="chart" id="stIdxChart"></div>
+            <h3 class="sub-h" style="margin-top:22px">사용 패턴 요약 — 시계열 분석으로 넘어가기 전 확인할 변화</h3>
+            <div style="overflow-x:auto" id="stPatTbl"></div>
+            <p class="mini-note">부하율 = 평균일 24시간 평균 ÷ 최대, 저녁 비중 = 하루 사용량 중 18~22시 몫, 주말·휴일 ÷ 평일 = 하루 평균 사용량 비. 자세한 시간대별 변화는 ‘사용량·패턴’ 탭에서 봅니다.</p>
+          </div>
+        </section>
+        <section class="sec" id="s-st-cls" hidden>
+          <div class="sec-h">
+            <div><p class="eyebrow">현황 · 계약종</p><h2>계약종별 현황 — 쓰는 비중과 내는 비중</h2><p class="desc">판매량·판매수입·고객수 비중, 10년 증가분의 출처, 원가 회수율을 함께 봅니다. 기타 = 가로등 + 심야.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="stcls">표 <small>CSV</small></button></div>
+          </div>
+          <div class="sec-b">
+            <div class="st-grid2">
+              <div class="st-card"><h3 class="sub-h">① 비중 비교 — 판매량 vs 판매수입 vs 고객수 (%)</h3><div id="stShare"></div></div>
+              <div class="st-card"><h3 class="sub-h">② 10년 증가분은 어디서 왔나 (판매량, TWh)</h3><div id="stWater"></div></div>
+            </div>
+            <div class="st-card" style="margin-top:14px"><h3 class="sub-h">③ 많이 늘었는데 원가보다 싸게 파는 곳은? — 증감률 × 원가 회수율 (원 크기 = 판매수입)</h3><div id="stBubble"></div></div>
+            <h3 class="sub-h" style="margin-top:22px">계약종별 현황표</h3>
+            <div style="overflow-x:auto" id="stClsTbl"></div>
+            <p class="mini-note">계약 1호당 사용량은 판매량 ÷ 고객호수 ÷ 12. 아파트 단일계약처럼 여러 세대가 한 계약인 경우가 있어 실제 세대당 사용량보다 큽니다. 원가 회수율은 요금제 진단 탭과 같은 기준(현행 요금표, 2025년 판매량)입니다.</p>
+          </div>
+        </section>
+        <section class="sec" id="s-st-reg" hidden>
+          <div class="sec-h">
+            <div><p class="eyebrow">현황 · 지역</p><h2>지역별 현황 — 어디서 쓰고 어디서 만드나</h2><p class="desc">17개 시도의 판매량·증감·자급률·계약종 구성. 판매량은 시도별 영업 실적, 발전량은 발전단(양수 포함) 기준입니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="streg">표 <small>CSV</small></button></div>
+          </div>
+          <div class="sec-b">
+            <div class="field" style="max-width:560px;margin-bottom:12px"><span class="lab">지도에 칠할 값</span>
+              <div class="seg" role="radiogroup" aria-label="지도 지표"><label><input type="radio" name="stMap" value="k1" checked><span>판매량</span></label><label><input type="radio" name="stMap" value="g"><span>10년 증감률</span></label><label><input type="radio" name="stMap" value="self"><span>자급률</span></label><label><input type="radio" name="stMap" value="ind"><span>산업용 비중</span></label></div></div>
+            <div class="st-grid2">
+              <div class="st-card"><h3 class="sub-h">① 시도 지도</h3><div id="stMap"></div><div id="stMapSo"></div></div>
+              <div class="st-card"><h3 class="sub-h">② 전력 자급률 — 발전량 ÷ 판매량</h3><div id="stSelf"></div></div>
+            </div>
+            <div class="st-card" style="margin-top:14px"><h3 class="sub-h">③ 지역 × 계약종 판매량 비중 (%)</h3><div style="overflow-x:auto" id="stHeat"></div></div>
+            <h3 class="sub-h" style="margin-top:22px">시도별 현황표</h3>
+            <div style="overflow-x:auto" id="stRegTbl"></div>
+          </div>
+        </section>
+        <section class="sec" id="s-st-ind" hidden>
+          <div class="sec-h">
+            <div><p class="eyebrow">현황 · 업종</p><h2>업종별 현황 — 수요 구조가 어떻게 바뀌었나</h2><p class="desc">용도별(가정·공공·서비스·제조·농림어업·광업)과 제조업 12개 업종(한국은행 구분) 판매량, AMI 기준 부하율을 봅니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="stind">표 <small>CSV</small></button></div>
+          </div>
+          <div class="sec-b">
+            <div class="st-card"><h3 class="sub-h">① 용도별 비중과 증감</h3><div id="stUse"></div></div>
+            <div class="st-grid2" style="margin-top:14px">
+              <div class="st-card"><h3 class="sub-h">② 제조업 업종 지도 (트리맵)</h3><div id="stTree"></div></div>
+              <div class="st-card"><h3 class="sub-h">③ 업종별 증감률</h3><div id="stDiv"></div></div>
+            </div>
+            <div class="st-card" style="margin-top:14px"><h3 class="sub-h">④ 증가율 × 부하율 — 어떤 수요가 늘고 있나 (원 크기 = 판매량)</h3><div id="stQuad"></div></div>
+            <h3 class="sub-h" style="margin-top:22px">제조업 업종별 현황표</h3>
+            <div style="overflow-x:auto" id="stIndTbl"></div>
           </div>
         </section>
       </div>
@@ -1153,7 +1239,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "a13fe41d1f";
+const VER = "5e2915440c";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -3138,6 +3224,7 @@ function renderAmi() {
 // ── 보기 전환 ───────────────────────────────────────────────────────────────
 const VIEW_RENDER = {
   overview: () => renderOverview(),
+  status: () => showSub(S.statusSub || "s-st-all"),
   usage: () => { renderAll(); renderContract(); renderRegion(); },
   diag: () => showSub(S.diagSub || "s-diag"),
   sim: () => renderSim(),
@@ -3347,12 +3434,13 @@ function renderPeakDesign() {
   $("#pdNote").innerHTML = `계산: ⑤ = ① + (1 − 반영 정도) × ② + 반영 정도 × [고르게 나눌 몫 × 설비비 총액 ÷ 전체 사용량 + (1 − 고르게 나눌 몫) × 설비비 총액 × ④ ÷ 그 칸 사용량]. 설비비 총액 = Σ사용량 × (현행 단가 − SMP). 요금표 ${ver.effective.replace(/-/g, ".")} 전력량요금(기본요금·기후환경·연료비조정 제외, 산업용(을) 봄·가을 주말 할인 포함), 사용 패턴 ${ly}년 시간별 자료(${t}), SMP ${sy}년 육지 월×날짜유형×시 평균, 피크 ${pkYLab(py)}년 ${PK_NLAB[N]}(위 기준 연도·피크 기준을 따름). 보고서 예시처럼 설비비 일부를 kWh 대신 피크 시간 최대수요(kW) 기준 기본요금으로 옮기는 방안은 이 표의 '피크 몫'이 그 후보입니다.`;
 }
 const SUB_RENDER = { "s-res": () => { renderDiag(); }, "s-fuel": () => renderFuel(), "s-region": () => { renderRegion(); }, "s-fin": () => renderFin(),
-  "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-peak": () => renderPeak(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi() };
+  "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-peak": () => renderPeak(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi(),
+  "s-st-all": () => renderStAll(), "s-st-cls": () => renderStCls(), "s-st-reg": () => renderStReg(), "s-st-ind": () => renderStInd() };
 // 하위 탭: 심화 분석·요금제 진단 공용. 섹션이 속한 보기 안에서만 전환한다.
 function showSub(id) {
   const sec = document.getElementById(id); if (!sec) return;
   const view = sec.closest(".view");
-  if (view.dataset.view === "diag") S.diagSub = id; else S.sub = id;
+  if (view.dataset.view === "diag") S.diagSub = id; else if (view.dataset.view === "status") S.statusSub = id; else S.sub = id;
   view.querySelectorAll(":scope > .sec").forEach(e => e.hidden = e.id !== id);
   view.querySelectorAll(".subtab").forEach(b => b.classList.toggle("active", b.dataset.sub === id));
   (SUB_RENDER[id] || (() => {}))(); redrawVisible();
@@ -3442,10 +3530,238 @@ function renderData() {
   $("#buildInfo").textContent = `빌드 ${VER}`;
 }
 
+// ── 현황 (계약종·지역·업종 10년) ─────────────────────────────────────────────
+const ST_G = [["ind", "산업용", "#2d7e2e"], ["gen", "일반용", "#1d4ed8"], ["res", "주택용", "#b42318"], ["edu", "교육용", "#a16207"], ["agr", "농사용", "#c2410c"], ["etc", "기타(가로등·심야)", "#9ca3af"]];
+const ST_TILE = { "경기": [1, 0], "강원": [2, 0], "인천": [0, 1], "서울": [1, 1], "충북": [2, 1], "경북": [3, 1], "충남": [0, 2], "세종": [1, 2], "대전": [2, 2], "대구": [3, 2], "울산": [4, 2], "전북": [0, 3], "광주": [1, 3], "경남": [2, 3], "부산": [3, 3], "전남": [0, 4], "제주": [0, 5] };
+const stEsc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const stSo = t => `<p class="st-so">→ ${t}</p>`;
+const stTW = (y0, y1) => `${y0}→${y1}`;
+function stRef() {
+  const R = D.ref, i0 = 0, i1 = R.years.length - 1;
+  const v = (key, g, i) => g === "etc" ? R[key].str[i] + R[key].night[i] : R[key][g][i];
+  const rows = ST_G.map(([g, n, c]) => ({ g, n, c, s0: v("sales", g, i0), s1: v("sales", g, i1), r0: v("rev", g, i0), r1: v("rev", g, i1), c0: v("cust", g, i0), c1: v("cust", g, i1) }));
+  const T = { s0: R.sales.total[i0], s1: R.sales.total[i1], r0: R.rev.total[i0], r1: R.rev.total[i1], c0: R.cust.total[i0], c1: R.cust.total[i1] };
+  return { rows, T, y0: R.years[i0], y1: R.years[i1], n: i1 - i0 };
+}
+function stShareBars(rows, T, keys, labels) {
+  const W = 620, x0 = 92, bw = W - x0 - 8, bh = 20, gap = 12; let y = 6, s = "";
+  keys.forEach(([a, tot], k) => {
+    s += `<text x="0" y="${y + 14}" class="st-t">${labels[k]}</text>`; let x = x0;
+    rows.forEach(r => { const w = r[a] / T[tot] * bw; s += `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${bh}" fill="${r.c}"><title>${r.n} ${fmt(r[a] / T[tot] * 100, 1)}%</title></rect>`; if (w > 30) s += `<text x="${x + w / 2}" y="${y + 14}" class="st-in" text-anchor="middle">${fmt(r[a] / T[tot] * 100, 0)}</text>`; x += w; });
+    y += bh + gap; if (k % 3 === 2 && k < keys.length - 1) y += 10;
+  });
+  return `<svg viewBox="0 0 ${W} ${y}" class="st-svg" role="img" aria-label="계약종별 비중">${s}</svg>`;
+}
+function stLegend(items) { return `<div class="st-lg">${items.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`; }
+function stWaterfall(rows, T, y0, y1) {
+  const W = 620, H = 230, L = 46, B = 196, items = [[String(y0), T.s0, null], ...rows.map(r => [r.n.replace("(가로등·심야)", ""), r.s1 - r.s0, r.c]), [String(y1), T.s1, null]];
+  let lo = Math.min(T.s0, T.s1), hi = Math.max(T.s0, T.s1), run = T.s0;
+  rows.forEach(r => { run += r.s1 - r.s0; lo = Math.min(lo, run); hi = Math.max(hi, run); });
+  lo = lo - (hi - lo) * 0.9; const sc = v => B - (v - lo) / (hi - lo) * (B - 14);
+  const bw = (W - L) / items.length; let s = `<line x1="${L}" x2="${W}" y1="${B}" y2="${B}" class="st-ax"/>`; run = T.s0;
+  items.forEach(([n, v, c], k) => {
+    const x = L + k * bw + bw * 0.18, w = bw * 0.64; let ya, yb, lab;
+    if (c == null) { ya = sc(v); yb = B; lab = fmt(v / 1e6, 1); } else { const a = run, b = run + v; ya = sc(Math.max(a, b)); yb = sc(Math.min(a, b)); run = b; lab = (v >= 0 ? "+" : "") + fmt(v / 1e6, 1); }
+    s += `<rect x="${x}" y="${ya}" width="${w}" height="${Math.max(1, yb - ya)}" fill="${c || "#6b7280"}"${c && v < 0 ? ' fill-opacity=".45"' : ""}/>`;
+    s += `<text x="${x + w / 2}" y="${ya - 4}" text-anchor="middle" class="st-v">${lab}</text><text x="${x + w / 2}" y="${B + 15}" text-anchor="middle" class="st-t">${n}</text>`;
+  });
+  s += `<text x="0" y="12" class="st-t">TWh</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="st-svg" role="img" aria-label="판매량 증가분 분해">${s}</svg>`;
+}
+function stBubble(pts, o) {
+  const W = o.W || 620, H = o.H || 300, L = 52, R = 18, T = 16, B = 40;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y).concat([o.yref]);
+  const xlo = Math.min(0, ...xs) - 5, xhi = Math.max(...xs) + 8, ylo = Math.min(...ys) - 12, yhi = Math.max(...ys) + 12;
+  const X = v => L + (v - xlo) / (xhi - xlo) * (W - L - R), Y = v => H - B - (v - ylo) / (yhi - ylo) * (H - T - B);
+  const rmax = Math.max(...pts.map(p => p.r)); let s = "";
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(o.yref)}" y2="${Y(o.yref)}" class="st-ref"/><text x="${L + 6}" y="${Y(o.yref) - 5}" class="st-t">${o.yrefLab}</text>`;
+  if (xlo < 0) s += `<line x1="${X(0)}" x2="${X(0)}" y1="${T}" y2="${H - B}" class="st-ref"/>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="st-ax"/><line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="st-ax"/>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" class="st-t">${o.xLab}</text><text x="12" y="${(T + H - B) / 2}" text-anchor="middle" class="st-t" transform="rotate(-90 12 ${(T + H - B) / 2})">${o.yLab}</text>`;
+  [...pts].sort((a, b) => b.r - a.r).forEach(p => { const r = 6 + (o.rMax || 30) * Math.sqrt(p.r / rmax); s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${r}" fill="${p.c}" fill-opacity=".35" stroke="${p.c}"><title>${p.n}: ${o.tip(p)}</title></circle>`; });
+  pts.forEach(p => s += `<text x="${X(p.x)}" y="${Y(p.y) + 4}" text-anchor="middle" class="st-b">${p.n}</text>`);
+  return `<svg viewBox="0 0 ${W} ${H}" class="st-svg" role="img" aria-label="${o.aria}">${s}</svg>`;
+}
+function stDiverge(items, o = {}) {
+  const W = 620, rh = 22, L = 104, M = o.sub ? 300 : 340, half = o.sub ? 130 : 200, mx = Math.max(...items.map(i => Math.abs(i.v)));
+  let s = `<line x1="${M}" x2="${M}" y1="0" y2="${items.length * rh}" class="st-ax"/>`;
+  items.forEach((it, k) => { const y = k * rh, w = Math.abs(it.v) / mx * half, pos = it.v >= 0;
+    s += `<text x="${L - 6}" y="${y + 15}" text-anchor="end" class="st-t">${it.n}</text><rect x="${pos ? M : M - w}" y="${y + 4}" width="${w}" height="${rh - 8}" fill="${pos ? "#2d7e2e" : "#c2410c"}"/><text x="${pos ? M + w + 4 : M - w - 4}" y="${y + 15}" text-anchor="${pos ? "start" : "end"}" class="st-v">${pct(it.v, 1)}</text>`;
+    if (o.sub) s += `<text x="${W}" y="${y + 15}" text-anchor="end" class="st-t">${o.sub(it)}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${items.length * rh}" class="st-svg" role="img" aria-label="증감률">${s}</svg>`;
+}
+function stTreemap(items, W = 620, H = 300) {
+  const tot = items.reduce((a, b) => a + b.v, 0), out = [];
+  const lay = (arr, x, y, w, h) => {   // 간단 squarify
+    if (!arr.length) return; if (arr.length === 1) { out.push({ ...arr[0], x, y, w, h }); return; }
+    const s = arr.reduce((a, b) => a + b.v, 0); let acc = 0, k = 0;
+    while (k < arr.length - 1 && (acc + arr[k].v) <= s / 2) acc += arr[k++].v; if (k === 0) acc = arr[k++].v;
+    const f = acc / s;
+    if (w >= h) { lay(arr.slice(0, k), x, y, w * f, h); lay(arr.slice(k), x + w * f, y, w * (1 - f), h); }
+    else { lay(arr.slice(0, k), x, y, w, h * f); lay(arr.slice(k), x, y + h * f, w, h * (1 - f)); }
+  };
+  lay([...items].sort((a, b) => b.v - a.v), 0, 0, W, H);
+  const col = g => g >= 0 ? `rgba(45,126,46,${0.18 + Math.min(1, g / 60) * 0.72})` : `rgba(194,65,12,${0.18 + Math.min(1, -g / 50) * 0.72})`;
+  let s = ""; out.forEach(r => { const dark = Math.abs(r.g) > 30;
+    s += `<rect x="${r.x + 1}" y="${r.y + 1}" width="${Math.max(0, r.w - 2)}" height="${Math.max(0, r.h - 2)}" fill="${col(r.g)}" rx="3"><title>${r.n} ${fmt(r.v / 1e3, 1)}TWh · ${pct(r.g, 1)}</title></rect>`;
+    if (r.w > 54 && r.h > 30) s += `<text x="${r.x + 7}" y="${r.y + 17}" class="st-b"${dark ? ' fill="#fff"' : ""}>${r.n}</text><text x="${r.x + 7}" y="${r.y + 32}" class="st-v"${dark ? ' fill="#fff"' : ""}>${fmt(r.v / 1e3, 1)}TWh · ${pct(r.g, 0)}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" class="st-svg" role="img" aria-label="제조업종 트리맵">${s}</svg>`;
+}
+function stSpark(vals, c) {
+  const W = 90, H = 22, lo = Math.min(...vals), hi = Math.max(...vals), r = hi - lo || 1;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="${c}" stroke-width="1.6" points="${vals.map((v, i) => `${(i / (vals.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 3 - (v - lo) / r * (H - 6)).toFixed(1)}`).join(" ")}"/></svg>`;
+}
+// 계약종별 평균일 패턴(AMI, 판매량 보정): 부하율·피크시각·저녁(18~22시) 비중·주말/평일
+function stPattern(big, yi) {
+  const C = { kind: "full", data: D.cube_tariff.data }; const p = new Array(24).fill(0), wd = [0, 0], we = [0, 0]; let days = 0;
+  D.meta.tariffs.forEach((t, i) => { if (D.meta.tariff_class[t].big !== big) return;
+    const a = sel(C, i, yi, "all", "all"); a.sum.forEach((v, h) => p[h] += v); days = a.days;
+    const b = sel(C, i, yi, "all", "0"); wd[0] += sum(b.sum); wd[1] = b.days;
+    const c1 = sel(C, i, yi, "all", "1"), c2 = sel(C, i, yi, "all", "2"); we[0] += sum(c1.sum) + sum(c2.sum); we[1] = c1.days + c2.days; });
+  if (!days) return null; const q = p.map(v => v / days), s = sum(q);
+  return { lf: s / 24 / Math.max(...q) * 100, pk: q.indexOf(Math.max(...q)), eve: sum(q.slice(18, 22)) / s * 100, wk: (we[0] / we[1]) / (wd[0] / wd[1]) * 100 };
+}
+function renderStatus() { const id = S.statusSub || "s-st-all"; ({ "s-st-all": renderStAll, "s-st-cls": renderStCls, "s-st-reg": renderStReg, "s-st-ind": renderStInd })[id](); }
+function stClsFind() {
+  const { rows, T, y0, y1 } = stRef(), d = T.s1 - T.s0, by = Object.fromEntries(rows.map(r => [r.g, r]));
+  const B = baseSummary(), rel = n => B && B.by[n] ? B.by[n].rel : null;
+  const top = [...rows].sort((a, b) => (b.s1 - b.s0) - (a.s1 - a.s0)), t2 = top[0].s1 - top[0].s0 + top[1].s1 - top[1].s0;
+  const gap = rows.map(r => ({ n: r.n, d: (r.r1 / T.r1 - r.s1 / T.s1) * 100 }));
+  const res = by.res, ind = by.ind;
+  return {
+    grow: `${y0}→${y1}년 판매량 증가 ${fmt(d / 1e6, 1)}TWh 가운데 <b>${top[0].n}·${top[1].n}이 ${fmt(t2 / d * 100, 0)}%</b>를 차지했고, 산업용은 ${pct((ind.s1 / ind.s0 - 1) * 100, 1)}로 사실상 정체입니다.`,
+    share: `${y1}년 주택용은 판매량의 ${fmt(res.s1 / T.s1 * 100, 1)}%를 쓰고 수입의 ${fmt(res.r1 / T.r1 * 100, 1)}%를 냅니다. 산업용은 판매량 ${fmt(ind.s1 / T.s1 * 100, 1)}% · 수입 ${fmt(ind.r1 / T.r1 * 100, 1)}%입니다.`,
+    rec: rel("산업용") != null ? `원가 회수율(평균 = 100)은 <b>산업용 ${fmt(rel("산업용"), 0)}, 주택용 ${fmt(rel("주택용"), 0)}</b> — 수요가 늘어난 쪽(주택·일반)이 원가보다 덜 내는 구조입니다.` : "",
+    price: `평균 판매단가는 산업용 ${fmt(ind.r0 / ind.s0, 0)}→${fmt(ind.r1 / ind.s1, 0)}원(${pct((ind.r1 / ind.s1 / (ind.r0 / ind.s0) - 1) * 100, 0)}), 주택용 ${fmt(res.r0 / res.s0, 0)}→${fmt(res.r1 / res.s1, 0)}원(${pct((res.r1 / res.s1 / (res.r0 / res.s0) - 1) * 100, 0)})으로 인상이 산업용에 집중됐습니다.`
+  };
+}
+function stRegData() {
+  const G = D.region, j0 = 0, j1 = G.years.length - 1, gy = G.gen_years.at(-1), gj = G.years.indexOf(gy);
+  const kwh = (s, j) => sum(G.bigs.map(b => G.sido_data[s][b].kwh[j]));
+  const big = (s, b, j) => G.sido_data[s][b].kwh[j];
+  const tot1 = sum(G.sido.map(s => kwh(s, j1)));
+  const rows = G.sido.map(s => { const k0 = kwh(s, j0), k1 = kwh(s, j1), gen = sum(Object.values(G.gen[gy][s].gen_MWh)) * 1e3;
+    const resC = G.sido_data[s]["주택용"].cust[j1] / 12;
+    return { s, k0, k1, g: (k1 / k0 - 1) * 100, sh: k1 / tot1 * 100, ind: big(s, "산업용", j1) / k1 * 100, gen_: (big(s, "일반용", j1)) / k1 * 100, res: big(s, "주택용", j1) / k1 * 100, self: gen / kwh(s, gj) * 100, perHh: big(s, "주택용", j1) / resC / 12 }; });
+  return { rows, y0: G.years[j0], y1: G.years[j1], gy, tot1 };
+}
+function stIndData() {
+  const S_ = D.st, n = S_.years.length - 1, y0 = S_.years[0], y1 = S_.years[n];
+  const use = Object.entries(S_.use).map(([k, v]) => ({ n: k, v0: v[0], v1: v[n], g: (v[n] / v[0] - 1) * 100 }));
+  const mfg = Object.entries(S_.mfg).map(([k, v]) => ({ n: k, v0: v[0], v: v[n], g: (v[n] / v[0] - 1) * 100, lf0: S_.mfg_pat[k]["2016"].lf, lf: S_.mfg_pat[k]["2025"].lf, nt: S_.mfg_pat[k]["2025"].night }));
+  return { use, mfg, y0, y1 };
+}
+function renderStAll() {
+  const { rows, T, y0, y1, n } = stRef();
+  $("#stKpis").innerHTML =
+    kpiBox("판매전력량", fmt(T.s1 / 1e6, 1) + "<small>TWh</small>", `${y0}년 ${fmt(T.s0 / 1e6, 1)} · ${pct((T.s1 / T.s0 - 1) * 100, 1)} (연 ${pct(cagr(T.s0, T.s1, n), 1)})`, true) +
+    kpiBox("판매수입", fmt(T.r1 / 1e9, 1) + "<small>조원</small>", `${y0}년 ${fmt(T.r0 / 1e9, 1)} · ${pct((T.r1 / T.r0 - 1) * 100, 1)}`) +
+    kpiBox("고객호수", fmt(T.c1 / 1e4, 0) + "<small>만호</small>", `${y0}년 ${fmt(T.c0 / 1e4, 0)} · ${pct((T.c1 / T.c0 - 1) * 100, 1)}`) +
+    kpiBox("평균 판매단가", fmt(T.r1 * 1e3 / (T.s1 * 1e3), 1) + "<small>원/kWh</small>", `${y0}년 ${fmt(T.r0 / T.s0, 1)} · ${pct((T.r1 / T.s1 / (T.r0 / T.s0) - 1) * 100, 1)}`);
+  const F = stClsFind(), RG = stRegData(), I = stIndData();
+  const rg = [...RG.rows].sort((a, b) => (b.k1 - b.k0) - (a.k1 - a.k0)), dT = sum(RG.rows.map(r => r.k1 - r.k0));
+  const self = [...RG.rows].sort((a, b) => b.self - a.self), mfgS = [...I.mfg].sort((a, b) => b.g - a.g);
+  const items = [
+    ["계약종", F.grow], ["계약종", F.share + " " + F.rec], ["계약종", F.price],
+    ["지역", `${RG.y0}→${RG.y1}년 판매량 증가의 <b>${fmt((rg[0].k1 - rg[0].k0 + rg[1].k1 - rg[1].k0) / dT * 100, 0)}%가 ${rg[0].s}·${rg[1].s}</b>에서 나왔습니다.`],
+    ["지역", `${RG.gy}년 발전량 ÷ 판매량(자급률)은 ${self[0].s} ${fmt(self[0].self, 0)}%, ${self[1].s} ${fmt(self[1].self, 0)}%인 반면 ${self.at(-1).s} ${fmt(self.at(-1).self, 0)}%, ${self.at(-2).s} ${fmt(self.at(-2).self, 0)}% — <b>생산지와 소비지가 다릅니다.</b>`],
+    ["업종", `용도별로 가정용 ${pct(I.use.find(u => u.n === "가정용").g, 1)}, 서비스업 ${pct(I.use.find(u => u.n === "서비스업").g, 1)} 늘고 제조업은 ${pct(I.use.find(u => u.n === "제조업").g, 1)}입니다.`],
+    ["업종", `제조업 안에서는 <b>${mfgS[0].n} ${pct(mfgS[0].g, 0)}, ${mfgS[1].n} ${pct(mfgS[1].g, 0)}</b> 늘고 ${mfgS.at(-1).n} ${pct(mfgS.at(-1).g, 0)}, ${mfgS.at(-2).n} ${pct(mfgS.at(-2).g, 0)} 줄었습니다. 늘어난 업종 중 ${I.mfg.filter(x => x.g > 0 && x.lf >= 88).sort((a, b) => b.v - a.v).map(x => `${x.n}(부하율 ${fmt(x.lf, 0)}%)`).join("·")}은 24시간 고르게 쓰는 <b>기저부하형</b>입니다.`]
+  ];
+  $("#stFind").innerHTML = items.map(([k, t]) => `<p class="finding"><span class="st-tag">${k}</span>${t}</p>`).join("");
+  // 계약종별 판매량 지수
+  const R = D.ref, ser = ST_G.map(([g, nme, c]) => ({ name: nme, color: c, values: R.years.map((y, i) => { const v = g === "etc" ? R.sales.str[i] + R.sales.night[i] : R.sales[g][i], v0 = g === "etc" ? R.sales.str[0] + R.sales.night[0] : R.sales[g][0]; return v / v0 * 100; }) }));
+  ser.push({ name: "전체", color: "#111827", width: 3, values: R.years.map((y, i) => R.sales.total[i] / R.sales.total[0] * 100) });
+  legend($("#stIdxLegend"), ser); lineChart($("#stIdxChart"), { labels: R.years.map(String), series: ser, yTitle: `${y0} = 100`, height: 260, zero: false, ref: 100, tipFmt: v => fmt(v, 1) });
+  // 패턴 요약표
+  const Y = D.meta.years, i0 = 0, i1 = Y.length - 1, bigs = ["산업용", "일반용", "주택용", "교육용", "농사용"];
+  const hh = h => `${h}시`;
+  let h = `<table class="tbl"><thead><tr><th>계약종</th><th>부하율(평균일)</th><th>피크 시각</th><th>저녁 18~22시 비중</th><th>주말·휴일 ÷ 평일</th><th>저녁 비중 ${Y[i0]}~${Y[i1]}</th></tr></thead><tbody>`;
+  const csv = [["계약종", "부하율" + Y[i0], "부하율" + Y[i1], "피크" + Y[i0], "피크" + Y[i1], "저녁" + Y[i0], "저녁" + Y[i1], "주말비" + Y[i0], "주말비" + Y[i1]]];
+  bigs.forEach((b, k) => { const a = stPattern(b, i0), z = stPattern(b, i1); if (!a || !z) return;
+    const ev = Y.map((_, yi) => (stPattern(b, yi) || {}).eve || 0), c = ST_G.find(g => g[1] === b)[2];
+    const cell = (x, y, d, u = "%") => `<td>${fmt(x, d)} → <b>${fmt(y, d)}</b>${u}</td>`;
+    h += `<tr><td>${b}</td>${cell(a.lf, z.lf, 1)}<td>${hh(a.pk)} → <b>${hh(z.pk)}</b></td>${cell(a.eve, z.eve, 1)}${cell(a.wk, z.wk, 0)}<td>${stSpark(ev, c)}</td></tr>`;
+    csv.push([b, a.lf.toFixed(1), z.lf.toFixed(1), a.pk, z.pk, a.eve.toFixed(2), z.eve.toFixed(2), a.wk.toFixed(1), z.wk.toFixed(1)]); });
+  $("#stPatTbl").innerHTML = h + "</tbody></table>"; CSV.stpat = csv;
+}
+function renderStCls() {
+  const { rows, T, y0, y1, n } = stRef(), F = stClsFind();
+  const lg = stLegend(ST_G.map(g => [g[1], g[2]]));
+  $("#stShare").innerHTML = lg + stShareBars(rows, T, [["s0", "s0"], ["r0", "r0"], ["c0", "c0"], ["s1", "s1"], ["r1", "r1"], ["c1", "c1"]], [`${y0} 판매량`, `${y0} 판매수입`, `${y0} 고객수`, `${y1} 판매량`, `${y1} 판매수입`, `${y1} 고객수`]) + stSo(F.share);
+  $("#stWater").innerHTML = stWaterfall(rows, T, y0, y1) + stSo(F.grow);
+  const B = baseSummary(), pts = rows.filter(r => r.g !== "etc").map(r => ({ n: r.n, c: r.c, x: (r.s1 / r.s0 - 1) * 100, y: B && B.by[r.n] ? B.by[r.n].rel : 100, r: r.r1 }));
+  $("#stBubble").innerHTML = stBubble(pts, { xLab: `판매량 증감률 ${y0}→${y1} (%)`, yLab: "원가 회수율 (평균 = 100)", yref: 100, yrefLab: "평균", aria: "계약종 증감률과 원가 회수율", W: 1100, H: 380, rMax: 46, tip: p => `증감 ${pct(p.x, 1)} · 회수율 ${fmt(p.y, 0)} · 수입 ${fmt(p.r / 1e9, 1)}조원` }) + stSo(F.rec || "");
+  let h = `<table class="tbl"><thead><tr><th>계약종</th><th>판매량 ${y1}<br>TWh</th><th>${stTW(y0, y1)}</th><th>판매량 비중</th><th>수입 비중</th><th>판매단가<br>원/kWh</th><th>단가 ${stTW(y0, y1)}</th><th>고객<br>만호</th><th>계약 1호당<br>kWh/월</th><th>원가 회수율<br>평균=100</th></tr></thead><tbody>`;
+  const csv = [["계약종", "판매량GWh" + y0, "판매량GWh" + y1, "증감%", "판매량비중%", "수입비중%", "단가" + y0, "단가" + y1, "고객" + y1, "호당kWh월", "회수율"]];
+  rows.forEach(r => { const p0 = r.r0 / r.s0, p1 = r.r1 / r.s1, rel = B && B.by[r.n] ? B.by[r.n].rel : null, hh = r.s1 * 1e3 / r.c1 / 12;
+    h += `<tr><td>${r.n}</td><td>${fmt(r.s1 / 1e6, 1)}</td><td>${pct((r.s1 / r.s0 - 1) * 100, 1)}</td><td>${fmt(r.s1 / T.s1 * 100, 1)}%</td><td>${fmt(r.r1 / T.r1 * 100, 1)}%</td><td>${fmt(p1, 1)}</td><td>${pct((p1 / p0 - 1) * 100, 0)}</td><td>${fmt(r.c1 / 1e4, 1)}</td><td>${fmt(hh, 0)}</td><td>${rel == null ? "–" : fmt(rel, 0)}</td></tr>`;
+    csv.push([r.n, (r.s0 / 1e3).toFixed(0), (r.s1 / 1e3).toFixed(0), ((r.s1 / r.s0 - 1) * 100).toFixed(2), (r.s1 / T.s1 * 100).toFixed(2), (r.r1 / T.r1 * 100).toFixed(2), p0.toFixed(1), p1.toFixed(1), r.c1, hh.toFixed(0), rel == null ? "" : rel.toFixed(1)]); });
+  $("#stClsTbl").innerHTML = h + "</tbody></table>" + stSo(F.price); CSV.stcls = csv;
+}
+function stTileMap(rows, key, fmtV, colFn, title) {
+  const cw = 92, ch = 56, g = 6; let s = "", maxC = 0, maxR = 0;
+  rows.forEach(r => { const p = ST_TILE[r.s]; if (!p) return; maxC = Math.max(maxC, p[0]); maxR = Math.max(maxR, p[1]);
+    const x = p[0] * (cw + g), y = p[1] * (ch + g), [bg, ink] = colFn(r[key]);
+    s += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="6" fill="${bg}"><title>${r.s} ${fmtV(r[key])}</title></rect><text x="${x + 8}" y="${y + 20}" class="st-b" fill="${ink}">${r.s}</text><text x="${x + 8}" y="${y + 40}" class="st-v" fill="${ink}">${fmtV(r[key])}</text>`; });
+  const W = (maxC + 1) * (cw + g), H = (maxR + 1) * (ch + g);
+  return `<svg viewBox="0 0 ${W} ${H}" class="st-svg st-map" role="img" aria-label="${title}">${s}</svg>`;
+}
+function renderStReg() {
+  const RG = stRegData(), { rows, y0, y1, gy } = RG, m = document.querySelector('input[name="stMap"]:checked').value;
+  const ramp = (t, neg) => { t = Math.max(0, Math.min(1, t)); const c = neg ? [194, 65, 12] : [45, 126, 46]; return [`rgba(${c.join(",")},${0.12 + t * 0.85})`, t > 0.55 ? "#fff" : "#17301a"]; };
+  const cfg = {
+    k1: { f: v => fmt(v / 1e9, 1) + "TWh", c: v => ramp(v / Math.max(...rows.map(r => r.k1))), t: `${y1}년 판매량` },
+    g: { f: v => pct(v, 1), c: v => v >= 0 ? ramp(v / Math.max(...rows.map(r => r.g))) : ramp(-v / 30, true), t: `${y0}→${y1} 판매량 증감률` },
+    self: { f: v => fmt(v, 0) + "%", c: v => v >= 100 ? ramp(Math.min(1, (v - 100) / 150)) : ramp((100 - v) / 100, true), t: `${gy}년 전력 자급률(발전량 ÷ 판매량) — 초록 = 생산 > 소비, 주황 = 소비 > 생산` },
+    ind: { f: v => fmt(v, 0) + "%", c: v => ramp(v / 80), t: `${y1}년 산업용 비중` }
+  }[m];
+  $("#stMap").innerHTML = `<p class="mini-note" style="margin:0 0 8px">${cfg.t}</p>` + stTileMap(rows, m, cfg.f, cfg.c, cfg.t);
+  const rg = [...rows].sort((a, b) => (b.k1 - b.k0) - (a.k1 - a.k0)), dT = sum(rows.map(r => r.k1 - r.k0));
+  $("#stMapSo").innerHTML = stSo(`증가량 상위 ${rg.slice(0, 3).map(r => `${r.s} +${fmt((r.k1 - r.k0) / 1e9, 1)}TWh`).join(", ")} — 세 곳이 전국 증가의 ${fmt(sum(rg.slice(0, 3).map(r => r.k1 - r.k0)) / dT * 100, 0)}%`);
+  const sr = [...rows].sort((a, b) => b.self - a.self);
+  $("#stSelf").innerHTML = stDiverge(sr.map(r => ({ n: r.s, v: r.self - 100 })), { sub: it => fmt(it.v + 100, 0) + "%" }) + `<p class="mini-note">막대 = 자급률 − 100%p (오른쪽 = 발전량이 판매량보다 많음). ${gy}년 발전단 발전량 기준.</p>` + stSo(`${sr.filter(r => r.self >= 100).map(r => r.s).join("·")}이 생산 지역, ${sr.filter(r => r.self < 50).map(r => r.s).join("·")}은 자급률 50% 미만의 소비 지역입니다.`);
+  // 지역 × 계약종 비중 히트맵 (산업·일반·주택·기타)
+  const cols = [["산업용", "ind"], ["일반용", "gen_"], ["주택용", "res"]], sr2 = [...rows].sort((a, b) => b.ind - a.ind);
+  let h = `<table class="tbl st-heat"><thead><tr><th>시도</th>${cols.map(c => `<th>${c[0]}</th>`).join("")}<th>기타</th><th>유형</th></tr></thead><tbody>`;
+  sr2.forEach(r => { const etc = 100 - r.ind - r.gen_ - r.res, typ = r.ind >= 55 ? "산업형" : r.gen_ + r.res >= 60 ? "도시형" : "혼합형";
+    h += `<tr><td>${r.s}</td>${cols.map(c => heatCell(r[c[1]], 0, 80, 0)).join("")}${heatCell(etc, 0, 80, 0)}<td>${typ}</td></tr>`; });
+  $("#stHeat").innerHTML = h + "</tbody></table>" + stSo(`산업용 비중이 55%를 넘는 산업형 지역은 ${sr2.filter(r => r.ind >= 55).map(r => r.s).join("·")}, 일반·주택이 60%를 넘는 도시형 지역은 ${sr2.filter(r => r.ind < 55 && r.gen_ + r.res >= 60).map(r => r.s).join("·")}입니다.`);
+  let t = `<table class="tbl"><thead><tr><th>시도</th><th>판매량 ${y1}<br>TWh</th><th>전국 비중</th><th>${stTW(y0, y1)}</th><th>산업용 비중</th><th>자급률 ${gy}</th></tr></thead><tbody>`;
+  const csv = [["시도", "판매량GWh" + y0, "판매량GWh" + y1, "증감%", "비중%", "산업비중%", "자급률%"]];
+  [...rows].sort((a, b) => b.k1 - a.k1).forEach(r => { t += `<tr><td>${r.s}</td><td>${fmt(r.k1 / 1e9, 1)}</td><td>${fmt(r.sh, 1)}%</td><td>${pct(r.g, 1)}</td><td>${fmt(r.ind, 0)}%</td><td>${fmt(r.self, 0)}%</td></tr>`;
+    csv.push([r.s, (r.k0 / 1e6).toFixed(0), (r.k1 / 1e6).toFixed(0), r.g.toFixed(2), r.sh.toFixed(2), r.ind.toFixed(1), r.self.toFixed(1)]); });
+  $("#stRegTbl").innerHTML = t + "</tbody></table>"; CSV.streg = csv;
+}
+function renderStInd() {
+  const I = stIndData(), { y0, y1 } = I;
+  const uc = { "가정용": "#b42318", "서비스업": "#1d4ed8", "공공용": "#0891b2", "제조업": "#2d7e2e", "농림어업": "#c2410c", "광업": "#9ca3af" };
+  const urows = I.use.map(u => ({ n: u.n, c: uc[u.n], s0: u.v0, s1: u.v1 })), UT = { s0: sum(I.use.map(u => u.v0)), s1: sum(I.use.map(u => u.v1)) };
+  $("#stUse").innerHTML = `<div class="st-grid2"><div>` + stLegend(urows.map(r => [r.n, r.c])) + stShareBars(urows, UT, [["s0", "s0"], ["s1", "s1"]], [`${y0} 판매량`, `${y1} 판매량`]) + `</div><div>` +
+    stDiverge(I.use.map(u => ({ n: u.n, v: u.g })).sort((a, b) => b.v - a.v), { sub: it => { const u = I.use.find(x => x.n === it.n); return `${fmt(u.v0 / 1e3, 1)} → ${fmt(u.v1 / 1e3, 1)}TWh`; } }) + `</div></div>` +
+    stSo(`늘어난 판매량 ${fmt((UT.s1 - UT.s0) / 1e3, 1)}TWh는 가정용(${pct(I.use.find(u => u.n === "가정용").g, 0)})·서비스업(${pct(I.use.find(u => u.n === "서비스업").g, 0)})에서 나왔고 제조업은 ${pct(I.use.find(u => u.n === "제조업").g, 1)}입니다.`);
+  const mf = I.mfg, mfS = [...mf].sort((a, b) => b.g - a.g), MT = sum(mf.map(x => x.v));
+  $("#stTree").innerHTML = stTreemap(mf.map(x => ({ n: x.n, v: x.v, g: x.g }))) + `<p class="mini-note">면적 = ${y1}년 판매량, 색 = ${y0}→${y1} 증감률(초록 증가 · 주황 감소). 한국은행 업종 구분.</p>` +
+    stSo(`상위 3개 업종(${[...mf].sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.n).join("·")})이 제조업 판매량의 ${fmt(sum([...mf].sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.v)) / MT * 100, 0)}%를 씁니다.`);
+  $("#stDiv").innerHTML = stDiverge(mfS.map(x => ({ n: x.n, v: x.g })), { sub: it => { const x = mf.find(z => z.n === it.n); return `${fmt(x.v0 / 1e3, 1)} → ${fmt(x.v / 1e3, 1)}TWh`; } }) +
+    stSo(`${mfS[0].n} ${pct(mfS[0].g, 0)}, ${mfS[1].n} ${pct(mfS[1].g, 0)} 증가 · ${mfS.at(-1).n} ${pct(mfS.at(-1).g, 0)}, ${mfS.at(-2).n} ${pct(mfS.at(-2).g, 0)} 감소`);
+  const lfAvg = sum(mf.map(x => x.lf * x.v)) / MT;
+  const pts = mf.map(x => ({ n: x.n, c: x.g >= 0 ? "#2d7e2e" : "#c2410c", x: x.g, y: x.lf, r: x.v }));
+  const hiQ = mf.filter(x => x.g > 0 && x.lf >= lfAvg).sort((a, b) => b.v - a.v);
+  $("#stQuad").innerHTML = stBubble(pts, { xLab: `판매량 증감률 ${y0}→${y1} (%)`, yLab: `부하율 ${y1} (평균일 곡선, %)`, yref: lfAvg, yrefLab: `가중평균 ${fmt(lfAvg, 0)}%`, aria: "제조업종 증감률과 부하율", W: 1100, H: 400, rMax: 42, tip: p => `증감 ${pct(p.x, 1)} · 부하율 ${fmt(p.y, 1)}% · ${fmt(p.r / 1e3, 1)}TWh` }) +
+    `<p class="mini-note">부하율 = 평균일 24시간 평균 ÷ 최대(AMI 업종 시간별 자료, 판매량 보정). 오른쪽 위 = 빠르게 늘면서 24시간 고르게 쓰는 업종.</p>` +
+    stSo(`오른쪽 위(증가·고부하율): ${hiQ.map(x => `${x.n}(${fmt(x.lf, 0)}%)`).join(", ")} — 기저부하가 늘어나는 쪽입니다.`);
+  let h = `<table class="tbl"><thead><tr><th>업종</th><th>판매량 ${y1}<br>TWh</th><th>제조업 비중</th><th>${stTW(y0, y1)}</th><th>부하율 ${y0}→${y1}</th><th>심야(22~08시) 비중 ${y1}</th></tr></thead><tbody>`;
+  const csv = [["업종", "판매량GWh" + y0, "판매량GWh" + y1, "증감%", "비중%", "부하율" + y0, "부하율" + y1, "심야비중" + y1]];
+  [...mf].sort((a, b) => b.v - a.v).forEach(x => { h += `<tr><td>${x.n}</td><td>${fmt(x.v / 1e3, 1)}</td><td>${fmt(x.v / MT * 100, 1)}%</td><td>${pct(x.g, 1)}</td><td>${fmt(x.lf0, 1)} → ${fmt(x.lf, 1)}%</td><td>${fmt(x.nt, 1)}%</td></tr>`;
+    csv.push([x.n, x.v0.toFixed(0), x.v.toFixed(0), x.g.toFixed(2), (x.v / MT * 100).toFixed(2), x.lf0, x.lf, x.nt]); });
+  $("#stIndTbl").innerHTML = h + "</tbody></table>"; CSV.stind = csv;
+}
+
 // ── 초기화 ──────────────────────────────────────────────────────────────────
 function opts(el, arr, val) { el.innerHTML = arr.map(a => Array.isArray(a) ? `<option value="${a[0]}">${a[1]}</option>` : `<option>${a}</option>`).join(""); if (val != null) el.value = val; }
 async function boot() {
-  [D.meta, D.tar, D.ana, D.cube_tariff, D.daily, D.ref, D.audit, D.cost, D.fuel, D.mon, D.zone, D.disc, D.net, D.wbin, D.rbin, D.ctr, D.region, D.fin] = await Promise.all(["meta", "tariffs", "analysis", "cube_tariff", "daily_tariff", "kepco_ref", "audit", "cost", "fuel", "monthly", "region_map", "discount", "network", "welfare_bins", "res_bins", "contract", "region", "fin"].map(j));
+  [D.meta, D.tar, D.ana, D.cube_tariff, D.daily, D.ref, D.audit, D.cost, D.fuel, D.mon, D.zone, D.disc, D.net, D.wbin, D.rbin, D.ctr, D.region, D.fin, D.st] = await Promise.all(["meta", "tariffs", "analysis", "cube_tariff", "daily_tariff", "kepco_ref", "audit", "cost", "fuel", "monthly", "region_map", "discount", "network", "welfare_bins", "res_bins", "contract", "region", "fin", "status"].map(j));
   D.cube_tariff_full = D.cube_tariff;
   const Y = D.meta.years;
   opts($("#year"), Y, S.year); opts($("#base"), Y, S.base); opts($("#dLoad"), Y, Y.at(-1)); opts($("#simLoad"), Y, Y.at(-1));
@@ -3467,6 +3783,7 @@ async function boot() {
   const on = (sel_, ev, fn) => document.querySelectorAll(sel_).forEach(e => e.addEventListener(ev, fn));
   on("#dim", "change", async e => { S.dim = e.target.value; await fillItems(); renderAll(); });
   on("#item", "change", e => { S.item = e.target.value; updateItemHint(); renderAll(); });
+  on('input[name="stMap"]', "change", () => renderStReg());
   on("#wbSeason", "change", () => renderWelfareBins());
   on("#wbYearSel", "change", () => renderWelfareBins());
   on("#wsYear, #wsFloor", "change", () => renderWelfareSim());
