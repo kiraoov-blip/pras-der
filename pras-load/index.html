@@ -340,6 +340,16 @@ footer{background:#123214;color:#cfdfc6}
 .st-so{margin:10px 0 0;padding-top:8px;border-top:1px dashed #d6dae0;font-size:13px;color:#1e5d20;font-weight:600;line-height:1.55}
 .st-tag{display:inline-block;font-size:11px;font-weight:800;color:#1e5d20;background:#eef6e6;border:1px solid #cfe6c0;border-radius:99px;padding:1px 8px;margin-right:8px;vertical-align:1px}
 .st-heat td{text-align:center}
+.ex-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.ex-bar>.field{flex:1 1 220px}.ex-bar>.ex-grow{flex:2 1 260px}.ex-bar>.field:last-child{flex:0 0 auto}
+.ex-btn{height:43px;white-space:nowrap;padding:0 22px;background:#2d7e2e;color:#fff;border-color:#2d7e2e}
+.ex-pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 6px;font-size:12px;color:#555962}.ex-pre span{font-weight:700;margin-right:4px}
+.ex-pre button,.ex-add{font-size:12px;border:1px solid #cfe6c0;background:#f6faf1;color:#1e5d20;border-radius:99px;padding:3px 10px;cursor:pointer}.ex-pre button:hover,.ex-add:hover{background:#e2f0d6}
+.ex-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.ex-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--card-line);border-radius:99px;padding:3px 4px 3px 10px;font-size:12.5px;background:#fff}
+.ex-chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}.ex-chip small{color:#828893}
+.ex-chip button{border:0;background:#f1f2f4;border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1;color:#555962}
+.ex-opts{margin:4px 0 12px}.ex-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.ex-rkgrid{grid-template-columns:minmax(0,1fr)}#exRkChart svg{max-width:760px;display:block;margin:0 auto}.ex-rk td:nth-child(2){max-width:none!important}.ex-rk td:nth-child(2){white-space:normal;max-width:190px;word-break:keep-all}.ex-rk{font-size:12.5px}.ex-rk td,.ex-rk th{padding-left:6px;padding-right:6px}.ex-scroll{max-height:560px;overflow:auto}.ex-rk td:nth-child(2),.ex-rk th:nth-child(2){text-align:left}.ex-rk td:first-child{color:#828893;width:36px}.ex-add{padding:2px 8px;white-space:nowrap}.ex-rk th[data-exsort]{cursor:pointer;white-space:nowrap}
 
 .ws-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:4px 0 12px}
 .ws-kpi .kpi{min-height:0;padding:14px 15px;gap:4px}
@@ -487,6 +497,7 @@ details.adv[open]>summary{margin-bottom:6px}
           <button type="button" class="subtab" data-sub="s-st-cls">계약종</button>
           <button type="button" class="subtab" data-sub="s-st-reg">지역</button>
           <button type="button" class="subtab" data-sub="s-st-ind">업종</button>
+          <button type="button" class="subtab" data-sub="s-st-ex">직접 분석</button>
         </div>
         <section class="sec" id="s-st-all">
           <div class="sec-h">
@@ -552,6 +563,61 @@ details.adv[open]>summary{margin-bottom:6px}
             <div class="st-card" style="margin-top:14px"><h3 class="sub-h">④ 증가율 × 부하율 — 어떤 수요가 늘고 있나 (원 크기 = 판매량)</h3><div id="stQuad"></div></div>
             <h3 class="sub-h" style="margin-top:22px">제조업 업종별 현황표</h3>
             <div style="overflow-x:auto" id="stIndTbl"></div>
+          </div>
+        </section>
+        <section class="sec" id="s-st-ex" hidden>
+          <div class="sec-h">
+            <div><p class="eyebrow">현황 · 직접 분석</p><h2>직접 골라 분석하기 — 시계열 · 두 연도 순위 · 구성 변화</h2><p class="desc">계약종·지역(시도·시군구·본부)·업종(용도·제조업종·업종 대분류·세부·월보)에서 항목을 골라 한 그래프에 겹쳐 봅니다. 업종과 지역을 함께 넣어 비교할 수도 있습니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="ex">시계열 <small>CSV</small></button><button class="btn" type="button" data-csv="exrank">순위 <small>CSV</small></button><button class="btn" type="button" data-csv="excross">구성 <small>CSV</small></button></div>
+          </div>
+          <div class="sec-b">
+            <h3 class="sub-h">① 시계열 비교 — 항목을 골라 추가 (최대 10개)</h3>
+            <div class="ex-bar">
+              <div class="field"><label for="exSrc">분류</label><select id="exSrc"></select></div>
+              <div class="field" id="exFiltWrap"><label for="exFilt">계약종</label><select id="exFilt"></select></div>
+              <div class="field ex-grow"><label for="exItem">항목 (입력하면 검색)</label><input type="search" id="exItem" list="exItemList" autocomplete="off"><datalist id="exItemList"></datalist></div>
+              <div class="field"><span class="lab">&nbsp;</span><button type="button" class="btn ex-btn" id="exAdd">+ 추가</button></div>
+            </div>
+            <p class="mini-note" id="exMsg" style="color:#b42318;margin:0"></p>
+            <div class="ex-pre"><span>빠른 선택</span>
+              <button type="button" data-expre="mix">업종 vs 지역 산업용</button><button type="button" data-expre="top_mfg">제조업 상위 5</button><button type="button" data-expre="base">주력 산업(반도체·자동차·조선·철강·석유화학)</button><button type="button" data-expre="svc">서비스 업종</button><button type="button" data-expre="cap">주요 시도</button><button type="button" data-expre="cls">계약종</button><button type="button" id="exClear">모두 지우기</button></div>
+            <div class="ex-chips" id="exChips"></div>
+            <div class="grid-in wide ex-opts">
+              <div class="field"><label for="exPer">주기</label><select id="exPer"><option value="year">연간 (2016~2025)</option><option value="mon">월간 (2016.1~2026.9)</option></select></div>
+              <div class="field"><label for="exMet">지표</label><select id="exMet"></select></div>
+              <div class="field"><label for="exTr">표시 방식</label><select id="exTr"></select></div>
+              <div class="field"><label for="exY0">시작</label><select id="exY0"></select></div>
+              <div class="field"><label for="exY1">끝</label><select id="exY1"></select></div>
+            </div>
+            <div class="lg" id="exLegend"></div>
+            <div class="chart" id="exChart"></div>
+            <div id="exNote"></div>
+            <div style="overflow-x:auto;margin-top:10px" id="exTbl"></div>
+
+            <h3 class="sub-h" style="margin-top:28px">② 두 연도 순위 비교 — 분류 안의 모든 항목</h3>
+            <div class="grid-in wide ex-opts">
+              <div class="field"><label for="exRkSrc">분류</label><select id="exRkSrc"></select></div>
+              <div class="field" id="exRkFiltWrap"><label for="exRkFilt">계약종</label><select id="exRkFilt"></select></div>
+              <div class="field"><label for="exRkMet">지표</label><select id="exRkMet"></select></div>
+              <div class="field"><label for="exRkA">기준 연도</label><select id="exRkA"></select></div>
+              <div class="field"><label for="exRkB">비교 연도</label><select id="exRkB"></select></div>
+              <div class="field"><label for="exRkQ">항목 검색</label><input type="search" id="exRkQ" placeholder="예: 제조, 강남"></div>
+            </div>
+            <div class="st-grid2 ex-rkgrid">
+              <div class="st-card"><div id="exRkChart"></div></div>
+              <div class="st-card ex-scroll"><div id="exRkTbl"></div></div>
+            </div>
+
+            <h3 class="sub-h" style="margin-top:28px">③ 구성 변화 — 한 항목을 다른 분류로 쪼개 연도별 비중</h3>
+            <div class="grid-in wide ex-opts">
+              <div class="field"><label for="exXMode">무엇을 무엇으로</label><select id="exXMode"></select></div>
+              <div class="field"><label for="exXItem">항목</label><select id="exXItem"></select></div>
+            </div>
+            <div class="lg" id="exXLegend"></div>
+            <div class="chart" id="exXChart"></div>
+            <div id="exXSo"></div>
+            <div style="overflow-x:auto;margin-top:10px" id="exXTbl"></div>
+            <p class="mini-note">업종 × 계약종, 지역본부 × 계약종은 AMI 시간별 자료(판매량 보정)의 교차 집계이고, 시도·시군구 × 계약종은 영업실적입니다. 업종 × 지역을 직접 교차한 자료는 원자료에 없어, ①에서 업종과 지역을 한 그래프에 함께 넣어 비교하도록 했습니다.</p>
           </div>
         </section>
       </div>
@@ -3435,7 +3501,7 @@ function renderPeakDesign() {
 }
 const SUB_RENDER = { "s-res": () => { renderDiag(); }, "s-fuel": () => renderFuel(), "s-region": () => { renderRegion(); }, "s-fin": () => renderFin(),
   "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-peak": () => renderPeak(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi(),
-  "s-st-all": () => renderStAll(), "s-st-cls": () => renderStCls(), "s-st-reg": () => renderStReg(), "s-st-ind": () => renderStInd() };
+  "s-st-all": () => renderStAll(), "s-st-cls": () => renderStCls(), "s-st-reg": () => renderStReg(), "s-st-ind": () => renderStInd(), "s-st-ex": () => renderStEx() };
 // 하위 탭: 심화 분석·요금제 진단 공용. 섹션이 속한 보기 안에서만 전환한다.
 function showSub(id) {
   const sec = document.getElementById(id); if (!sec) return;
@@ -3756,6 +3822,262 @@ function renderStInd() {
   [...mf].sort((a, b) => b.v - a.v).forEach(x => { h += `<tr><td>${x.n}</td><td>${fmt(x.v / 1e3, 1)}</td><td>${fmt(x.v / MT * 100, 1)}%</td><td>${pct(x.g, 1)}</td><td>${fmt(x.lf0, 1)} → ${fmt(x.lf, 1)}%</td><td>${fmt(x.nt, 1)}%</td></tr>`;
     csv.push([x.n, x.v0.toFixed(0), x.v.toFixed(0), x.g.toFixed(2), (x.v / MT * 100).toFixed(2), x.lf0, x.lf, x.nt]); });
   $("#stIndTbl").innerHTML = h + "</tbody></table>"; CSV.stind = csv;
+}
+
+// ── 현황 · 직접 분석(탐색기): 분류·항목을 골라 시계열·순위·교차 구성 비교 ─────────────────────
+const EX_Y = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+const EX_BIG = [["", "전체"], ["주택용", "주택용"], ["일반용", "일반용"], ["산업용", "산업용"], ["교육용", "교육용"], ["농사용", "농사용"], ["가로등", "가로등"], ["심야", "심야"]];
+const EX_BIGKEY = { "주택용": "res", "일반용": "gen", "교육용": "edu", "산업용": "ind", "농사용": "agr", "가로등": "str", "심야": "night", "": "total" };
+const EX_SRC = {
+  cls: { lab: "계약종 대분류 · 한국전력통계", mon: true, shape: true },
+  tariff: { lab: "계약종 세부 34 · AMI(판매량 보정)", mon: true, shape: true },
+  sido: { lab: "시도 17 · 영업실적", mon: true, filt: true },
+  sgg: { lab: "시군구 231 · 영업실적", filt: true },
+  hq: { lab: "지역본부 15 · AMI", mon: true, shape: true },
+  use: { lab: "용도 6 · 한국전력통계" },
+  mfg: { lab: "제조업종 12 · 한국전력통계(한국은행 구분)", shape: true },
+  indg: { lab: "업종 대분류 24 · AMI", mon: true, shape: true },
+  ind: { lab: "업종 세부 78 · AMI(한국표준산업분류 중분류)", mon: true, shape: true },
+  mind: { lab: "업종 · 전력통계월보(2021~, 월별)", mon: true }
+};
+const EX_MET = [["sales", "판매량", "GWh"], ["rev", "판매수입", "억원"], ["cust", "고객호수", "호"], ["price", "판매단가", "원/kWh"], ["perCust", "계약 1호당 판매량", "kWh/월"],
+  ["lf", "부하율(평균일)", "%"], ["eve", "저녁 18~22시 비중", "%"], ["night", "심야 22~08시 비중", "%"], ["wk", "주말·휴일 ÷ 평일", "%"], ["summer", "여름(6~8월) 비중", "%"], ["peak", "피크 시각(평균일)", "시"]];
+const EX_SHAPE = new Set(["lf", "eve", "night", "wk", "summer", "peak"]);
+const EX_COL = ["#2d7e2e", "#b42318", "#1d4ed8", "#c2410c", "#7c3aed", "#0891b2", "#a16207", "#be185d", "#4b5563", "#65a30d"];
+const EX = { series: null, cache: {} };
+function exItems(src) {
+  const G = D.region;
+  switch (src) {
+    case "cls": return ["전체", "주택용", "일반용", "교육용", "산업용", "농사용", "가로등", "심야"];
+    case "tariff": return D.meta.tariffs;
+    case "sido": return G.sido;
+    case "sgg": return G.sgg.map(x => `${x.s} ${x.g}`);
+    case "hq": return D.meta.regions;
+    case "use": return Object.keys(D.st.use);
+    case "mfg": return Object.keys(D.st.mfg);
+    case "indg": return IND_GROUPS.map(g => g[0]);
+    case "ind": return D.meta.industries;
+    case "mind": return Object.keys(D.mon.industry_sales).filter(k => !["합계", "소계", "서비스"].includes(k));
+  }
+  return [];
+}
+// 평균일·계절 지표: full 큐브 한 해 [month][dtype][hour] (MWh 합)
+function exShapeOf(Y, yi) {
+  if (!Y) return null; const days = D.meta.days[String(D.meta.years[yi])], p = new Array(24).fill(0); let nd = 0, wd = 0, we = 0, nwd = 0, nwe = 0, tot = 0, su = 0;
+  for (let m = 0; m < 12; m++) for (let d = 0; d < 3; d++) { const r = Y[m][d], n = days[m][d]; nd += n; const s_ = sum(r); tot += s_; if (m >= 5 && m <= 7) su += s_;
+    if (d === 0) { wd += s_; nwd += n; } else { we += s_; nwe += n; } for (let h = 0; h < 24; h++) p[h] += r[h]; }
+  if (!nd || !tot) return null; const q = p.map(v => v / nd), s = sum(q), mx = Math.max(...q);
+  return { lf: s / 24 / mx * 100, peak: q.indexOf(mx), eve: sum(q.slice(18, 22)) / s * 100, night: (sum(q.slice(22)) + sum(q.slice(0, 8))) / s * 100, wk: (we / nwe) / (wd / nwd) * 100, summer: su / tot * 100 };
+}
+function exFromCube(arr) {   // arr[year][month][dtype][hour] → 연간·월간·지표
+  const yi = y => D.meta.years.indexOf(y), ann = EX_Y.map(y => { const Y = arr[yi(y)]; return Y ? sum(Y.map(M => sum(M.map(sum)))) : null; });
+  const mon = {}; EX_Y.forEach(y => { const Y = arr[yi(y)]; if (Y) Y.forEach((M, m) => mon[`${y}-${String(m + 1).padStart(2, "0")}`] = sum(M.map(sum))); });
+  return { sales: ann, rev: EX_Y.map(() => null), cust: EX_Y.map(() => null), mon, shape: EX_Y.map(y => exShapeOf(arr[yi(y)], yi(y))) };
+}
+function exSumCube(list) { let a = null; for (const x of list) { if (!x) continue; if (!a) a = zerosLike(x); addInto(a, x); } return a; }
+async function exGet(src, item, filt = "") {
+  const key = `${src}|${item}|${filt}`; if (EX.cache[key]) return EX.cache[key];
+  const nul = () => EX_Y.map(() => null); let o = null;
+  if (src === "cls") {
+    const R = D.ref, g = item === "전체" ? "total" : EX_BIGKEY[item], ri = y => R.years.indexOf(y);
+    o = { sales: EX_Y.map(y => R.sales[g][ri(y)]), rev: EX_Y.map(y => R.rev[g][ri(y)] * 1e3), cust: EX_Y.map(y => R.cust[g][ri(y)]), mon: D.mon.sales[g] };
+    const C = await cube("tariff"), ids = D.meta.tariffs.map((t, i) => [t, i]).filter(([t]) => item === "전체" || D.meta.tariff_class[t].big === item).map(x => x[1]);
+    const agg = exSumCube(ids.map(i => C.data[i])); o.shape = EX_Y.map(y => agg ? exShapeOf(agg[D.meta.years.indexOf(y)], D.meta.years.indexOf(y)) : null);
+  } else if (src === "tariff" || src === "hq" || src === "ind" || src === "indg") {
+    const C = await cube({ tariff: "tariff", hq: "region", ind: "industry", indg: "industry_group" }[src]); o = exFromCube(C.data[C.names.indexOf(item)]);
+    if (src === "tariff" && D.ctr && D.ctr.monthly[item]) { const M = D.ctr.monthly[item];
+      o.rev = EX_Y.map(y => { const k = D.ctr.years.indexOf(String(y)); return k < 0 ? null : sum(M.rev[k]); });
+      o.cust = EX_Y.map(y => { const k = D.ctr.years.indexOf(String(y)); return k < 0 ? null : sum(M.cust[k]) / 12; }); }
+  } else if (src === "sido" || src === "sgg") {
+    const G = D.region, gy = y => G.years.indexOf(String(y)), bigs = filt ? [filt] : G.bigs;
+    const rec = src === "sido" ? G.sido_data[item] : G.sgg.find(x => `${x.s} ${x.g}` === item);
+    const f = (fld, y) => { const j_ = gy(y); if (j_ < 0) return null; let s = 0; for (const b of bigs) { const r = rec[b]; if (r && r[fld]) s += r[fld][j_] || 0; } return s; };
+    o = { sales: EX_Y.map(y => f("kwh", y) / 1e3), rev: EX_Y.map(y => f("rev", y)), cust: EX_Y.map(y => f("cust", y) / 12), shape: nul() };
+    if (src === "sido") { const RS = D.mon.region_sales[item]; o.mon = RS ? RS[EX_BIGKEY[filt]] : null; }
+  } else if (src === "use" || src === "mfg") {
+    const v = D.st[src][item]; o = { sales: v.map(x => x * 1e3), rev: nul(), cust: nul(), shape: nul() };
+    if (src === "mfg") { const C = await cube("industry"), agg = exSumCube((D.st.mfg_ami[item] || []).map(n => C.data[C.names.indexOf(n)])); if (agg) o.shape = EX_Y.map(y => exShapeOf(agg[D.meta.years.indexOf(y)], D.meta.years.indexOf(y))); }
+  } else if (src === "mind") {
+    const M = D.mon.industry_sales[item];
+    o = { sales: EX_Y.map(y => { let s = 0, n = 0; for (let m = 1; m <= 12; m++) { const v = M[`${y}-${String(m).padStart(2, "0")}`]; if (v) { s += v; n++; } } return n === 12 ? s : null; }), rev: nul(), cust: nul(), mon: M, shape: nul() };
+  }
+  if (!o.shape) o.shape = nul();
+  EX.cache[key] = o; return o;
+}
+async function exTotal(src, filt) {   // 비중 분모: 같은 분류 전체 합
+  const key = `T|${src}|${filt}`; if (EX.cache[key]) return EX.cache[key];
+  let t;
+  if (src === "cls") t = (await exGet("cls", "전체")).sales;
+  else { const its = exItems(src), arr = await Promise.all(its.map(i => exGet(src, i, filt))); t = EX_Y.map((_, k) => { let s = 0, ok = false; for (const a of arr) if (a.sales[k] != null) { s += a.sales[k]; ok = true; } return ok ? s : null; }); }
+  EX.cache[key] = t; return t;
+}
+function exVal(o, met, k) {
+  const s = o.sales[k], r = o.rev[k], c = o.cust[k];
+  switch (met) {
+    case "sales": return s == null ? null : s / 1e3;
+    case "rev": return r == null ? null : r / 1e8;
+    case "cust": return c;
+    case "price": return r == null || !s ? null : r / (s * 1e3);
+    case "perCust": return s == null || !c ? null : s * 1e3 / c / 12;
+    default: return o.shape[k] ? o.shape[k][met] : null;
+  }
+}
+const exName = s => `${s.item}${s.filt ? " · " + s.filt : ""}`;
+const exSrcShort = s => ({ cls: "계약종", tariff: "계약종 세부", sido: "시도", sgg: "시군구", hq: "본부", use: "용도", mfg: "제조업종", indg: "업종 대분류", ind: "업종 세부", mind: "업종(월보)" })[s];
+function exFillItems() {
+  const src = $("#exSrc").value, its = exItems(src);
+  $("#exItemList").innerHTML = its.map(i => `<option value="${stEsc(i)}"></option>`).join("");
+  $("#exItem").value = ""; $("#exItem").placeholder = `${its.length}개 중 검색 · 예: ${its[Math.min(3, its.length - 1)]}`;
+  $("#exFiltWrap").hidden = !EX_SRC[src].filt;
+}
+function exAdd(src, item, filt = "") {
+  if (!exItems(src).includes(item)) { $("#exMsg").textContent = `‘${item}’은(는) ${EX_SRC[src].lab}에 없습니다. 목록에서 고르세요.`; return false; }
+  if (EX.series.some(s => s.src === src && s.item === item && s.filt === filt)) return false;
+  if (EX.series.length >= 10) { $("#exMsg").textContent = "최대 10개까지 비교할 수 있습니다. 칩의 ×로 빼고 추가하세요."; return false; }
+  EX.series.push({ src, item, filt }); $("#exMsg").textContent = ""; return true;
+}
+const EX_PRESET = {
+  mix: [["mfg", "컴퓨터전자"], ["mfg", "전기장비"], ["mfg", "1차금속"], ["sido", "경기", "산업용"], ["sido", "충남", "산업용"]],
+  top_mfg: [["mfg", "석유정제·화학"], ["mfg", "컴퓨터전자"], ["mfg", "1차금속"], ["mfg", "운송장비"], ["mfg", "음식료"]],
+  base: [["indg", "반도체"], ["indg", "자동차"], ["indg", "조선"], ["indg", "철강·금속"], ["indg", "석유화학·정유"]],
+  cap: [["sido", "서울"], ["sido", "경기"], ["sido", "인천"], ["sido", "충남"], ["sido", "경북"]],
+  svc: [["indg", "정보통신"], ["indg", "도소매·숙박·음식"], ["indg", "금융·전문·사업서비스"], ["indg", "공공·교육·보건"], ["indg", "부동산·임대"]],
+  cls: [["cls", "주택용"], ["cls", "일반용"], ["cls", "산업용"], ["cls", "교육용"], ["cls", "농사용"]]
+};
+async function renderExplore() {
+  if (!EX.series) { EX.series = []; EX_PRESET.mix.forEach(p => exAdd(...p)); }
+  $("#exChips").innerHTML = EX.series.map((s, i) => `<span class="ex-chip" style="--c:${EX_COL[i % 10]}"><i></i><small>${exSrcShort(s.src)}</small> ${stEsc(exName(s))}<button type="button" data-exdel="${i}" aria-label="${stEsc(exName(s))} 빼기">×</button></span>`).join("") || `<span class="mini-note">아래에서 분류와 항목을 골라 추가하세요.</span>`;
+  const met = $("#exMet").value, tr = $("#exTr").value, per = $("#exPer").value, y0 = +$("#exY0").value, y1 = +$("#exY1").value, mU = EX_MET.find(m => m[0] === met);
+  const data = await Promise.all(EX.series.map(s => exGet(s.src, s.item, s.filt)));
+  const notes = [];
+  let labels, series = [];
+  if (per === "mon") {
+    if (met !== "sales") notes.push("월간은 판매량만 볼 수 있습니다(판매량으로 표시).");
+    const keys = []; for (let y = y0; y <= Math.min(y1 + 1, 2026); y++) for (let m = 1; m <= 12; m++) keys.push(`${y}-${String(m).padStart(2, "0")}`);
+    const last = keys.filter(k => data.some(d => d.mon && d.mon[k] != null)).at(-1); labels = keys.slice(0, keys.indexOf(last) + 1);
+    EX.series.forEach((s, i) => { const d = data[i]; if (!d.mon) { notes.push(`${exName(s)}: 월별 자료가 없어 뺐습니다(${EX_SRC[s.src].lab}).`); return; }
+      let v = labels.map(k => d.mon[k] != null ? d.mon[k] / 1e3 : null);
+      if (tr === "yoy") v = v.map((x, k) => k >= 12 && x != null && v[k - 12] ? (x / v[k - 12] - 1) * 100 : null);
+      else if (tr === "ma12") v = v.map((x, k) => { if (k < 11) return null; const w = v.slice(k - 11, k + 1); return w.some(z => z == null) ? null : sum(w); });
+      else if (tr === "idx") { const b = v.find(x => x != null); v = v.map(x => x == null || !b ? null : x / b * 100); }
+      series.push({ name: `${exName(s)}`, color: EX_COL[i % 10], values: v, src: s.src }); });
+  } else {
+    const ks = EX_Y.map((y, k) => [y, k]).filter(([y]) => y >= y0 && y <= y1); labels = ks.map(([y]) => String(y));
+    for (let i = 0; i < EX.series.length; i++) {
+      const s = EX.series[i], d = data[i]; let v = ks.map(([, k]) => exVal(d, met, k));
+      if (v.every(x => x == null)) { notes.push(`${exName(s)}: ‘${mU[1]}’ 자료가 없습니다(${EX_SRC[s.src].lab}${EX_SHAPE.has(met) ? " — 시간대 지표는 AMI 분류에서만" : met === "rev" || met === "cust" || met === "price" ? " — 수입·고객은 한국전력통계·영업실적·계약종 세부(2022~)에서만" : ""}).`); continue; }
+      if (tr === "share") { if (met !== "sales") { notes.push("비중은 판매량 기준으로 계산합니다."); } const T = await exTotal(s.src, s.filt); v = ks.map(([, k]) => d.sales[k] != null && T[k] ? d.sales[k] / T[k] * 100 : null); }
+      else if (tr === "idx") { const b = v.find(x => x != null); v = v.map(x => x == null || !b ? null : x / b * 100); }
+      else if (tr === "yoy") v = v.map((x, k) => k > 0 && x != null && v[k - 1] ? (x / v[k - 1] - 1) * 100 : null);
+      series.push({ name: exName(s), color: EX_COL[i % 10], values: v, src: s.src });
+    }
+  }
+  const unit = per === "mon" ? (tr === "yoy" ? "전년 동월 대비 %" : tr === "idx" ? "첫 달 = 100" : tr === "ma12" ? "12개월 이동합계 GWh" : "GWh/월")
+    : tr === "share" ? "분류 내 판매량 비중 %" : tr === "idx" ? `${y0} = 100` : tr === "yoy" ? "전년 대비 %" : mU[2];
+  legend($("#exLegend"), series);
+  lineChart($("#exChart"), { labels, series, yTitle: unit, height: 320, zero: tr === "yoy" || EX_SHAPE.has(met) || tr === "idx" ? false : true, ref: tr === "idx" ? 100 : tr === "yoy" ? 0 : null, tipFmt: v => met === "peak" && tr === "raw" && per !== "mon" ? fmt(v, 0) + "시" : fmt(v, Math.abs(v) >= 1000 ? 0 : 1), maxTicks: per === "mon" ? 12 : 12 });
+  $("#exNote").innerHTML = [...new Set(notes)].map(n => `<p class="mini-note" style="margin:2px 0">· ${stEsc(n)}</p>`).join("") +
+    (new Set(EX.series.map(s => s.src === "sido" || s.src === "sgg" ? "a" : ["tariff", "hq", "ind", "indg"].includes(s.src) ? "b" : "c")).size > 1 ? `<p class="mini-note" style="margin:2px 0">· 출처가 다른 항목(영업실적·한국전력통계·AMI)을 함께 볼 때는 수준보다 <b>지수·증감률</b>로 비교하는 편이 안전합니다.</p>` : "");
+  // 요약표
+  const rows = [["항목", "분류", "시작", "끝", "변화", "변화율%", "연평균%", "최대", "최소"]];
+  let h = `<table class="tbl"><thead><tr><th>항목</th><th>분류</th><th>${labels[0]}</th><th>${labels.at(-1)}</th><th>변화</th><th>변화율</th><th>연평균</th><th>최대</th><th>최소</th></tr></thead><tbody>`;
+  series.forEach(se => { const v = se.values, fi = v.findIndex(x => x != null), li = v.length - 1 - [...v].reverse().findIndex(x => x != null);
+    if (fi < 0) return; const a = v[fi], b = v[li], mx = Math.max(...v.filter(x => x != null)), mn = Math.min(...v.filter(x => x != null)), n = per === "mon" ? (li - fi) / 12 : li - fi;
+    const lvl = tr === "raw" || tr === "ma12", cg = lvl && a > 0 && b > 0 && n > 0 ? cagr(a, b, n) : null, d_ = b - a, dp = lvl && a ? (b / a - 1) * 100 : null;
+    const dd = x => fmt(x, Math.abs(x) >= 1000 ? 0 : 1);
+    h += `<tr><td><span class="ex-dot" style="background:${se.color}"></span>${stEsc(se.name)}</td><td>${exSrcShort(se.src)}</td><td>${dd(a)}</td><td>${dd(b)}</td><td class="${d_ > 0 ? "pos" : d_ < 0 ? "neg" : ""}">${(d_ > 0 ? "+" : "") + dd(d_)}</td><td>${dp == null ? "–" : pct(dp, 1)}</td><td>${cg == null ? "–" : pct(cg, 1)}</td><td>${dd(mx)} <small>${labels[v.indexOf(mx)]}</small></td><td>${dd(mn)} <small>${labels[v.indexOf(mn)]}</small></td></tr>`;
+    rows.push([se.name, exSrcShort(se.src), a, b, d_, dp, cg, mx, mn]); });
+  $("#exTbl").innerHTML = h + `</tbody></table><p class="mini-note">단위: ${unit}. 변화율·연평균은 값 그대로(또는 12개월 이동합계)일 때만 계산합니다.</p>`;
+  CSV.ex = [["기간", ...series.map(s => s.name)], ...labels.map((l, k) => [l, ...series.map(s => s.values[k] == null ? "" : +s.values[k].toFixed(4))])];
+  CSV.exsum = rows;
+}
+// ② 두 연도 순위 비교
+const EXR = { sort: "dp", asc: false };
+async function renderExRank() {
+  const src = $("#exRkSrc").value, filt = EX_SRC[src].filt ? $("#exRkFilt").value : "", met = $("#exRkMet").value, ya = +$("#exRkA").value, yb = +$("#exRkB").value, q = $("#exRkQ").value.trim();
+  $("#exRkFiltWrap").hidden = !EX_SRC[src].filt;
+  const its = exItems(src), ka = EX_Y.indexOf(ya), kb = EX_Y.indexOf(yb), mU = EX_MET.find(m => m[0] === met);
+  const T = met === "share" ? await exTotal(src, filt) : null;
+  const all = await Promise.all(its.map(i => exGet(src, i, filt)));
+  let rows = its.map((n, i) => { const d = all[i]; const v = k => met === "share" ? (d.sales[k] != null && T[k] ? d.sales[k] / T[k] * 100 : null) : exVal(d, met, k);
+    const a = v(ka), b = v(kb); return { n, a, b, d: a != null && b != null ? b - a : null, dp: a && b != null ? (b / a - 1) * 100 : null, sh: T ? null : null }; }).filter(r => r.a != null || r.b != null);
+  if (!rows.length) { $("#exRkChart").innerHTML = ""; $("#exRkTbl").innerHTML = `<p class="mini-note">이 분류에는 ‘${met === "share" ? "비중" : mU[1]}’ 자료가 없습니다. 시간대 지표는 AMI 분류, 수입·고객은 계약종·시도·시군구에서 볼 수 있습니다.</p>`; return; }
+  const key = EXR.sort, sgn = EXR.asc ? 1 : -1; rows.sort((x, y) => ((x[key] ?? -Infinity) - (y[key] ?? -Infinity)) * sgn);
+  const pctLike = met === "share" || EX_SHAPE.has(met);
+  const top = [...rows].filter(r => (pctLike ? r.d : r.dp) != null).sort((x, y) => Math.abs(pctLike ? y.d : y.dp) - Math.abs(pctLike ? x.d : x.dp)).slice(0, 15).sort((x, y) => (pctLike ? y.d - x.d : y.dp - x.dp));
+  $("#exRkChart").innerHTML = top.length ? stDiverge(top.map(r => ({ n: r.n.length > 14 ? r.n.slice(0, 14) + "…" : r.n, v: pctLike ? r.d : r.dp })), { sub: it => "" }).replace(/(\d)%<\/text>/g, pctLike ? "$1%p</text>" : "$1%</text>") + `<p class="mini-note">변화 폭이 큰 15개 항목 — ${pctLike ? "%p 변화" : "변화율"}</p>` : "";
+  const show = q ? rows.filter(r => r.n.includes(q)) : rows;
+  const unit = met === "share" ? "%" : mU[2], dd = x => x == null ? "–" : fmt(x, Math.abs(x) >= 1000 ? 0 : 1), arr = k => EXR.sort === k ? (EXR.asc ? " ▲" : " ▼") : "";
+  let h = `<table class="tbl ex-rk"><thead><tr><th>순위</th><th data-exsort="n">항목${arr("n")}</th><th data-exsort="a">${ya}${arr("a")}</th><th data-exsort="b">${yb}${arr("b")}</th><th data-exsort="d">변화${arr("d")}</th><th data-exsort="dp">변화율${arr("dp")}</th><th></th></tr></thead><tbody>`;
+  show.slice(0, 300).forEach(r => { h += `<tr><td>${rows.indexOf(r) + 1}</td><td>${stEsc(r.n)}</td><td>${dd(r.a)}</td><td>${dd(r.b)}</td><td class="${r.d > 0 ? "pos" : r.d < 0 ? "neg" : ""}">${r.d == null ? "–" : (r.d > 0 ? "+" : "") + dd(r.d)}</td><td>${r.dp == null ? "–" : pct(r.dp, 1)}</td><td><button type="button" class="ex-add" data-exadd="${stEsc(src)}|${stEsc(r.n)}|${stEsc(filt)}" title="① 시계열 비교에 추가">+ 시계열</button></td></tr>`; });
+  $("#exRkTbl").innerHTML = h + `</tbody></table><p class="mini-note">단위: ${unit}. ${show.length}개${show.length > 300 ? " 중 300개 표시" : ""}. 머리글을 누르면 정렬됩니다.</p>`;
+  CSV.exrank = [["항목", ya, yb, "변화", "변화율%"], ...rows.map(r => [r.n, r.a, r.b, r.d, r.dp])];
+}
+// ③ 교차 구성: A 항목 하나를 B 구성으로 쪼개 연도별 비중
+const EX_X = {
+  ind2mid: ["업종 세부 78 → 계약종 구성", "ind"], indg2mid: ["업종 대분류 24 → 계약종 구성", "indg"], mid2indg: ["계약종 → 업종 대분류 24 구성", "mid"],
+  hq2mid: ["지역본부 → 계약종 구성", "hq"], mid2hq: ["계약종 → 지역본부 구성", "mid"], sido2big: ["시도 → 계약종(대분류) 구성", "sido"], sgg2big: ["시군구 → 계약종(대분류) 구성", "sgg"]
+};
+async function exCrossItems(mode) { const s = EX_X[mode][1]; return s === "mid" ? D.meta.mids : exItems(s); }
+async function renderExCross() {
+  const mode = $("#exXMode").value, item = $("#exXItem").value; if (!item) return;
+  let parts = {}; const yrs = EX_Y.map(String);
+  const tot4 = Y => Y ? sum(Y.map(a => sum(a.map(sum)))) : 0;
+  if (["ind2mid", "indg2mid", "mid2indg", "hq2mid", "mid2hq"].includes(mode)) {
+    const C = await cube(mode === "hq2mid" || mode === "mid2hq" ? "mid_region" : mode === "ind2mid" ? "mid_industry" : "mid_industry_group");
+    for (const k of C.names) { const [mid, o] = k.split("|"); const take = mode.startsWith("mid") ? mid === item : o === item; if (!take) continue;
+      const part = mode.startsWith("mid") ? o : mid; parts[part] = (parts[part] || EX_Y.map(() => 0)).map((v, yi) => v + tot4(C.data[k][yi])); }
+  } else {
+    const G = D.region, rec = mode === "sido2big" ? G.sido_data[item] : G.sgg.find(x => `${x.s} ${x.g}` === item);
+    G.bigs.forEach(b => { if (rec[b] && rec[b].kwh) parts[b] = EX_Y.map(y => (rec[b].kwh[G.years.indexOf(String(y))] || 0) / 1e3); });
+  }
+  const names = Object.keys(parts); if (!names.length) { $("#exXChart").innerHTML = ""; $("#exXTbl").innerHTML = `<p class="mini-note">자료가 없습니다.</p>`; return; }
+  const totY = EX_Y.map((_, k) => sum(names.map(n => parts[n][k])));
+  const ord = names.sort((a, b) => parts[b].at(-1) - parts[a].at(-1)), main = ord.slice(0, 8), rest = ord.slice(8);
+  const ser = main.map((n, i) => ({ name: n, color: EX_COL[i % 10], values: EX_Y.map((_, k) => totY[k] ? parts[n][k] / totY[k] * 100 : 0) }));
+  if (rest.length) ser.push({ name: `기타 ${rest.length}개`, color: "#cbd5e1", dark: true, values: EX_Y.map((_, k) => totY[k] ? sum(rest.map(n => parts[n][k])) / totY[k] * 100 : 0) });
+  legend($("#exXLegend"), ser); stackChart($("#exXChart"), yrs, ser, { height: 280 });
+  const k0 = 0, k1 = EX_Y.length - 1;
+  let h = `<table class="tbl"><thead><tr><th>구성</th><th>${EX_Y[k0]} GWh</th><th>${EX_Y[k1]} GWh</th><th>변화율</th><th>${EX_Y[k0]} 비중</th><th>${EX_Y[k1]} 비중</th><th>비중 변화</th></tr></thead><tbody>`;
+  const csv = [["구성", ...yrs.map(y => y + "GWh")]];
+  ord.forEach(n => { const a = parts[n][k0], b = parts[n][k1], sa = totY[k0] ? a / totY[k0] * 100 : 0, sb = totY[k1] ? b / totY[k1] * 100 : 0;
+    h += `<tr><td>${stEsc(n)}</td><td>${fmt(a / 1e3, 1)}</td><td>${fmt(b / 1e3, 1)}</td><td>${a > 0 ? pct((b / a - 1) * 100, 1) : "–"}</td><td>${fmt(sa, 1)}%</td><td>${fmt(sb, 1)}%</td><td class="${sb - sa > 0 ? "pos" : sb - sa < 0 ? "neg" : ""}">${(sb - sa > 0 ? "+" : "") + fmt(sb - sa, 1)}%p</td></tr>`;
+    csv.push([n, ...parts[n].map(v => (v / 1e3).toFixed(2))]); });
+  h += `<tr class="grp"><td>합계</td><td>${fmt(totY[k0] / 1e3, 1)}</td><td>${fmt(totY[k1] / 1e3, 1)}</td><td>${totY[k0] ? pct((totY[k1] / totY[k0] - 1) * 100, 1) : "–"}</td><td>100%</td><td>100%</td><td></td></tr>`;
+  $("#exXTbl").innerHTML = h + "</tbody></table>"; CSV.excross = csv;
+  const mover = [...ord].map(n => ({ n, d: (totY[k1] ? parts[n][k1] / totY[k1] : 0) * 100 - (totY[k0] ? parts[n][k0] / totY[k0] : 0) * 100 })).sort((a, b) => b.d - a.d);
+  $("#exXSo").innerHTML = mover.length > 1 ? stSo(`${stEsc(item)}: ${EX_Y[k0]}→${EX_Y[k1]} 비중이 가장 늘어난 구성은 ${stEsc(mover[0].n)}(${(mover[0].d > 0 ? "+" : "") + fmt(mover[0].d, 1)}%p), 가장 줄어든 구성은 ${stEsc(mover.at(-1).n)}(${fmt(mover.at(-1).d, 1)}%p)입니다.`) : "";
+}
+async function exFillCross() { const its = await exCrossItems($("#exXMode").value); opts($("#exXItem"), its, its.includes($("#exXItem").value) ? $("#exXItem").value : its[0]); }
+async function renderStEx() {
+  if (!EX.init) {
+    EX.init = true;
+    opts($("#exSrc"), Object.entries(EX_SRC).map(([k, v]) => [k, v.lab]), "mfg"); opts($("#exRkSrc"), Object.entries(EX_SRC).map(([k, v]) => [k, v.lab]), "ind");
+    opts($("#exFilt"), EX_BIG); opts($("#exRkFilt"), EX_BIG);
+    opts($("#exMet"), EX_MET.map(m => [m[0], `${m[1]} (${m[2]})`]), "sales"); opts($("#exRkMet"), [["sales", "판매량 (GWh)"], ["share", "분류 내 판매량 비중 (%)"], ...EX_MET.slice(1).map(m => [m[0], `${m[1]} (${m[2]})`])], "sales");
+    opts($("#exY0"), EX_Y, 2016); opts($("#exY1"), EX_Y, 2025); opts($("#exRkA"), EX_Y, 2016); opts($("#exRkB"), EX_Y, 2025);
+    opts($("#exXMode"), Object.entries(EX_X).map(([k, v]) => [k, v[0]]), "mid2indg");
+    exFillItems(); await exFillCross(); $("#exXItem").value = "일반용(갑)저압";
+    const on = (s, e, f) => document.querySelectorAll(s).forEach(x => x.addEventListener(e, f));
+    on("#exSrc", "change", exFillItems);
+    const add = () => { const it = $("#exItem").value.trim(); if (!it) return; if (exAdd($("#exSrc").value, it, EX_SRC[$("#exSrc").value].filt ? $("#exFilt").value : "")) { $("#exItem").value = ""; renderExplore(); } };
+    on("#exAdd", "click", add); on("#exItem", "keydown", e => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+    on("#exMet, #exTr, #exPer, #exY0, #exY1", "change", () => { exSyncTr(); renderExplore(); });
+    on("[data-expre]", "click", e => { const p = e.currentTarget.dataset.expre; EX.series = []; EX_PRESET[p].forEach(x => exAdd(...x)); renderExplore(); });
+    on("#exClear", "click", () => { EX.series = []; renderExplore(); });
+    $("#exChips").addEventListener("click", e => { const b = e.target.closest("[data-exdel]"); if (b) { EX.series.splice(+b.dataset.exdel, 1); renderExplore(); } });
+    on("#exRkSrc, #exRkFilt, #exRkMet, #exRkA, #exRkB", "change", renderExRank); on("#exRkQ", "input", renderExRank);
+    $("#exRkTbl").addEventListener("click", e => { const th = e.target.closest("[data-exsort]"); if (th) { const k = th.dataset.exsort; EXR.asc = EXR.sort === k ? !EXR.asc : k === "n"; EXR.sort = k; renderExRank(); return; }
+      const b = e.target.closest("[data-exadd]"); if (b) { const [s, i, f] = b.dataset.exadd.split("|"); if (exAdd(s, i, f)) { renderExplore(); b.textContent = "추가됨"; } else b.textContent = EX.series.length >= 10 ? "10개 초과" : "이미 있음"; } });
+    on("#exXMode", "change", async () => { await exFillCross(); renderExCross(); }); on("#exXItem", "change", renderExCross);
+    exSyncTr(); $("#exTr").value = "idx";
+  }
+  await renderExplore(); await renderExRank(); await renderExCross();
+}
+function exSyncTr() {   // 주기에 맞는 표시 방식
+  const per = $("#exPer").value, cur = $("#exTr").value;
+  const o = per === "mon" ? [["raw", "값 그대로 (GWh/월)"], ["ma12", "12개월 이동합계"], ["yoy", "전년 동월 대비 증감률"], ["idx", "지수 (첫 달 = 100)"]] : [["raw", "값 그대로"], ["idx", "지수 (시작 연도 = 100)"], ["yoy", "전년 대비 증감률"], ["share", "분류 내 판매량 비중"]];
+  opts($("#exTr"), o, o.some(x => x[0] === cur) ? cur : o[0][0]); $("#exMet").disabled = per === "mon";
 }
 
 // ── 초기화 ──────────────────────────────────────────────────────────────────
