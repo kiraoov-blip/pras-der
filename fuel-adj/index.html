@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fuel Cost Adjustment Simulator</title>
-<meta name="description" content="한국전력 연료비조정단가 산정내역(2022.1Q~2026.4Q) 기반 시뮬레이터 — 무역통계가격에서 조정단가까지의 산정, 상하한·유보·미조정분 차감의 요금·수입 영향, 분기 이력">
+<meta name="description" content="한국전력 연료비조정단가 산정내역(2022.1Q~2027.1Q) 기반 시뮬레이터 — 무역통계가격에서 조정단가까지의 산정, 상하한·유보·미조정분 차감의 요금·수입 영향, 분기 이력">
 <link rel="icon" href="favicon.svg">
 <!-- HOME-ICON --><link rel="apple-touch-icon" href="/pras/icon-192x192.png"><link rel="manifest" href="/manifests/fuel.webmanifest"><!-- HOME-ICON -->
 <style>
@@ -238,6 +238,7 @@ td.lbl{font-weight:750;color:var(--navy)}
 .qcell b{font-size:12.5px;font-weight:800;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .qcell em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}
 .qcell b.solo{font-size:12px;padding:3px 0;color:var(--muted)}
+.qcell.fixed{cursor:default;background:#f4f1ec;border-style:dashed}
 .qcell[aria-pressed=true]{background:var(--blue-soft);border-color:#d49a5c;box-shadow:inset 0 0 0 1px #e6bf8e}
 .qcell[aria-pressed=true] b{color:#8a4208}
 .qcell[aria-pressed=true] em{color:#a4631c}
@@ -287,7 +288,7 @@ footer{background:#2e271f;color:#d8cfbd;padding:21px 0}
   <header class="hero">
     <div class="hero-inner">
       <h1>Fuel Cost Adjustment Simulator</h1>
-      <p>연료비 연동제 조정단가·요금영향 시뮬레이터 — 한국전력 분기 산정내역(2022.1Q~2026.4Q) 기반</p>
+      <p>연료비 연동제 조정단가·요금영향 시뮬레이터 — 한국전력 분기 산정내역(2022.1Q~2027.1Q) 기반</p>
     </div>
   </header>
 
@@ -533,7 +534,7 @@ footer{background:#2e271f;color:#d8cfbd;padding:21px 0}
             <div>
               <p class="eyebrow">06 · History</p>
               <h2>분기 이력</h2>
-              <p class="desc">연동제 도입 이후 20개 분기. 막대는 산식이 지시한 값, 선은 실제 적용된 값입니다. 막대를 누르면 그 분기로 전환됩니다.</p>
+              <p class="desc">연동제 도입 이후 21개 분기. 막대는 산식이 지시한 값, 선은 실제 적용된 값입니다. 막대를 누르면 그 분기로 전환됩니다.</p>
             </div>
             <div class="chips" id="rangeChips"></div>
           </div>
@@ -556,7 +557,7 @@ footer{background:#2e271f;color:#d8cfbd;padding:21px 0}
             <div class="sec-h" style="margin-bottom:12px">
               <div>
                 <p class="eyebrow">그때 다르게 했다면</p>
-                <p class="desc">위 20개 분기는 필요조정단가가 이미 확정된 숫자입니다. 그래서 유보를 켜고 끄면 전망이 아니라 <b>산수</b>로 금액이 나옵니다.
+                <p class="desc">위 21개 분기는 필요조정단가가 이미 확정된 숫자입니다. 그래서 유보를 켜고 끄면 전망이 아니라 <b>산수</b>로 금액이 나옵니다.
                 처음 상태는 실제 기록이고, 분기를 누르면 바뀝니다.
                 금액은 분기별 (적용단가 − 필요조정단가) × 월별 판매량 실적이며, ’23.2Q 필요단가는 5.16 기준연료비 차감 변경 전후(40.7 / 32.7원)를 일수 가중한 <b>36.7원</b>으로 더합니다.</p>
               </div>
@@ -629,8 +630,8 @@ footer{background:#2e271f;color:#d8cfbd;padding:21px 0}
               <thead><tr><th>체계</th><th>연료</th><th>공시 표기</th><th>역산한 적용값</th><th>차이</th><th>1,000원/kg일 때 오차</th></tr></thead>
               <tbody></tbody>
             </table></div>
-            <p class="note">산정내역의 환산계수는 소수 4자리로 <b>표기</b>되지만, 공시된 「평균 × 환산계수」 결과를 20개 분기에 걸쳐 역산하면 실제로는 더 정밀한 값이 쓰입니다.
-            표기값을 그대로 곱하면 20개 분기 중 <b>0개</b>가 공시 실적연료비와 일치하고 최대 <b>0.09원/kg</b>이 어긋납니다. 역산값으로는 <b>20개 전부</b>가 ±0.01원/kg 안에 들어옵니다.
+            <p class="note">산정내역의 환산계수는 소수 4자리로 <b>표기</b>되지만, 공시된 「평균 × 환산계수」 결과를 21개 분기에 걸쳐 역산하면 실제로는 더 정밀한 값이 쓰입니다.
+            표기값을 그대로 곱하면 21개 분기 중 <b>0개</b>가 공시 실적연료비와 일치하고 최대 <b>0.09원/kg</b>이 어긋납니다. 역산값으로는 <b>21개 전부</b>가 ±0.01원/kg 안에 들어옵니다.
             남는 ±0.01원/kg은 월별 가격·평균이 이미 반올림된 표시값이라 원리적으로 제거할 수 없습니다.</p>
           </div>
         </section>
@@ -737,7 +738,7 @@ footer{background:#2e271f;color:#d8cfbd;padding:21px 0}
               <div class="field">
                 <label for="lgRegime">연장이 끝난 뒤</label>
                 <select id="lgRegime">
-                  <option value="inertia" selected>실제 관측된 관성 (유지 86% · 개시 20%)</option>
+                  <option value="inertia" selected>실제 관측된 관성 (유지 86% · 개시 17%)</option>
                   <option value="rule">규칙대로 (유보 없음)</option>
                   <option value="freeze">현 상태 유지 (계속 유보)</option>
                 </select>
@@ -829,7 +830,7 @@ footer{background:#2e271f;color:#d8cfbd;padding:21px 0}
 "use strict";
 
 /* ── 체계 : '22년과 '23년 이후의 계수·기준연료비가 다르다 ───────────────────
-   환산계수는 산정내역에 4자리로 표기되나, 공시 결과를 20개 분기에서 역산한
+   환산계수는 산정내역에 4자리로 표기되나, 공시 결과를 21개 분기에서 역산한
    아래 값이 실제 적용값이다(표기값으로는 한 분기도 재현되지 않는다). */
 var REG = {
   A: { name:"’22년 체계", base:338.87, baseTerm:"’20.12~’21.11 평균", conv:0.1376,
@@ -925,7 +926,12 @@ var Q = [
   {q:"’26.4Q", period:"2026년 10~12월분", reg:"B", mon:["2026.6","2026.7","2026.8"],
    m:{coal:[214.59,215.40,205.20], lng:[984.78,1133.32,1059.14], oil:[1225.98,927.09,987.26]},
    avg:{coal:211.73, lng:1059.08, oil:1046.78}, cv:{coal:211.53, lng:320.32, oil:17.80},
-   actual:549.64, res:25.9, ded:-194.01, bapp:494.63, vfuel:55.01, need:7.3, cap:5.0, qcap:null, fin:5.0, hold:false}
+   actual:549.64, res:25.9, ded:-194.01, bapp:494.63, vfuel:55.01, need:7.3, cap:5.0, qcap:null, fin:5.0, hold:false},
+  {q:"’27.1Q", period:"2027년 1~3월분", reg:"B", mon:["2026.9","2026.10","2026.11"],
+   m:{coal:[200.39,205.64,208.75], lng:[1174.16,1229.47,1243.63], oil:[1022.04,1191.72,1172.05]},
+   pre:{coal:[154.39,159.64,162.75], lng:[1160.16,1215.47,1229.63], oil:[960.23,1124.97,1105.87]},
+   avg:{coal:204.93, lng:1215.75, oil:1128.60}, cv:{coal:204.73, lng:367.71, oil:19.19},
+   actual:591.62, res:25.9, ded:-194.01, bapp:494.63, vfuel:96.99, need:12.9, cap:5.0, qcap:null, fin:5.0, hold:false}
 ];
 
 /* 관세청 수출입무역통계(HSK 2701129090·2711110000·2710194030, 수리일 기준)
@@ -1296,6 +1302,10 @@ function render(){
   var needR = Math.round(need * 10) / 10;          // 공시는 1자리로 확정 후 상하한 적용
   var applied = capOn ? clamp(needR, -cap, cap) : needR;
   var capped = capOn && Math.abs(needR) > cap;
+  /* 산정내역 ③ 단서 — 직전 조정주기 대비 조정폭이 1원/kWh 미만이면 직전 단가를 그대로 쓴다 */
+  var prevFin = S.qi > 0 ? Q[S.qi-1].fin : 0, small = capOn && applied !== prevFin && Math.abs(applied - prevFin) < 1;
+  var beforeSmall = applied;
+  if(small) applied = prevFin;
   var parts = { coal:S.fuels.coal*S.coef.coal, lng:S.fuels.lng*S.coef.lng, oil:S.fuels.oil*S.coef.oil };
 
   $("eraChip").textContent = (S.mode === "raw" ? "원데이터 산출 · " : "공시 기반 · ")
@@ -1345,7 +1355,9 @@ function render(){
     ? ('공시값 ' + sgn(q.need,1) + '원 · 반올림 전 ' + sgn(need,3))
     : ('반올림 전 ' + sgn(need,3) + ' · 상하한 적용 전');
   $("vUnit").textContent = sgn(applied,1);
-  $("vUnitNote").innerHTML = capped
+  $("vUnitNote").innerHTML = small
+    ? '<span class="pill sub">1원 미만 조정</span> 직전 ' + sgn(prevFin,1) + '원 유지'
+    : capped
     ? '<span class="pill sub">상한 절삭</span> 산정 ' + sgn(needR,1) + '원'
     : '<span class="pill ok">상한 내</span> 산정값 그대로';
 
@@ -1362,7 +1374,10 @@ function render(){
     step(3,"kg을 kWh로 번역","변환계수 = 1kWh 생산에 드는 연료 · 소수 1자리로 확정",
       sgnF(delta,2)+"  ×  "+f(conv,4)+"  =  "+sgn(need,3)+"   →   <b>"+sgn(need,1)+"</b> 원/kWh", null) +
     step(4,"상하한 적용", capOn ? "±"+f(cap,1)+"원/kWh 범위로 제한" : "상하한 해제됨",
-      capOn ? ("clamp( "+sgn(needR,1)+" , −"+f(cap,1)+" , +"+f(cap,1)+" )  =  <b>"+sgn(applied,1)+"</b> 원/kWh")
+      capOn ? ("clamp( "+sgn(needR,1)+" , −"+f(cap,1)+" , +"+f(cap,1)+" )  =  "
+                 + (small ? sgn(beforeSmall,1)+"   →   직전 "+sgn(prevFin,1)+"원과 차이 1원 미만이라 <b>"+sgn(applied,1)+"</b> 원/kWh 유지"
+                          : "<b>"+sgn(applied,1)+"</b> 원/kWh")
+                 + '<br><span class="hint">단, 직전 조정주기('+(S.qi>0?Q[S.qi-1].q:"’21.4Q")+' '+sgn(prevFin,1)+'원) 대비 조정폭이 1원/kWh 미만이면 직전 단가를 적용</span>')
             : ("제한 없음  →  <b>"+sgn(applied,1)+"</b> 원/kWh"), null) +
     step(5,"고지서에 붙는 금액","조정단가 × 월 사용전력량",
       sgn(applied,1)+"  ×  "+comma(usage)+"  =  <b>"+sgnComma(applied*usage)+"</b> 원", null);
@@ -1462,7 +1477,7 @@ function buildHistTable(){
 
 function buildRangeChips(){
   var host = $("rangeChips"); host.innerHTML = "";
-  [["all","전체 20개 분기"],["recent","’23.4Q~ 상한 구간"]].forEach(function(o){
+  [["all","전체 "+Q.length+"개 분기"],["recent","’23.4Q~ 상한 구간"]].forEach(function(o){
     var b = document.createElement("button");
     b.type="button"; b.className="chip toggle"; b.textContent=o[1];
     b.setAttribute("aria-pressed", S.range===o[0] ? "true":"false");
@@ -1633,12 +1648,19 @@ function initNav(){
 /* ══ 분기 유보 일정 격자 ════════════════════════════════════════════════
    06(과거 반사실)과 08(미래 일정)이 같은 부품을 쓴다.
    칸은 두 줄 — 위는 그 분기의 최종단가, 아래는 유보 여부. 끌어서 칠할 수 있다. */
-function buildQGrid(host, years, labelFor, onChange){
+/* fixedFn(i) — 그 칸을 고를 수 없게 할 때 표시할 글자('확정' 등), 빈 문자열이면 칸을 숨김, null이면 일반 칸 */
+function buildQGrid(host, years, labelFor, onChange, fixedFn){
   var h = ['<div class="hd"></div>'];
   for(var t=1;t<=4;t++) h.push('<div class="hd">'+t+'Q</div>');
   years.forEach(function(y, yi){
     h.push('<button type="button" class="yrbtn" data-y="'+yi+'">’'+String(y).slice(2)+'</button>');
-    for(t=0;t<4;t++) h.push('<button type="button" class="qcell" data-i="'+(yi*4+t)+'" aria-pressed="false"></button>');
+    for(t=0;t<4;t++){
+      var i = yi*4+t, fx = fixedFn ? fixedFn(i) : null;
+      h.push(fx == null
+        ? '<button type="button" class="qcell" data-i="'+i+'" aria-pressed="false"></button>'
+        : '<button type="button" class="qcell fixed" data-i="'+i+'" data-fixed="'+fx+'" aria-pressed="false" disabled'
+          + (fx === '' ? ' style="visibility:hidden"' : '') + '></button>');
+    }
   });
   host.innerHTML = h.join("");
 
@@ -1646,7 +1668,7 @@ function buildQGrid(host, years, labelFor, onChange){
   /* 칸 안의 글자(<b>·<em>)를 눌러도 칸으로 잡아야 한다 */
   function cellOf(el){
     while(el && el !== host){
-      if(el.classList && el.classList.contains("qcell")) return el;
+      if(el.classList && el.classList.contains("qcell")) return el.disabled ? null : el;
       el = el.parentNode;
     }
     return null;
@@ -1658,6 +1680,7 @@ function buildQGrid(host, years, labelFor, onChange){
       var yi = +yb, cells = [], allOn = true;
       for(var t=0;t<4;t++){
         var c = host.querySelector('.qcell[data-i="'+(yi*4+t)+'"]');
+        if(c.disabled) continue;
         cells.push(c); if(c.getAttribute("aria-pressed") !== "true") allOn = false;
       }
       cells.forEach(function(c){ set(c, !allOn); });
@@ -1687,6 +1710,10 @@ function writeQGrid(host, arr, labels){
   Array.prototype.forEach.call(host.querySelectorAll(".qcell"), function(c, i){
     var on = arr[i] ? "유보" : "반영";
     c.setAttribute("aria-pressed", arr[i] ? "true" : "false");
+    if(c.disabled){                                 /* 이미 확정된 분기 · 아직 없는 분기 */
+      var fx = c.getAttribute("data-fixed") || "";
+      c.innerHTML = fx ? '<b class="solo">' + fx + '</b>' : ""; return;
+    }
     /* 라벨이 있으면 두 줄(단가 + 상태), 없으면 상태만 한 줄 */
     c.innerHTML = (labels && labels[i] != null)
       ? '<b>' + labels[i] + '</b><em>' + on + '</em>'
@@ -1707,15 +1734,16 @@ function qgridSummary(arr, years){
 }
 
 /* ══ 06 · 그때 다르게 했다면 ════════════════════════════════════════════
-   과거 20개 분기는 필요조정단가가 확정된 숫자다. 유보를 켜고 끄면
+   과거 21개 분기는 필요조정단가가 확정된 숫자다. 유보를 켜고 끄면
    가정이 아니라 산수로 금액이 나온다. 몬테카를로가 필요 없는 구간. */
-/* 분기 판매량(TWh) = 전력통계월보 월별 판매량 합. ’26.4Q는 실적 전이라 ’25.4Q 값을 씀.
+/* 분기 판매량(TWh) = 전력통계월보 월별 판매량 합. ’26.4Q는 실적 전이라 ’25.4Q, ’27.1Q는 ’26.1Q 값을 씀.
    (PRAS-LOAD 요금 진단 시뮬레이터와 같은 값 — 두 시뮬레이터의 누적액이 일치하도록 맞춤) */
 var CF_QS = { "2022-1":143.180, "2022-2":128.978, "2022-3":144.012, "2022-4":131.762,
               "2023-1":143.210, "2023-2":126.736, "2023-3":145.147, "2023-4":130.872,
               "2024-1":141.696, "2024-2":126.787, "2024-3":149.900, "2024-4":131.438,
               "2025-1":141.018, "2025-2":127.341, "2025-3":151.506, "2025-4":129.551,
-              "2026-1":139.742, "2026-2":126.929, "2026-3":148.673, "2026-4":129.551 };
+              "2026-1":139.742, "2026-2":126.929, "2026-3":148.673, "2026-4":129.551,
+              "2027-1":139.742 };
 /* 연동제 첫해(2021). 산정내역 원문이 없어 보도값 — 필요단가는 2021.1Q 미공표(0으로 봄).
    [분기, 필요조정단가, 상하한·조정폭 적용, 최종 적용, 판매량 TWh]. 유보 설정과 무관한 실제 기록으로 더한다. */
 var CF_2021 = [["’21.1Q", null, -3.0, -3.0, 137.018], ["’21.2Q", -0.2, -0.2, -3.0, 124.774],
@@ -1729,11 +1757,11 @@ function cf2021(){
 function cfNeed(q){ return q.needEff != null ? q.needEff : q.need; }
 /* 제도 원문대로 매년 재산정했다면의 기준연료비 — 직전 1년(12월~11월) 세후가격 평균 × 환산계수.
    ’21.12~’22.11 창을 다시 계산하면 공시값 688.64와 소수점까지 맞는다(방법 검증). */
-var CF_RESET = { 2022:338.87, 2023:688.64, 2024:564.09, 2025:456.51, 2026:427.41 };
-var CF_CONV  = { 2022:0.1376, 2023:0.1335, 2024:0.1335, 2025:0.1335, 2026:0.1335 };
+var CF_RESET = { 2022:338.87, 2023:688.64, 2024:564.09, 2025:456.51, 2026:427.41, 2027:505.29 };
+var CF_CONV  = { 2022:0.1376, 2023:0.1335, 2024:0.1335, 2025:0.1335, 2026:0.1335, 2027:0.1335 };
 function cfYear(q){ return +("20" + q.q.slice(1,3)); }
 function cfQi(q){ return +q.q.charAt(4) - 1; }
-var CF = { on:null, years:[2022,2023,2024,2025,2026], from:0, to:0, y21:true };
+var CF = { on:null, years:[2022,2023,2024,2025,2026,2027], from:0, to:0, y21:true };
 
 function cfActual(){ return Q.map(function(q){ return !!q.hold; }); }
 function cfSales(qq){ return CF_QS[cfYear(qq) + "-" + (cfQi(qq) + 1)]; }   /* 분기 TWh */
@@ -1743,7 +1771,9 @@ function cfRun(on){
   var prev = 0, rows = [], fence = 0, hold = 0;       /* ’21.4Q 적용단가 0원에서 출발 */
   Q.forEach(function(q, i){
     /* 약관대로 단가 = 상하한(±5원) 적용값을 다시 분기 조정폭(qcap, 2022.2Q까지 ±3원)으로 직전 적용단가 기준 제한 */
-    var capped = q.qcap != null ? clamp(q.cap, prev - q.qcap, prev + q.qcap) : q.cap, fin = on[i] ? prev : capped, s = cfSales(q);
+    var capped = q.qcap != null ? clamp(q.cap, prev - q.qcap, prev + q.qcap) : q.cap;
+    if(Math.abs(capped - prev) < 1) capped = prev;   /* 직전 대비 조정폭 1원/kWh 미만이면 직전 단가 */
+    var fin = on[i] ? prev : capped, s = cfSales(q);
     var nd = cfNeed(q);
     fence += (capped - nd) * s / 1000;                /* 원/kWh × TWh → 조원 */
     hold  += (fin - capped) * s / 1000;
@@ -1766,7 +1796,7 @@ function cfSum(rows, a, b){
 var CF_STEPS = [
   { t:"제도 원문대로", d:"기준연료비를 매년 재산정 · 미조정분 차감 없음 · 유보 없음 · 상하한 ±5원만",
     base:function(q,y){ return CF_RESET[y]; }, hold:false },
-  { t:"기준연료비 동결", d:"2024년부터 재산정을 하지 않아 688.64원/kg에 머묾 (재산정했다면 564 → 457 → 427)",
+  { t:"기준연료비 동결", d:"2024년부터 재산정을 하지 않아 688.64원/kg에 머묾 (재산정했다면 564 → 457 → 427 → 505)",
     base:function(q,y){ return y <= 2023 ? CF_RESET[y] : 688.64; }, hold:false },
   { t:"미조정분 차감", d:"동결로 높아진 기준에서 194.01원/kg을 빼 일부 되돌림",
     base:function(q,y){ return q.bapp; }, hold:false },
@@ -1779,6 +1809,7 @@ function cfChain(on){
       var y = cfYear(q);
       var nd = Math.round((q.actual - st.base(q, y)) * CF_CONV[y] * 10) / 10;
       var fin = clamp(nd, -5, 5);
+      if(Math.abs(fin - prev) < 1) fin = prev;        /* 1원 미만 조정은 직전 단가 */
       if(st.hold && on[i]) fin = prev;
       rows.push(fin * cfSales(q) / 1000);          /* 조정요금 수입, 조원 */
       prev = fin;
@@ -1844,7 +1875,7 @@ function cfRender(){
     + "위 세 카드는 <b>산식이 시킨 값</b>과의 차이라 기준점이 다릅니다. 부호가 반대로 보이는 것은 기준연료비가 동결된 탓에 ‘산식이 시킨 값’ 자체가 제도 설계와 어긋나 있기 때문입니다. "
     + "재산정 기준연료비는 관세청 무역통계로 직접 계산했고, ’21.12~’22.11 창은 공시값 688.64원/kg과 일치합니다.";
 
-  $("cfSummary").innerHTML = qgridSummary(CF.on, CF.years) + ' · 20개 분기 중 <b>'
+  $("cfSummary").innerHTML = qgridSummary(CF.on, CF.years) + ' · ' + Q.length + '개 분기 중 <b>'
     + CF.on.filter(Boolean).length + '개</b> 유보<br>집계 구간 <b>' + span + '</b>'
     + (w21 ? '<br><span class="hint">2021년분 ' + tr(cf2021().net) + '조원(실제 기록) 포함 · 아래 ‘제도대로였다면’ 표는 2022년부터</span>' : '');
 }
@@ -1879,7 +1910,8 @@ function cfInit(){
     });
   });
   cfSetRange("all");
-  buildQGrid($("cfGrid"), CF.years, null, function(v){ CF.on = v; cfRender(); });
+  buildQGrid($("cfGrid"), CF.years, null, function(v){ CF.on = v.slice(0, Q.length); cfRender(); },
+             function(i){ return i < Q.length ? null : ""; });   /* 아직 공시 전인 분기 칸은 숨김 */
   $("cfPresets").innerHTML =
     '<button type="button" class="chip toggle" data-p="act">실제 기록대로</button>'
   + '<button type="button" class="chip toggle" data-p="none">유보 없이 규칙대로</button>'
@@ -1913,12 +1945,14 @@ var LG = {
   /* 2027~2030 16개 분기의 유보 일정. 기본값은 현행(12분기 연속 유보)이 이어지는 것. */
   sched: [], years:[2027,2028,2029,2030],
   /* 2031년 이후는 분기별 판단이 불가능하므로 방식만 고른다.
-     inertia의 86%/20%는 ’22.1Q~’26.4Q 20개 분기에서 직접 센 전이확률이다. */
-  INERTIA: { keep:0.857, start:0.200 },
+     inertia의 86%/17%는 ’22.1Q~’27.1Q 21개 분기에서 직접 센 전이확률이다(유보 다음 유보 12/14, 반영 다음 유보 1/6). */
+  INERTIA: { keep:0.857, start:0.167 },
   /* ’21.12~’26.8 월별 로그수익을 연율화한 실적 추세 — 기본값이 아니라 참고용으로만 보여준다 */
   histDrift: { coal:0.4, lng:-0.3, oil:8.9 }
 };
 var LGKEYS = ["coal","lng","oil"];
+/* 2027.1Q 이후 이미 공시된 분기 — 장기전망은 이 분기들을 모의하지 않고 공시값 그대로 쓴다 */
+function lgKnown(){ return Q.filter(function(q){ return cfYear(q) >= 2027; }); }
 var SCNAME = {
   plan:"11차 전기본의 2038년 믹스를 2050년까지 연장. 석탄은 사라지고 LNG는 55TWh 남으며 수요는 연 0.9%로 늡니다.",
   ncB :"2050 탄소중립 B안. 석탄 0, LNG 61TWh가 유연성 전원으로 남고 수요는 1,166TWh로 2배가 됩니다.",
@@ -1985,7 +2019,8 @@ function lgNeedPaths(cfg){
   if(LG.P && LG.P.key === key) return LG.P;
   if(!LG.L) LG.L = chol(LG.corr);
   var L = LG.L, YS = lgYears(cfg.sc), NY = YS.length-1, NQ = NY*4, n = cfg.n;
-  var q = Q[Q.length-1], p0 = q.avg, ded = Math.abs(q.res);  /* 미조정분 25.9원/kWh */
+  var KN = lgKnown(), KQ = KN.length;                         /* 공시된 2027년 이후 분기 수 */
+  var q = Q[Q.length-1], p0 = q.avg, ded = Math.abs(q.res);  /* 미조정분 25.9원/kWh · 출발점 = 마지막 공시 분기 */
   var B0 = q.bapp * REG.B.conv;                              /* 차감 후 기준, 원/kWh */
   /* 추세는 연료마다 따로 둔다. 탄소가격이 걸리는 석탄과 수급이 다른 가스를
      같은 속도로 밀어 올리면 발전믹스 전환의 비용 구조가 뭉개진다. */
@@ -2013,6 +2048,15 @@ function lgNeedPaths(cfg){
     for(y=0;y<NY;y++){
       var Y = YS[y+1], aU = 0, aN = 0, aB = 0;
       for(t=0;t<4;t++){
+        if(y*4 + t < KQ){                                   /* 이미 공시된 분기 — 공시 가격·필요조정단가 */
+          var kq = KN[y*4 + t];
+          LGKEYS.forEach(function(f){ px[f] = kq.avg[f]; });
+          var fuK = px.coal*Y.k.coal + px.lng*Y.k.lng + px.oil*Y.k.oil;
+          hist.push(fuK); if(hist.length > 4) hist.shift();
+          need[o + y*4 + t] = kq.need;
+          aU += fuK/4; aN += kq.need/4; aB += B/4;
+          continue;
+        }
         for(i=0;i<3;i++){                                   /* 상관 충격 */
           var u1 = rnd(), u2 = rnd();
           z[i] = Math.sqrt(-2*Math.log(u1 < 1e-12 ? 1e-12 : u1)) * Math.cos(2*Math.PI*u2);
@@ -2042,7 +2086,8 @@ function lgNeedPaths(cfg){
       }
     }
   }
-  LG.P = { key:key, need:need, uY:uY, nY:nY, bY:bY, YS:YS, NY:NY, NQ:NQ, n:n, B0:B0, fin0:q.fin };
+  LG.P = { key:key, need:need, uY:uY, nY:nY, bY:bY, YS:YS, NY:NY, NQ:NQ, n:n, B0:B0,
+           fin0:Q[Q.length-1-KQ].fin, KN:KN };            /* fin0 = 2026.4Q 적용단가 */
   return LG.P;
 }
 
@@ -2062,12 +2107,14 @@ function lgApply(P, cap, capOn, sched, ext, regime, disc, acc, pick){
       for(t=0;t<4;t++){
         var nd = need[o + y*4 + t];
         var fin = capOn ? (nd < -cap ? -cap : (nd > cap ? cap : nd)) : nd;
+        if(capOn && Math.abs(fin - prevFin) < 1) fin = prevFin;   /* 1원 미만 조정은 직전 단가 */
         /* 유보 = 직전 분기 값 유지. 방향을 가리지 않는다 —
            ’22년엔 인상을, ’23.4Q 이후엔 인하를 묶었고 둘 다 "현 수준 유지"였다. */
         /* 2027.1Q부터 센 분기 번호. 앞 16개는 격자가, 그 뒤 ext년치는 연장이,
            나머지는 2031년 이후 방식이 정한다. 역산은 이 연장 축을 늘려가며 훑는다. */
         var qi = (Y.y-2027)*4 + t, held;
-        if(qi < 16)                   held = !!sched[qi];
+        if(qi < P.KN.length){ fin = P.KN[qi].fin; held = !!P.KN[qi].hold; }   /* 공시 확정 분기 */
+        else if(qi < 16)              held = !!sched[qi];
         else if(qi < 16 + ext*4)      held = true;
         else if(regime === "rule")    held = false;
         else if(regime === "freeze")  held = true;
@@ -2147,7 +2194,8 @@ function lgSolve(cfg, year, target, mode){
   /* 유보를 얼마나 오래 끌 것인가 — 2027~2030은 분기 단위, 그 뒤 목표 연도까지는 연 단위.
      목표가 멀수록 선택지가 늘어난다. 2030년에서 끊으면 먼 목표는 닿지 않는다. */
   var HS = [], i, h, maxH = (year-2026)*4;
-  for(h = 0; h <= Math.min(16, maxH); h++) HS.push(h);
+  var KQs = lgKnown().length;                    /* 공시 확정 분기는 유보 여부를 고를 수 없으므로 건너뜀 */
+  for(h = 0; h <= Math.min(16, maxH); h++) if(h === 0 || h > KQs) HS.push(h);
   var step = (maxH - 16) / 4 > 7 ? 8 : 4;        /* 연장이 길면 2년 간격으로 훑어 줄 수를 묶는다 */
   for(h = 20; h <= maxH; h += step) HS.push(h);
   var rows = [];
@@ -2267,7 +2315,9 @@ function lgRender(){
     $("lgDrH_"+ff.key).innerHTML = "2050년 중앙값 <b>" + fmt(p50,0) + "</b>원/kg";
   });
   writeQGrid($("lgGrid"), LG.sched, null);   /* 미래는 분기별 단가가 확정값이 아니라 상태만 표시 */
-  $("lgSchedHint").innerHTML = qgridSummary(LG.sched, LG.years)
+  var KQn = lgKnown().length;
+  $("lgSchedHint").innerHTML = (KQn ? lgQName(0) + (KQn > 1 ? "~" + lgQName(KQn-1) : "") + " 공시 확정 · " : "")
+    + qgridSummary(LG.sched.map(function(v, i){ return i < KQn ? false : v; }), LG.years)
     + (c.ext > 0 ? ' · <b>2031년 이후 ' + c.ext + '년 더 유보</b>' : '')
     + ' · 그 뒤 ' + ({ inertia:"관성", rule:"규칙대로", freeze:"계속 유보" })[c.regime];
   var rows = [];
@@ -2301,7 +2351,7 @@ function lgRender(){
         : '반감기를 0으로 두면 되돌림이 없어 기하브라운운동이 됩니다 — 24년을 굴리면 꼬리가 비현실적으로 벌어지니(상위 1% LNG가 오늘의 200배) <b>평균은 믿지 마세요</b>.')
     + ' 유보는 확률이 아니라 <b>직전 분기 값 유지</b>로 처리하며, 방향을 가리지 않습니다.'
     + (c.regime === "inertia"
-        ? ' 2031년 이후의 86%·20%는 ’22.1Q~’26.4Q 20개 분기에서 직접 센 전이확률입니다.' : '');
+        ? ' 2031년 이후의 86%·17%는 ’22.1Q~’27.1Q 21개 분기에서 직접 센 전이확률입니다.' : '');
   lgDraw();
   var sh = $("lgSolveHead");
   if(sh && sh.innerHTML && !sh.hasAttribute("data-stale") && LG.solved){
@@ -2350,10 +2400,11 @@ function lgSolveRender(){
 
   $("lgSolveCur").textContent = cfg.capOn ? ("상하한 ±" + fmt(cfg.cap,1) + "원 그대로면") : "상하한 없이 그대로면";
 
+  var KQs = lgKnown().length;
   var rows = S.rows.map(function(r){
     var span = r.h === 0 ? "유보 없음"
-             : (r.h === 1 ? "’27.1Q" : "’27.1Q~" + lgQName(r.h-1))
-               + " <span class=\"hint\">" + r.h + "분기"
+             : (r.h === KQs + 1 ? lgQName(KQs) : lgQName(KQs) + "~" + lgQName(r.h-1))
+               + " <span class=\"hint\">" + (r.h - KQs) + "분기"
                + (r.ext > 0 ? " · " + lgExtLabel(r.ext) : "") + "</span>";
     var ans;
     if(r.cap != null)      ans = '<b>±' + fmt(r.cap,1) + '원</b>';
@@ -2405,7 +2456,8 @@ function lgInit(){
 
   LG.sched = [];
   for(var i=0;i<16;i++) LG.sched.push(true);          /* 기본 : 현행 유보가 2030년까지 이어짐 */
-  buildQGrid($("lgGrid"), LG.years, null, function(v){ LG.sched = v; lgRender(); });
+  buildQGrid($("lgGrid"), LG.years, null, function(v){ LG.sched = v; lgRender(); },
+             function(i){ return i < lgKnown().length ? "확정" : null; });   /* 이미 공시된 분기는 고를 수 없음 */
   $("lgPresets").innerHTML =
     '<button type="button" class="chip toggle" data-p="all">전부 유보 (현행 지속)</button>'
   + '<button type="button" class="chip toggle" data-p="none">전부 반영 (규칙대로)</button>'
