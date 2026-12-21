@@ -58,6 +58,7 @@ MANUAL = {
     "2021Q4": {"required": 10.8, "rule": 0.0, "applied": 0.0, "source": "보도(파이낸셜뉴스·뉴시스 2021.9.23): 산정 10.8원, 분기 조정폭 3원 → 0원 (산업부 설명자료: 2021년 월평균 -2.25원)"},
     "2022Q3": {"required": 38.5, "rule": 5.0, "applied": 5.0, "source": "재산정본(미조정분 차감) 38.5원, 원 게시 이미지 33.6원"},
     "2026Q3": {"actual_fuel": 469.03, "var_fuel": -25.60, "conv": 0.1335, "required": -3.4, "rule": -3.4, "applied": 5.0, "gov_note": True, "source": "원문 이미지 판독"},
+    "2027Q1": {"actual_fuel": 591.62, "var_fuel": 96.99, "conv": 0.1335, "required": 12.9, "rule": 5.0, "applied": 5.0, "source": "원문 PDF 판독(2027년 1~3월분 산정내역)"},
     "2026Q4": {"actual_fuel": 549.64, "var_fuel": 55.01, "conv": 0.1335, "required": 7.3, "rule": 5.0, "applied": 5.0, "source": "원문 PDF(이미지) OCR 판독"},
 }
 for q, v in MANUAL.items():
