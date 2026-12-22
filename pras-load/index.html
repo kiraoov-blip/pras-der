@@ -340,6 +340,16 @@ footer{background:#123214;color:#cfdfc6}
 .st-so{margin:10px 0 0;padding-top:8px;border-top:1px dashed #d6dae0;font-size:13px;color:#1e5d20;font-weight:600;line-height:1.55}
 .st-tag{display:inline-block;font-size:11px;font-weight:800;color:#1e5d20;background:#eef6e6;border:1px solid #cfe6c0;border-radius:99px;padding:1px 8px;margin-right:8px;vertical-align:1px}
 .st-heat td{text-align:center}
+.km-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.km-ctl{margin:0 0 10px}
+.km-wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:18px;align-items:start}@media(max-width:900px){.km-wrap{grid-template-columns:minmax(0,1fr)}}
+.km-map{background:#f4f8fb;border-radius:12px;padding:6px}.km-svg{width:100%;height:auto;display:block;max-height:760px}
+.km-svg path[data-km]{cursor:pointer;transition:opacity .12s}.km-svg path[data-km]:hover{opacity:.78}.km-svg path.on{stroke:#111!important;stroke-width:var(--sw)!important}
+.km-lb{font-size:11.5px;font-weight:700;paint-order:stroke;stroke-width:2.6px;stroke-linejoin:round;pointer-events:none}.km-lb.sm{font-size:9.5px}.km-lv{font-size:10.5px;font-weight:600}
+.km-lg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11.5px;color:#555962;margin-top:8px}.km-lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid #0001}.km-lt{font-weight:700;color:#222428;margin-right:4px}
+.km-zb{min-height:30px;margin-bottom:6px;display:flex;align-items:center;gap:8px}.km-zb .btn{height:30px;padding:0 10px;font-size:12.5px}
+.km-side{display:flex;flex-direction:column;gap:6px}.km-det{border:1px solid var(--card-line);border-radius:12px;padding:12px;background:#fff}.km-dt{font-weight:800;font-size:15px;margin:0 0 4px}
+.km-stk{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:4px 0}.km-stl{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:#555962}.km-stl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.km-rh{font-size:12px;font-weight:700;margin:8px 0 2px;color:#555962}.km-rt{font-size:12.5px;min-width:0!important;width:100%}.km-rt td:nth-child(2){text-align:left}.km-rt td{padding:4px 6px}.km-rt td:first-child{color:#828893;width:28px}.km-rt td:last-child{text-align:right}.km-rt tr{cursor:pointer}.km-rt tr:hover td,.km-rt tr.on td{background:#eef6e8}
 .ex-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.ex-bar>.field{flex:1 1 220px}.ex-bar>.ex-grow{flex:2 1 260px}.ex-bar>.field:last-child{flex:0 0 auto}
 .ex-btn{height:43px;white-space:nowrap;padding:0 22px;background:#2d7e2e;color:#fff;border-color:#2d7e2e}
 .ex-pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 6px;font-size:12px;color:#555962}.ex-pre span{font-weight:700;margin-right:4px}
@@ -534,17 +544,30 @@ details.adv[open]>summary{margin-bottom:6px}
         </section>
         <section class="sec" id="s-st-reg" hidden>
           <div class="sec-h">
-            <div><p class="eyebrow">현황 · 지역</p><h2>지역별 현황 — 어디서 쓰고 어디서 만드나</h2><p class="desc">17개 시도의 판매량·증감·자급률·계약종 구성. 판매량은 시도별 영업 실적, 발전량은 발전단(양수 포함) 기준입니다.</p></div>
+            <div><p class="eyebrow">현황 · 지역</p><h2>지역별 현황 — 어디서 쓰고 어디서 만드나</h2><p class="desc">시도 17·시군구 229의 판매량·증감·계약종 구성·단가·자급률을 실제 지도 위에 칠해 봅니다. 판매량은 영업 실적, 발전량은 발전단(양수 포함) 기준입니다.</p></div>
             <div class="tools"><button class="btn" type="button" data-csv="streg">표 <small>CSV</small></button></div>
           </div>
           <div class="sec-b">
-            <div class="field" style="max-width:560px;margin-bottom:12px"><span class="lab">지도에 칠할 값</span>
-              <div class="seg" role="radiogroup" aria-label="지도 지표"><label><input type="radio" name="stMap" value="k1" checked><span>판매량</span></label><label><input type="radio" name="stMap" value="g"><span>10년 증감률</span></label><label><input type="radio" name="stMap" value="self"><span>자급률</span></label><label><input type="radio" name="stMap" value="ind"><span>산업용 비중</span></label></div></div>
-            <div class="st-grid2">
-              <div class="st-card"><h3 class="sub-h">① 시도 지도</h3><div id="stMap"></div><div id="stMapSo"></div></div>
-              <div class="st-card"><h3 class="sub-h">② 전력 자급률 — 발전량 ÷ 판매량</h3><div id="stSelf"></div></div>
+            <div class="st-card km-card">
+              <div class="km-head"><h3 class="sub-h" style="margin:0">① 지역 지도</h3>
+                <div class="seg" role="radiogroup" aria-label="지도 단위"><label><input type="radio" name="kmLvl" value="sido" checked><span>시도 17</span></label><label><input type="radio" name="kmLvl" value="sgg"><span>시군구 229</span></label></div></div>
+              <div class="grid-in wide km-ctl">
+                <div class="field"><label for="kmMet">칠할 값</label><select id="kmMet"></select></div>
+                <div class="field"><label for="kmBig">계약종</label><select id="kmBig"></select></div>
+                <div class="field"><label for="kmY0">기준 연도(증감)</label><select id="kmY0"></select></div>
+                <div class="field"><label for="kmY1">연도</label><select id="kmY1"></select></div>
+              </div>
+              <div class="km-wrap">
+                <div class="km-left"><div id="kmZoomBar" class="km-zb"></div><div id="kmMap" class="km-map"></div><div class="km-lg" id="kmLegend"></div><div id="kmNote"></div></div>
+                <div class="km-side"><div id="kmDetail" class="km-det"></div><div id="kmRank"></div><button class="btn" type="button" data-csv="kmap" style="margin-top:8px">지도 값 <small>CSV</small></button></div>
+              </div>
+              <div id="stMapSo"></div>
+              <p class="mini-note">경계: 통계청 시군구 경계(2013, 단순화)를 2025년 행정구역에 맞춰 보정 — 시의 일반구는 시로 합치고, 청원군은 청주시, 인천 남구는 미추홀구, 군위군은 대구로 옮겼습니다. 지도는 화면 안에서 그려 인터넷 연결 없이도 보입니다.</p>
             </div>
-            <div class="st-card" style="margin-top:14px"><h3 class="sub-h">③ 지역 × 계약종 판매량 비중 (%)</h3><div style="overflow-x:auto" id="stHeat"></div></div>
+            <div class="st-grid2" style="margin-top:14px">
+              <div class="st-card"><h3 class="sub-h">② 전력 자급률 — 발전량 ÷ 판매량</h3><div id="stSelf"></div></div>
+              <div class="st-card"><h3 class="sub-h">③ 지역 × 계약종 판매량 비중 (%)</h3><div style="overflow-x:auto" id="stHeat"></div></div>
+            </div>
             <h3 class="sub-h" style="margin-top:22px">시도별 현황표</h3>
             <div style="overflow-x:auto" id="stRegTbl"></div>
           </div>
@@ -1305,7 +1328,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "5e2915440c";
+const VER = "864f1267b2";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -3774,15 +3797,8 @@ function stTileMap(rows, key, fmtV, colFn, title) {
   return `<svg viewBox="0 0 ${W} ${H}" class="st-svg st-map" role="img" aria-label="${title}">${s}</svg>`;
 }
 function renderStReg() {
-  const RG = stRegData(), { rows, y0, y1, gy } = RG, m = document.querySelector('input[name="stMap"]:checked').value;
-  const ramp = (t, neg) => { t = Math.max(0, Math.min(1, t)); const c = neg ? [194, 65, 12] : [45, 126, 46]; return [`rgba(${c.join(",")},${0.12 + t * 0.85})`, t > 0.55 ? "#fff" : "#17301a"]; };
-  const cfg = {
-    k1: { f: v => fmt(v / 1e9, 1) + "TWh", c: v => ramp(v / Math.max(...rows.map(r => r.k1))), t: `${y1}년 판매량` },
-    g: { f: v => pct(v, 1), c: v => v >= 0 ? ramp(v / Math.max(...rows.map(r => r.g))) : ramp(-v / 30, true), t: `${y0}→${y1} 판매량 증감률` },
-    self: { f: v => fmt(v, 0) + "%", c: v => v >= 100 ? ramp(Math.min(1, (v - 100) / 150)) : ramp((100 - v) / 100, true), t: `${gy}년 전력 자급률(발전량 ÷ 판매량) — 초록 = 생산 > 소비, 주황 = 소비 > 생산` },
-    ind: { f: v => fmt(v, 0) + "%", c: v => ramp(v / 80), t: `${y1}년 산업용 비중` }
-  }[m];
-  $("#stMap").innerHTML = `<p class="mini-note" style="margin:0 0 8px">${cfg.t}</p>` + stTileMap(rows, m, cfg.f, cfg.c, cfg.t);
+  const RG = stRegData(), { rows, y0, y1, gy } = RG;
+  kmInit(); renderKMap();
   const rg = [...rows].sort((a, b) => (b.k1 - b.k0) - (a.k1 - a.k0)), dT = sum(rows.map(r => r.k1 - r.k0));
   $("#stMapSo").innerHTML = stSo(`증가량 상위 ${rg.slice(0, 3).map(r => `${r.s} +${fmt((r.k1 - r.k0) / 1e9, 1)}TWh`).join(", ")} — 세 곳이 전국 증가의 ${fmt(sum(rg.slice(0, 3).map(r => r.k1 - r.k0)) / dT * 100, 0)}%`);
   const sr = [...rows].sort((a, b) => b.self - a.self);
@@ -3824,6 +3840,105 @@ function renderStInd() {
   $("#stIndTbl").innerHTML = h + "</tbody></table>"; CSV.stind = csv;
 }
 
+// ── 현황 · 지역: 실제 국내 지도(시도 17 · 시군구 229) 단계구분도 ─────────────────────
+const KM = { lvl: "sido", zoom: "", sel: "" };
+const KM_MET = [["kwh", "판매량", "GWh"], ["g", "판매량 증감률", "%"], ["dk", "판매량 증감량", "GWh"], ["share", "전국 대비 비중", "%"], ["ind", "산업용 비중", "%"], ["gen", "일반용 비중", "%"], ["res", "주택용 비중", "%"], ["price", "판매단가", "원/kWh"], ["self", "전력 자급률(시도만)", "%"]];
+async function kmGeo() { if (!D.kmap) D.kmap = await j("korea_map"); return D.kmap; }
+function kmRecs(lvl, key) {      // 시군구는 군위군(경북→대구 2023) 두 기록을 합침
+  const G = D.region; if (lvl === "sido") return [G.sido_data[key]];
+  const [s, g] = key.split(" "); return G.sgg.filter(x => x.g === g && (x.s === s || (g === "군위군" && s === "대구")));
+}
+function kmSum(recs, bigs, fld, j_) { let t = 0; for (const r of recs) for (const b of bigs) { const x = r[b]; if (x && x[fld]) t += x[fld][j_] || 0; } return t; }
+function kmVal(lvl, key, met, big, j0, j1, totals) {
+  const G = D.region, recs = kmRecs(lvl, key), bigs = big ? [big] : G.bigs, all = G.bigs;
+  const k = j_ => kmSum(recs, bigs, "kwh", j_);
+  switch (met) {
+    case "kwh": return k(j1) / 1e6;
+    case "g": { const a = k(j0), b = k(j1); return a > 0 ? (b / a - 1) * 100 : null; }
+    case "dk": return (k(j1) - k(j0)) / 1e6;
+    case "share": return totals[j1] ? k(j1) / totals[j1] * 100 : null;
+    case "ind": case "gen": case "res": { const T = kmSum(recs, all, "kwh", j1); return T ? kmSum(recs, [{ ind: "산업용", gen: "일반용", res: "주택용" }[met]], "kwh", j1) / T * 100 : null; }
+    case "price": { const kw = k(j1); return kw ? kmSum(recs, bigs, "rev", j1) / kw : null; }
+    case "self": { if (lvl !== "sido") return null; const gy = G.gen_years.includes(G.years[j1]) ? G.years[j1] : G.gen_years.at(-1), gj = G.years.indexOf(gy), d = kmSum(recs, all, "kwh", gj); return d ? sum(Object.values(G.gen[gy][key].gen_MWh)) * 1e3 / d * 100 : null; }
+  }
+}
+function kmScale(vals, met) {   // 단계 구분: 증감·자급률은 기준(0·100)을 가운데 둔 발산형, 나머지는 분위수 7단계
+  const v = vals.filter(x => x != null && isFinite(x)).sort((a, b) => a - b); if (!v.length) return { col: () => "#eef0f2", legend: [] };
+  const GR = ["#f1f8ec", "#d5ebc6", "#b2d99c", "#86c06d", "#5aa346", "#357f2c", "#1d5a1b"], OR = ["#fdeee4", "#fbd2b9", "#f6ab84", "#e97d50", "#cf5427", "#a63b14"];
+  if (met === "g" || met === "dk" || met === "self") {
+    const mid = met === "self" ? 100 : 0, q = p => v[Math.min(v.length - 1, Math.floor(p * (v.length - 1)))];
+    const hi = Math.max(1e-9, q(0.95) - mid), lo = Math.max(1e-9, mid - q(0.05)), steps = [0.15, 0.35, 0.6, 1];
+    const f = x => fmt(x, Math.abs(x) >= 100 ? 0 : 1);
+    const col = x => { if (x == null) return "#eef0f2"; const d = x - mid; let i = steps.findIndex(s => Math.abs(d) / (d > 0 ? hi : lo) <= s); if (i < 0) i = 4; return d > 0 ? GR[2 + i] : OR[1 + i]; };
+    const legend = [4, 3, 2, 1, 0].map(i => ({ c: OR[1 + i], t: i === 4 ? "< " + f(mid - lo) : "≥ " + f(mid - steps[i] * lo) })).concat([0, 1, 2, 3, 4].map(i => ({ c: GR[2 + i], t: i === 4 ? "> " + f(mid + hi) : "≤ " + f(mid + steps[i] * hi) })));
+    return { col, legend, mid };
+  }
+  const cuts = [1, 2, 3, 4, 5, 6].map(i => v[Math.floor(i / 7 * (v.length - 1))]);
+  const col = x => x == null ? "#eef0f2" : GR[cuts.filter(c => x > c).length];
+  return { col, legend: GR.map((c, i) => ({ c, t: i < 6 ? "≤ " + fmt(cuts[i], cuts[i] >= 100 ? 0 : 1) : "> " + fmt(cuts[5], cuts[5] >= 100 ? 0 : 1) })) };
+}
+function kmInit() {
+  if (KM.init) return; KM.init = true; const G = D.region;
+  opts($("#kmMet"), KM_MET.map(m => [m[0], `${m[1]} (${m[2]})`]), "kwh"); opts($("#kmBig"), [["", "전체"], ...G.bigs.map(b => [b, b])], "");
+  opts($("#kmY0"), G.years, G.years[0]); opts($("#kmY1"), G.years, G.years.at(-1));
+  document.querySelectorAll('input[name="kmLvl"]').forEach(r => r.addEventListener("change", e => { KM.lvl = e.target.value; KM.zoom = ""; KM.sel = ""; renderKMap(); }));
+  ["#kmMet", "#kmBig", "#kmY0", "#kmY1"].forEach(s => $(s).addEventListener("change", renderKMap));
+  const pick = key => { if (!key) return; if (KM.lvl === "sgg" && !KM.zoom) KM.zoom = key.split(" ")[0]; KM.sel = key; renderKMap(); };
+  $("#kmMap").addEventListener("click", e => { const p = e.target.closest("[data-km]"); if (p) pick(p.dataset.km); });
+  $("#kmRank").addEventListener("click", e => { const p = e.target.closest("[data-km]"); if (p) pick(p.dataset.km); });
+  $("#kmZoomBar").addEventListener("click", e => { if (e.target.closest("#kmOut")) { KM.zoom = ""; renderKMap(); } });
+}
+async function renderKMap() {
+  const M = await kmGeo(), G = D.region, lvl = KM.lvl, met = $("#kmMet").value, big = $("#kmBig").value, j0 = G.years.indexOf($("#kmY0").value), j1 = G.years.indexOf($("#kmY1").value);
+  const mU = KM_MET.find(m => m[0] === met), selfMet = met === "self";
+  $("#kmBig").disabled = ["ind", "gen", "res", "self"].includes(met); $("#kmY0").disabled = !["g", "dk"].includes(met);
+  const notes = [];
+  if (selfMet && lvl !== "sido") notes.push("자급률은 시도 단위 발전량만 있어 시군구 지도에는 칠하지 않습니다.");
+  const totals = G.years.map((_, j_) => sum(G.sido.map(s => kmSum([G.sido_data[s]], big ? [big] : G.bigs, "kwh", j_))));
+  const feats = lvl === "sido" ? M.sido.map(f => ({ ...f, key: f.s, nm: f.s })) : M.sgg.map(f => ({ ...f, key: `${f.s} ${f.g}`, nm: `${f.s} ${f.g}` }));
+  feats.forEach(f => f.v = kmVal(lvl, f.key, met, big, j0, j1, totals));
+  const inView = f => !KM.zoom || f.s === KM.zoom, sc = kmScale(feats.filter(inView).map(f => f.v), met);
+  const dd = v => v == null ? "–" : fmt(v, Math.abs(v) >= 100 ? 0 : 1) + (mU[2] === "%" ? (met === "g" || met === "self" || met === "share" || ["ind", "gen", "res"].includes(met) ? "%" : "") : " " + mU[2]);
+  // 확대: 선택 시도의 범위로 viewBox
+  let vb = `0 0 ${M.W} ${M.H}`;
+  if (KM.zoom) { const bb = kmBBox(M.sido.find(s => s.s === KM.zoom).d), pad = Math.max(bb[2] - bb[0], bb[3] - bb[1]) * 0.06; vb = `${bb[0] - pad} ${bb[1] - pad} ${bb[2] - bb[0] + 2 * pad} ${bb[3] - bb[1] + 2 * pad}`; }
+  const sw = KM.zoom ? 0.35 : 0.6, z = KM.zoom ? (kmBBox(M.sido.find(s => s.s === KM.zoom).d)[2] - kmBBox(M.sido.find(s => s.s === KM.zoom).d)[0]) / M.W : 1;
+  let s = `<svg viewBox="${vb}" class="km-svg" role="img" aria-label="${mU[1]} 지도">`;
+  feats.forEach(f => { const dim = KM.zoom && f.s !== KM.zoom;
+    s += `<path d="${f.d}" fill="${dim ? "#eef0f2" : sc.col(f.v)}" stroke="#fff" stroke-width="${(lvl === "sido" ? 1.1 : 0.5) * z}" data-km="${stEsc(f.key)}" class="${KM.sel === f.key ? "on" : ""}" style="--sw:${1.8 * z}px"><title>${stEsc(f.nm)} · ${mU[1]} ${dd(f.v)}</title></path>`; });
+  if (lvl === "sgg") s += M.sido.map(f => `<path d="${f.d}" fill="none" stroke="#3b4048" stroke-width="${0.9 * z}" pointer-events="none"/>`).join("");
+  // 작은 광역시는 이름만(값은 마우스·순위표), 서로 겹치는 곳은 위치를 살짝 옮김
+  const KM_SMALL = { "서울": [0, -2], "인천": [-14, 6], "세종": [-6, -4], "대전": [4, 6], "광주": [0, 0], "대구": [2, 2], "울산": [6, 0], "부산": [6, 4] };
+  if (lvl === "sido" && !KM.zoom) s += M.sido.map(f => { const v = feats.find(x => x.key === f.s).v, dark = /#(1d5a1b|357f2c|5aa346|a63b14|cf5427)/.test(sc.col(v)), sm = KM_SMALL[f.s];
+    const x = f.c[0] + (sm ? sm[0] : 0), y = f.c[1] + (sm ? sm[1] : 0), fill = dark ? "#fff" : "#1f2a1f", st = dark ? "#0006" : "#ffffffd9";
+    return `<text x="${x}" y="${y}" text-anchor="middle" class="km-lb${sm ? " sm" : ""}" fill="${fill}" stroke="${st}">${f.s}${sm || v == null ? "" : `<tspan x="${x}" dy="13" class="km-lv">${fmt(v, Math.abs(v) >= 100 ? 0 : 1)}</tspan>`}</text>`; }).join("");
+  if (KM.zoom) s += M.sgg.filter(f => f.s === KM.zoom).map(f => `<text x="${f.c[0]}" y="${f.c[1]}" text-anchor="middle" class="km-lb" fill="#1f2a1f" stroke="#ffffffd9" style="font-size:${10 * z}px;stroke-width:${2.4 * z}px" pointer-events="none">${f.g.replace(/(시|군|구)$/, "")}</text>`).join("");
+  s += "</svg>";
+  $("#kmMap").innerHTML = s;
+  $("#kmLegend").innerHTML = `<span class="km-lt">${mU[1]}${big && !["ind", "gen", "res", "self"].includes(met) ? " · " + big : ""} (${mU[2]})</span>` + sc.legend.map(l => `<span><i style="background:${l.c}"></i>${l.t}</span>`).join("") + `<span><i style="background:#eef0f2"></i>자료 없음</span>`;
+  $("#kmZoomBar").innerHTML = KM.zoom ? `<button type="button" class="btn" id="kmOut">← 전국 보기</button> <b>${KM.zoom}</b> 시군구` : `<span class="mini-note">${lvl === "sido" ? "시도를 누르면 오른쪽에 상세가 나오고, ‘시군구’로 바꾸면 시도를 눌러 확대할 수 있습니다." : "시도 경계 안을 누르면 그 시도로 확대됩니다. 시군구를 누르면 상세가 나옵니다."}</span>`;
+  $("#kmNote").innerHTML = notes.map(n => `<p class="mini-note" style="margin:4px 0 0">· ${n}</p>`).join("");
+  // 순위
+  const pool = feats.filter(f => inView(f) && f.v != null).sort((a, b) => b.v - a.v);
+  const row = (f, i) => `<tr data-km="${stEsc(f.key)}" class="${KM.sel === f.key ? "on" : ""}"><td>${i}</td><td>${stEsc(lvl === "sido" ? f.nm : f.nm)}</td><td>${dd(f.v)}</td></tr>`;
+  $("#kmRank").innerHTML = `<p class="km-rh">상위 10</p><table class="tbl km-rt"><tbody>${pool.slice(0, 10).map((f, i) => row(f, i + 1)).join("")}</tbody></table>` +
+    (pool.length > 20 || lvl === "sido" ? `<p class="km-rh">하위 ${Math.min(5, pool.length)}</p><table class="tbl km-rt"><tbody>${pool.slice(-5).map((f, i) => row(f, pool.length - Math.min(5, pool.length) + i + 1)).join("")}</tbody></table>` : "");
+  CSV.kmap = [[lvl === "sido" ? "시도" : "시군구", `${mU[1]}(${mU[2]})${big ? " " + big : ""}`], ...pool.map(f => [f.nm, +f.v.toFixed(3)])];
+  KM.feats = feats; kmDetail();
+}
+function kmBBox(d) { const n = d.match(/-?[\d.]+/g).map(Number); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); } return [x0, y0, x1, y1]; }
+function kmDetail() {
+  const el = $("#kmDetail"), G = D.region, key = KM.sel; if (!key) { el.innerHTML = `<p class="mini-note">지도나 순위에서 지역을 누르면 10년 판매량 추이와 계약종 구성이 나옵니다.</p>`; return; }
+  const lvl = key.includes(" ") ? "sgg" : "sido", recs = kmRecs(lvl, key), J = G.years.length - 1;
+  const k = (bs, j_) => kmSum(recs, bs, "kwh", j_), tot = G.years.map((_, j_) => k(G.bigs, j_));
+  const parts = G.bigs.map(b => [b, k([b], J)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), T = tot[J];
+  const C = { "산업용": "#2d7e2e", "일반용": "#1d4ed8", "주택용": "#c2410c", "교육용": "#7c3aed", "농사용": "#a16207", "가로등": "#64748b", "심야": "#0891b2" };
+  el.innerHTML = `<p class="km-dt">${stEsc(key)}</p><p class="mini-note" style="margin:0 0 6px">${G.years[J]}년 판매량 <b>${fmt(T / 1e9, 2)} TWh</b> · ${G.years[0]}년 대비 ${tot[0] ? pct((T / tot[0] - 1) * 100, 1) : "–"} · 판매단가 ${fmt(kmSum(recs, G.bigs, "rev", J) / T, 1)}원/kWh</p>` +
+    `<div class="km-stk">${parts.map(([b, v]) => `<span style="flex:${v};background:${C[b]}" title="${b} ${fmt(v / T * 100, 1)}%"></span>`).join("")}</div>` +
+    `<div class="km-stl">${parts.filter(p => p[1] / T >= 0.02).map(([b, v]) => `<span><i style="background:${C[b]}"></i>${b} ${fmt(v / T * 100, 0)}%</span>`).join("")}</div><div id="kmSpark"></div>`;
+  const ser = [{ name: "전체", color: "#111827", width: 2.5, values: tot.map(v => v / 1e6) }, ...parts.slice(0, 3).map(([b]) => ({ name: b, color: C[b], values: G.years.map((_, j_) => k([b], j_) / 1e6) }))];
+  lineChart($("#kmSpark"), { labels: G.years, series: ser, yTitle: "GWh", height: 190, tipFmt: v => fmt(v, 0) });
+}
 // ── 현황 · 직접 분석(탐색기): 분류·항목을 골라 시계열·순위·교차 구성 비교 ─────────────────────
 const EX_Y = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 const EX_BIG = [["", "전체"], ["주택용", "주택용"], ["일반용", "일반용"], ["산업용", "산업용"], ["교육용", "교육용"], ["농사용", "농사용"], ["가로등", "가로등"], ["심야", "심야"]];
@@ -4105,7 +4220,7 @@ async function boot() {
   const on = (sel_, ev, fn) => document.querySelectorAll(sel_).forEach(e => e.addEventListener(ev, fn));
   on("#dim", "change", async e => { S.dim = e.target.value; await fillItems(); renderAll(); });
   on("#item", "change", e => { S.item = e.target.value; updateItemHint(); renderAll(); });
-  on('input[name="stMap"]', "change", () => renderStReg());
+
   on("#wbSeason", "change", () => renderWelfareBins());
   on("#wbYearSel", "change", () => renderWelfareBins());
   on("#wsYear, #wsFloor", "change", () => renderWelfareSim());
