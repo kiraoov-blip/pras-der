@@ -588,7 +588,7 @@ details.adv[open]>summary{margin-bottom:6px}
             <div class="tools"><button class="btn" type="button" data-csv="dxpeak">피크 <small>CSV</small></button></div></div>
           <div class="sec-b">
             <div class="grid-in wide dx-opts">
-              <div class="field"><label for="dxSeason">계절</label><select id="dxSeason"><option value="0">여름(6~8월)</option><option value="1">봄·가을</option><option value="2">겨울(12~2월)</option></select></div>
+              <div class="field"><label for="dxSeason">계절</label><select id="dxSeason"><option value="3">전체(1년 평균)</option><option value="0" selected>여름(6~8월)</option><option value="1">봄·가을</option><option value="2">겨울(12~2월)</option></select></div>
               <div class="field"><label for="dxDtype">요일</label><select id="dxDtype"><option value="0">평일</option><option value="1">토요일</option><option value="2">일요일·공휴일</option></select></div>
               <div class="field"><span class="lab">곡선 단위</span><div class="seg" role="radiogroup" aria-label="곡선 단위"><label><input type="radio" name="dxCurve" value="rel" checked><span>하루 평균 = 100</span></label><label><input type="radio" name="dxCurve" value="mw"><span>MW</span></label></div></div>
             </div>
@@ -596,7 +596,7 @@ details.adv[open]>summary{margin-bottom:6px}
             <div class="lg" id="dxCurveLegend"></div><div class="chart" id="dxCurveChart"></div><div class="howto"><b>읽는 법</b> 하루 24시간 평균 사용 모양입니다. 기준 연도와 비교 연도 곡선을 겹쳐 가장 많이 쓰는 시각이 옮겨 갔는지 보고, 점선(계통 순부하 = 총수요 − 태양광 · 풍력)이 높은 시간과 겹치는지 봅니다. 순부하가 높은 시간에 많이 쓸수록 발전 · 망 비용을 많이 일으키는 대상입니다.</div>
             <div class="st-grid2" style="margin-top:14px">
               <div class="st-card"><h3 class="sub-h">연도 × 시각 — 하루 사용 중 그 시각 비중(%)</h3><div class="chart" id="dxHourHeat"></div><div class="howto"><b>읽는 법</b> 행은 연도, 열은 시각, 칸은 하루 사용 중 그 시각이 차지하는 비중입니다. 진한 칸이 해마다 오른쪽(저녁)으로 옮겨 가는지, 낮 칸이 옅어지는지(자가 태양광) 봅니다.</div></div>
-              <div class="st-card"><h3 class="sub-h">피크 시각과 저녁(17~21시) 비중</h3><div class="lg" id="dxPkHLegend"></div><div class="chart" id="dxPkHChart"></div><div class="howto"><b>읽는 법</b> 여름 평일 기준 하루 중 가장 많이 쓰는 시각과 저녁(17~21시) 사용 비중의 추이입니다. 저녁 비중이 오르면 태양광 발전이 줄어드는 시간대의 수요가 커진다는 뜻입니다.</div></div>
+              <div class="st-card"><h3 class="sub-h">피크 시각과 저녁(17~21시) 비중</h3><div class="lg" id="dxPkHLegend"></div><div class="chart" id="dxPkHChart"></div><div class="howto"><b>읽는 법</b> 위에서 고른 계절 · 요일의 평균 하루에서 가장 많이 쓰는 시각과 저녁(17~21시) 사용 비중의 추이입니다. 계절을 '전체'로 고르면 1년 평균 하루 기준입니다. 저녁 비중이 오르면 태양광 발전이 줄어드는 시간대의 수요가 커진다는 뜻입니다.</div></div>
             </div>
             <h3 class="sub-h" style="margin-top:22px">계통 피크 기여 — 계통이 가장 빠듯한 50시간에 차지하는 몫 ÷ 연간 사용량 몫</h3>
             <p class="mini-note"><b>피크 기여 ÷ 사용량 몫</b> = (계통 상위 50시간에 이 대상이 쓴 전력이 그 시간 전체 사용에서 차지한 몫) ÷ (이 대상의 연간 사용량이 전체에서 차지한 몫). 1보다 크면 사용량에 비해 계통 피크에 더 많이 기여(설비 부담이 큼), 작으면 덜 기여한다는 뜻입니다. 전국 전체를 고르면 두 몫이 모두 100%라 항상 1.00이므로, 계약종·업종·지역을 좁히거나 '나눠 보기'로 비교해야 의미가 있습니다. 총수요 기준과 순부하(총수요 − 태양광 − 풍력) 기준을 함께 봅니다. 태양광이 늘수록 두 기준의 피크 시간이 갈라집니다.</p>
@@ -4773,23 +4773,36 @@ function dxRenderIntensity() {
   CSV.dxint = rows;
 }
 // ── 피크·덕커브 ──
+// 계절 3 = 전체: 세 계절 평균일 곡선을 그해 날짜 수(같은 요일유형)로 가중 평균
+function dxProfS(A, y, s, t) {
+  if (s < 3) return dxProf(A, s, t);
+  const nd = D.dx.y[y].nd, w = [0, 1, 2].map(q => nd[q][t]), W = sum(w) || 1, out = Array(24).fill(0);
+  [0, 1, 2].forEach(q => dxProf(A, q, t).forEach((v, h) => { out[h] += v * w[q] / W; }));
+  return out;
+}
+function dxSysNetS(y, s, t) {
+  const P = D.dxs.sys[y] && D.dxs.sys[y].prof.net; if (!P) return null;
+  if (s < 3) return P[s][t];
+  const nd = D.dx.y[y] ? D.dx.y[y].nd : [[1, 1, 1], [1, 1, 1], [1, 1, 1]], w = [0, 1, 2].map(q => nd[q][t]), W = sum(w) || 1;
+  return [...Array(24).keys()].map(h => [0, 1, 2].reduce((a, q) => a + P[q][t][h] * w[q] / W, 0));
+}
 function dxRenderPeak() {
   const s = +$("#dxSeason").value, t = +$("#dxDtype").value, rel = document.querySelector('input[name="dxCurve"]:checked').value === "rel", ys = dxYears();
   const y0 = String(DX.y0), y1 = String(DX.y1), hrs = [...Array(24).keys()].map(h => h + "시");
   const norm = a => { const m = sum(a) / 24; return a.map(v => m > 0 ? v / m * 100 : null); };
   const series = [];
   if (DX.split === "none") {
-    ys.forEach((y, k) => { const a = dxProf(dxAgg(DX.G, DX.H, DX.I, y), s, t); if (y !== y0 && y !== y1) series.push({ name: y, color: "#cbd5e1", values: rel ? norm(a) : a, width: 1, noLegend: true }); });
-    [[y0, "#94a3b8"], [y1, "#2d7e2e"]].forEach(([y, c]) => { const a = dxProf(dxAgg(DX.G, DX.H, DX.I, y), s, t); series.push({ name: y, color: c, values: rel ? norm(a) : a, width: 2.8 }); });
-    if (rel) [[y0, "#94a3b8"], [y1, "#b42318"]].forEach(([y, c]) => { const n_ = D.dxs.sys[y]; if (n_) series.push({ name: `계통 순부하 ${y}`, color: c, dash: "5 4", values: norm(n_.prof.net[s][t]), width: 1.6 }); });
-  } else dxSeries().forEach(se => { const a = dxProf(dxAgg(se.G, se.H, se.I, y1), s, t); series.push({ name: `${se.name} ${y1}`, color: se.color, values: rel ? norm(a) : a, width: 2.2 }); });
+    ys.forEach((y, k) => { const a = dxProfS(dxAgg(DX.G, DX.H, DX.I, y), y, s, t); if (y !== y0 && y !== y1) series.push({ name: y, color: "#cbd5e1", values: rel ? norm(a) : a, width: 1, noLegend: true }); });
+    [[y0, "#94a3b8"], [y1, "#2d7e2e"]].forEach(([y, c]) => { const a = dxProfS(dxAgg(DX.G, DX.H, DX.I, y), y, s, t); series.push({ name: y, color: c, values: rel ? norm(a) : a, width: 2.8 }); });
+    if (rel) [[y0, "#94a3b8"], [y1, "#b42318"]].forEach(([y, c]) => { const n_ = dxSysNetS(y, s, t); if (n_) series.push({ name: `계통 순부하 ${y}`, color: c, dash: "5 4", values: norm(n_), width: 1.6 }); });
+  } else dxSeries().forEach(se => { const a = dxProfS(dxAgg(se.G, se.H, se.I, y1), y1, s, t); series.push({ name: `${se.name} ${y1}`, color: se.color, values: rel ? norm(a) : a, width: 2.2 }); });
   legend($("#dxCurveLegend"), series);
   lineChart($("#dxCurveChart"), { labels: hrs, series, height: 300, yTitle: rel ? "하루 평균 = 100" : "MW", zero: !rel, tipFmt: v => fmt(v, rel ? 1 : 0), tipLabel: i => `${i}~${i + 1}시` });
   // 연도 × 시각 비중
-  const M = ys.map(y => { const a = dxProf(dxAgg(DX.G, DX.H, DX.I, y), s, t), tot = sum(a) || 1; return a.map(v => v / tot * 100); });
+  const M = ys.map(y => { const a = dxProfS(dxAgg(DX.G, DX.H, DX.I, y), y, s, t), tot = sum(a) || 1; return a.map(v => v / tot * 100); });
   heatmap($("#dxHourHeat"), M, { rowLabels: ys, fmt: v => fmt(v, 2) + "%", ch: 18 });
   // 피크 시각·저녁 비중
-  const pk = ys.map(y => { const a = dxProf(dxAgg(DX.G, DX.H, DX.I, y), s, t); return a.indexOf(Math.max(...a)); }), ev = ys.map(y => { const a = dxProf(dxAgg(DX.G, DX.H, DX.I, y), s, t); return sum(a.slice(17, 21)) / (sum(a) || 1) * 100; });
+  const pk = ys.map(y => { const a = dxProfS(dxAgg(DX.G, DX.H, DX.I, y), y, s, t); return a.indexOf(Math.max(...a)); }), ev = ys.map(y => { const a = dxProfS(dxAgg(DX.G, DX.H, DX.I, y), y, s, t); return sum(a.slice(17, 21)) / (sum(a) || 1) * 100; });
   const ser2 = [{ name: "피크 시각(시)", color: "#1d4ed8", values: pk, width: 2.4 }, { name: "저녁 17~21시 비중(%)", color: "#c2410c", values: ev, width: 2.4 }];
   legend($("#dxPkHLegend"), ser2); lineChart($("#dxPkHChart"), { labels: ys, series: ser2, height: 240, zero: true, tipFmt: v => fmt(v, 1) });
   // 계통 피크 기여
