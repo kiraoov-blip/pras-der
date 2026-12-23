@@ -8,6 +8,7 @@
     또는 기존 파이프라인 장애일(data/meta.json bad_days)
   - 장애일 값: 같은 요일유형의 가장 가까운 정상일 값 × (그날 계통 총수요 ÷ 정상일 계통 총수요)
   - 장애일이 아닌 날의 빈 칸은 0으로 둠(소량)
+  - 채운 뒤 칸별 연간 합계를 보정본(= 판매실적)으로 되돌림(보정본은 결측이 있는 채로 이미 판매실적에 맞춰져 있어, 채운 양만큼 총량이 늘지 않게 함)
   - 그 뒤 달력 월 보정(계통 총수요의 월별 비중에 맞춤) — 결측과 별개인 검침·청구 시점 보정
 """
 import io, json, re, sys, zipfile
@@ -57,12 +58,13 @@ def combine(out, sys_path, dst):
         mon = dates.month.to_numpy() - 1
         sysm = np.array([sysd[mon == m].sum() for m in range(12)]); amim = np.array([fixed[mon == m].sum() for m in range(12)])
         mfac = (sysm / sysm.sum()) / (amim / amim.sum())
+        scale = obs.sum() / fixed.sum()            # 연간 합계 되돌림(전국 합계 기준 표시용; 실제 계산은 칸별)
         nn = D["null"].to_numpy(); cells = D.n.to_numpy() * 24
         months = []
         for m in range(12):
             s = mon == m
             months.append({"null": round(float(nn[s].sum() / max(cells[s].sum(), 1) * 100), 2), "bad": int(bad[s].sum()),
-                           "obs": round(float(obs[s].sum())), "fixed": round(float(fixed[s].sum())), "mfac": round(float(mfac[m]), 4)})
+                           "obs": round(float(obs[s].sum())), "fixed": round(float(fixed[s].sum())), "back": round(float(fixed[s].sum() * scale)), "mfac": round(float(mfac[m]), 4)})
         days = []
         for i in np.where(bad)[0]:
             why = [k for k, c in (("빈 칸 >3%", nullr[i] > 0.03), ("사용량 급변", ((dt[i] != 2) and (r[i] < .8 or r[i] > 1.2)) or ((dt[i] == 2) and (r[i] < .6 or r[i] > 1.4))), ("기존 장애일", ymd[i] in known)) if c]
@@ -71,7 +73,7 @@ def combine(out, sys_path, dst):
         good_null = float(nn[~bad].sum() / max(cells[~bad].sum(), 1) * 100)
         res[str(y)] = {"null": round(float(nn.sum() / cells.sum() * 100), 3), "null_good": round(good_null, 3), "nbad": int(bad.sum()),
                        "obs": round(float(obs.sum())), "fixed": round(float(fixed.sum())), "add": round(float((fixed - obs)[bad].sum())),
-                       "rows": int(D.n.sum()), "months": months, "days": days,
+                       "rows": int(D.n.sum()), "months": months, "days": days, "scale": round(float(scale), 5),
                        "dobs": [round(float(v) / 1e3, 1) for v in obs], "dfix": [round(float(v) / 1e3, 1) for v in fixed]}
         print(y, res[str(y)]["null"], res[str(y)]["nbad"], res[str(y)]["add"])
     out_j = {"years": [str(y) for y in years], "y": res,
