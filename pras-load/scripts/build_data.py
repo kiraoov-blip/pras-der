@@ -38,6 +38,12 @@ import pandas as pd
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 ADJ_PATH = Path(sys.argv[sys.argv.index("--sales-adjusted") + 1]) if "--sales-adjusted" in sys.argv else None
+# --corrected <sys_hourly.parquet>: 입력이 AMI 일별 보정본(영업통계 판매량에 맞춘 AMI)일 때. 보정 순서(build_diag.py와 같음)
+#   ① 장애일 = 빈 칸 > 3% 또는 같은 요일유형 11일 중앙값 대비 평일·토 ±20%·일·공휴일 ±40% 밖 또는 기존 장애일(scripts/known_bad_days.json)
+#   ② 장애일 = 같은 요일유형의 가장 가까운 정상일 값 × (그날 계통 총수요 ÷ 정상일 계통 총수요) — 모든 조합에 같은 배율
+#   ③ 조합(계약종×본부×산업종)마다 연간 합계를 보정본(= 판매실적)으로 되돌림
+#   ④ 달력 월 맞춤: 달마다 계통 총수요의 월별 비중에 맞게 같은 배율(연간 합계 그대로)
+CORR_SYS = Path(sys.argv[sys.argv.index("--corrected") + 1]) if "--corrected" in sys.argv else None
 OUT.mkdir(parents=True, exist_ok=True)
 H = [f"H{i:02d}" for i in range(1, 25)]
 KEYS = ["계약종", "본부", "산업종"]
@@ -124,8 +130,13 @@ for col in ("kwh", "rows"):
 nat["ratio"] = nat.kwh / nat.kwh_exp
 nat["row_ratio"] = nat.rows / nat.rows_exp
 is_hol = nat.dtype == 2
-bad = (nat.null_share > 0.03) | (nat.row_ratio < 0.9) | \
-      (~is_hol & ((nat.ratio < 0.8) | (nat.ratio > 1.2))) | (is_hol & ((nat.ratio < 0.6) | (nat.ratio > 1.4)))
+if CORR_SYS:
+    KNOWN = set(json.loads((Path(__file__).resolve().parent / "known_bad_days.json").read_text()))
+    bad = (nat.null_share > 0.03) | (~is_hol & ((nat.ratio < 0.8) | (nat.ratio > 1.2))) | (is_hol & ((nat.ratio < 0.6) | (nat.ratio > 1.4))) | nat.index.isin(KNOWN)
+    SYS = pd.read_parquet(CORR_SYS)
+else:
+    bad = (nat.null_share > 0.03) | (nat.row_ratio < 0.9) | \
+          (~is_hol & ((nat.ratio < 0.8) | (nat.ratio > 1.2))) | (is_hol & ((nat.ratio < 0.6) | (nat.ratio > 1.4)))
 bad_days = set(nat.index[bad])
 print(f"수집장애일 {len(bad_days)}일", flush=True)
 
@@ -162,131 +173,160 @@ for yi, y in enumerate(years):
     month = c.month.to_numpy()[di] - 1
     dt = c.dtype.to_numpy()[di]
 
-    # 4. 조합 × 월 × 날짜유형 평균곡선 (유효일)
-    cell = (seg * 12 + month) * 3 + dt
-    ncell = nseg * 36
-    s = np.zeros((ncell, 24)); n = np.zeros(ncell)
-    np.add.at(s, cell[valid], v[valid]); np.add.at(n, cell[valid], 1)
-    # 해당 날짜유형 유효일이 없으면 같은 달 다른 유형 → 같은 계절 평균으로 대체
-    avg = np.divide(s, n[:, None], out=np.full_like(s, np.nan), where=n[:, None] > 0).reshape(nseg, 12, 3, 24)
-    with np.errstate(all="ignore"):
-        import warnings; warnings.simplefilter("ignore", RuntimeWarning)
-        month_avg = np.nanmean(avg, axis=2)  # nseg,12,24
-    fill_dt = np.isnan(avg[..., 0])
-    avg = np.where(fill_dt[..., None], month_avg[:, :, None, :], avg)
+    if CORR_SYS:
+        grid = np.zeros((nseg, ndays, 24), dtype=np.float32)
+        grid[seg, di] = np.nan_to_num(v)
+        tot0 = grid.sum((1, 2))
+        sysd = SYS[SYS.index.year == y].total.to_numpy().reshape(-1, 24).sum(1)
+        cd_ = c.dtype.to_numpy(); bad_y = np.array([d in bad_days for d in c.ymd.to_numpy()])
+        good = np.where(~bad_y)[0]
+        for d_ in np.where(bad_y)[0]:
+            cand = good[cd_[good] == cd_[d_]]
+            if len(cand):
+                g_ = cand[np.argmin(np.abs(cand - d_))]; grid[:, d_] = grid[:, g_] * np.float32(sysd[d_] / sysd[g_])
+        tot1 = grid.sum((1, 2))
+        grid *= np.where(tot1 > 0, tot0 / np.where(tot1 > 0, tot1, 1), 1.0).astype(np.float32)[:, None, None]
+        cm, cd = c.month.to_numpy() - 1, c.dtype.to_numpy()
+        sysm = np.array([sysd[cm == m_].sum() for m_ in range(12)]); amim = np.array([grid[:, cm == m_].sum() for m_ in range(12)])
+        mfac = (sysm / sysm.sum()) / (amim / amim.sum())
+        for m_ in range(12): grid[:, cm == m_] *= np.float32(mfac[m_])
+        on_bad = df["검침일"].isin(bad_days).to_numpy()
+        raw_t = pd.Series(np.nansum(v, 1)).groupby(df["계약종"].astype(str).to_numpy()).sum()
+        sti = segs["계약종"].astype(str).map(tid).to_numpy(); sii = segs["산업종"].astype(str).map(iid).to_numpy(); sri = segs["본부"].astype(str).map(rid).to_numpy()
+        adj_t = pd.Series(grid.sum((1, 2))).groupby(segs["계약종"].astype(str).to_numpy()).sum()
+        audit_years.append({"year": y, "rows": int(len(df)), "segments": int(nseg), "valid_rows_pct": round(float(valid.mean() * 100), 2),
+                            "bad_days": int(bad_y.sum()), "dense_segment_months_pct": None,
+                            "partial_rows_filled": int((np.isnan(v).any(1) & ~on_bad).sum()),
+                            "raw_GWh": round(float(np.nansum(v)) / 1e6, 1), "adjusted_GWh": round(float(grid.sum()) / 1e6, 1),
+                            "month_factor": [round(float(x), 4) for x in mfac],
+                            "by_tariff_pct_change": {t: round(float(adj_t[t] / raw_t[t] * 100 - 100), 2) for t in raw_t.index if raw_t[t] > 0}})
+        seg_t = segs["계약종"].astype(str).to_numpy(); seg_r = segs["본부"].astype(str).to_numpy(); seg_i = segs["산업종"].astype(str).to_numpy()
+    if not CORR_SYS:
+        # 4. 조합 × 월 × 날짜유형 평균곡선 (유효일)
+        cell = (seg * 12 + month) * 3 + dt
+        ncell = nseg * 36
+        s = np.zeros((ncell, 24)); n = np.zeros(ncell)
+        np.add.at(s, cell[valid], v[valid]); np.add.at(n, cell[valid], 1)
+        # 해당 날짜유형 유효일이 없으면 같은 달 다른 유형 → 같은 계절 평균으로 대체
+        avg = np.divide(s, n[:, None], out=np.full_like(s, np.nan), where=n[:, None] > 0).reshape(nseg, 12, 3, 24)
+        with np.errstate(all="ignore"):
+            import warnings; warnings.simplefilter("ignore", RuntimeWarning)
+            month_avg = np.nanmean(avg, axis=2)  # nseg,12,24
+        fill_dt = np.isnan(avg[..., 0])
+        avg = np.where(fill_dt[..., None], month_avg[:, :, None, :], avg)
 
-    # 5. 격자
-    #  - 그 달 유효일이 50% 이상인 조합(상시 계량)은 행이 없는 날도 평균곡선으로 채움
-    #  - 드문드문 들어오는 조합은 실제 들어온 행만 반영 (없는 날 = 0)
-    #  - 장애일이 아닌 날의 일부 결측 시간은 그 시간만 평균곡선으로 채움
-    #  - 장애일 행은 평균곡선으로 대체 (평균이 없으면 실측값, 결측은 0)
-    cm, cd = c.month.to_numpy() - 1, c.dtype.to_numpy()
-    # 분모에서 장애일 제외: 장애일이 많은 달(2020.3 등)에도 상시 계량 조합을 놓치지 않게
-    bad_in_year = np.array([d in bad_days for d in c.ymd.to_numpy()])
-    days_in_m = np.maximum(np.bincount(cm[~bad_in_year], minlength=12), 1)
-    nvalid_m = np.zeros((nseg, 12)); np.add.at(nvalid_m, (seg[valid], month[valid]), 1)
-    dense = nvalid_m / days_in_m >= 0.5
-    grid = np.full((nseg, ndays, 24), np.nan, dtype=np.float32)
-    for m in range(12):
-        days_m = np.where(cm == m)[0]
-        sm = np.where(dense[:, m])[0]
-        if len(sm):
-            grid[np.ix_(sm, days_m)] = avg[sm, m][:, cd[days_m], :]
-    avg_row = avg[seg, month, dt].astype(np.float32)
-    on_bad = df["검침일"].isin(bad_days).to_numpy()
-    filled = np.where(np.isnan(v), avg_row, v)
-    filled = np.where(on_bad[:, None] & ~np.isnan(avg_row), avg_row, filled)
-    filled = np.where(np.isnan(filled), np.nan_to_num(v), filled)
-    grid[seg, di] = filled
-    still = np.isnan(grid)
-    grid[still] = 0.0
-
-    present_any = np.zeros((nseg, 12), bool); present_any[seg, month] = True
-
-    # 실측 대비 보정 총량
-    raw_t = pd.Series(np.nansum(v, 1)).groupby(df["계약종"].astype(str).to_numpy()).sum()
-    sti = segs["계약종"].astype(str).map(tid).to_numpy()
-    sii = segs["산업종"].astype(str).map(iid).to_numpy()
-    sri = segs["본부"].astype(str).map(rid).to_numpy()
-    seg_day = grid.sum(2)  # nseg, ndays
-    adj_t = pd.Series(seg_day.sum(1)).groupby(segs["계약종"].astype(str).to_numpy()).sum()
-    audit_years.append({
-        "year": y, "rows": int(len(df)), "segments": int(nseg),
-        "valid_rows_pct": round(float(valid.mean() * 100), 2),
-        "bad_days": int(sum(1 for d in bad_days if d // 10000 == y)),
-        "dense_segment_months_pct": round(float(dense[present_any].mean() * 100), 1),
-        "partial_rows_filled": int((np.isnan(v).any(1) & ~on_bad).sum()),
-        "raw_GWh": round(float(np.nansum(v)) / 1e6, 1), "adjusted_GWh": round(float(grid.sum()) / 1e6, 1),
-        "by_tariff_pct_change": {t: round(float(adj_t[t] / raw_t[t] * 100 - 100), 2) for t in raw_t.index if raw_t[t] > 0},
-    })
-
-    seg_t = segs["계약종"].astype(str).to_numpy(); seg_r = segs["본부"].astype(str).to_numpy(); seg_i = segs["산업종"].astype(str).to_numpy()
-    tot0 = grid.sum((1, 2))
-    for t_ in np.unique(seg_t): sample_t.setdefault(t_, {})[y] = float(tot0[seg_t == t_].sum())
-    for r_ in np.unique(seg_r): sample_r.setdefault(r_, {})[y] = float(tot0[seg_r == r_].sum())
-
-    # 6. 판매량 보정 (검침 기준 ↔ 사용 시점 정렬)
-    #  영업통계 월 판매량은 요금년월(검침) 기준이라 사용 시점과 어긋난다(저압·주택용은 검침일이 한 달에 고루 퍼져 약 반 달 늦음).
-    #  그래서 AMI 격자를 같은 검침 기준으로 바꿔 '검침 기준 배율' F = 판매량 ÷ AMI(검침 기준)를 구하고,
-    #  날마다 그날 사용량이 들어가는 요금월의 배율을 가중해 곱한다 → 크기는 판매량, 사용 시점은 AMI 그대로.
-    #  검침 분포: 비율 α는 월말(달력 기준) 검침, 나머지는 검침일 1~31일 고르게. α는 계약종별로 배율의 월간 요동이 가장 작아지게 추정(LAG_ALPHA).
-    if ADJ:
-        tgt = ADJ.get(y, {})
-        keys = list(zip(seg_t, seg_r, seg_i))
-        T = np.full((nseg, 12, 24), np.nan); seen = set()
-        for si_, k in enumerate(keys):
-            a_ = tgt.get(k)
-            if a_ is not None:
-                T[si_] = a_; seen.add(k)
-        alpha = np.array([LAG_ALPHA.get(t_, LAG_ALPHA.get(tclass[t_][0], 0.0)) for t_ in seg_t], dtype=float)
-        # 원자료가 판매량의 1%도 안 되는 계약종(가로등(갑) 등)은 일별 표본이 너무 성겨 검침 기준 변환이 잡음을 키우므로 달력 월 기준으로 맞춘다
-        gsum = grid.sum((1, 2)); tsum = np.nansum(T, (1, 2)); sparse_t = []
-        for t_ in np.unique(seg_t):
-            mk = seg_t == t_
-            if tsum[mk].sum() > 0 and gsum[mk].sum() / tsum[mk].sum() < 0.01:
-                alpha[mk] = 1.0; sparse_t.append(t_)
-        alpha = alpha[:, None]
-        dom = c.date.dt.day.to_numpy()
-        spread = (32 - dom) / 31.0                                    # 검침일 균등일 때 그날이 같은 달 요금에 들어갈 확률
-        S = alpha * 1.0 + (1 - alpha) * spread[None, :]               # nseg, ndays : 같은 달 요금월 몫
-        Gb = np.zeros((nseg, 12, 24))
+        # 5. 격자
+        #  - 그 달 유효일이 50% 이상인 조합(상시 계량)은 행이 없는 날도 평균곡선으로 채움
+        #  - 드문드문 들어오는 조합은 실제 들어온 행만 반영 (없는 날 = 0)
+        #  - 장애일이 아닌 날의 일부 결측 시간은 그 시간만 평균곡선으로 채움
+        #  - 장애일 행은 평균곡선으로 대체 (평균이 없으면 실측값, 결측은 0)
+        cm, cd = c.month.to_numpy() - 1, c.dtype.to_numpy()
+        # 분모에서 장애일 제외: 장애일이 많은 달(2020.3 등)에도 상시 계량 조합을 놓치지 않게
+        bad_in_year = np.array([d in bad_days for d in c.ymd.to_numpy()])
+        days_in_m = np.maximum(np.bincount(cm[~bad_in_year], minlength=12), 1)
+        nvalid_m = np.zeros((nseg, 12)); np.add.at(nvalid_m, (seg[valid], month[valid]), 1)
+        dense = nvalid_m / days_in_m >= 0.5
+        grid = np.full((nseg, ndays, 24), np.nan, dtype=np.float32)
         for m in range(12):
-            dm_ = np.where(cm == m)[0]
-            Gb[:, m] += np.einsum("sd,sdh->sh", S[:, dm_], grid[:, dm_])
-            if m < 11:
-                Gb[:, m + 1] += np.einsum("sd,sdh->sh", 1 - S[:, dm_], grid[:, dm_])
-        dec_days = np.where(cm == 11)[0]
-        dec_spread = np.einsum("d,sdh->sh", 1 - spread[dec_days], grid[:, dec_days])   # 검침일 균등분의 다음 해 1월 요금 몫(α 적용 전)
-        jan_prev = (1 - alpha) * np.array([PREV_DEC.get(k, dec_spread[i]) for i, k in enumerate(keys)])  # 첫 해는 같은 해 12월로 대리
-        Gb[:, 0] += jan_prev
-        PREV_DEC.clear(); PREV_DEC.update({k: dec_spread[i] for i, k in enumerate(keys)})
-        lost_unmatched = float(sum(np.nansum(a_) for k, a_ in tgt.items() if k not in seen))
-        ok = ~np.isnan(T) & (Gb > 0)
-        lost_zero = float(np.nansum(np.where(~np.isnan(T) & (Gb <= 0), T, 0)))
-        F = np.where(ok, T / np.where(Gb > 0, Gb, 1), np.nan)
-        big_of = np.array([tclass[t_][0] for t_ in seg_t])
-        for grp_arr in (seg_t, big_of):
-            for gname in np.unique(grp_arr):
-                gi_ = grp_arr == gname
-                num = np.where(ok[gi_], T[gi_], 0).sum(0); den = np.where(ok[gi_], Gb[gi_], 0).sum(0)
-                fg = np.divide(num, den, out=np.full_like(num, np.nan), where=den > 0)
-                need = gi_[:, None, None] & np.isnan(F) & (Gb > 0)
-                F = np.where(need & ~np.isnan(fg)[None], fg[None], F)
-        miss = np.isnan(F) & (Gb > 0); fb_list = {}
-        for si_ in np.where(miss.any((1, 2)))[0]:
-            fb_list.setdefault(seg_t[si_], set()).update((np.where(miss[si_].any(1))[0] + 1).tolist())
-        F = np.where(np.isnan(F), 1.0, F)
-        before = float(grid.sum())
-        for m in range(12):
-            dm_ = np.where(cm == m)[0]
-            Fn = F[:, m + 1] if m < 11 else F[:, 11]                  # 12월 사용 중 다음 해 1월 요금분은 12월 배율로 근사
-            fday = S[:, dm_, None] * F[:, m][:, None, :] + (1 - S[:, dm_, None]) * Fn[:, None, :]
-            grid[:, dm_] *= fday.astype(np.float32)
-        adj_years.append({"year": y, "target_GWh": round(sum(float(np.nansum(a_)) for a_ in tgt.values()) / 1e6, 1),
-                          "before_GWh": round(before / 1e6, 1), "after_GWh": round(float(grid.sum()) / 1e6, 1),
-                          "unmatched_target_GWh": round(lost_unmatched / 1e6, 3), "zero_grid_target_GWh": round(lost_zero / 1e6, 3),
-                          "unadjusted_tariff_months": {k: sorted(v) for k, v in fb_list.items()},
-                          "calendar_basis_tariffs": sparse_t})
+            days_m = np.where(cm == m)[0]
+            sm = np.where(dense[:, m])[0]
+            if len(sm):
+                grid[np.ix_(sm, days_m)] = avg[sm, m][:, cd[days_m], :]
+        avg_row = avg[seg, month, dt].astype(np.float32)
+        on_bad = df["검침일"].isin(bad_days).to_numpy()
+        filled = np.where(np.isnan(v), avg_row, v)
+        filled = np.where(on_bad[:, None] & ~np.isnan(avg_row), avg_row, filled)
+        filled = np.where(np.isnan(filled), np.nan_to_num(v), filled)
+        grid[seg, di] = filled
+        still = np.isnan(grid)
+        grid[still] = 0.0
+
+        present_any = np.zeros((nseg, 12), bool); present_any[seg, month] = True
+
+        # 실측 대비 보정 총량
+        raw_t = pd.Series(np.nansum(v, 1)).groupby(df["계약종"].astype(str).to_numpy()).sum()
+        sti = segs["계약종"].astype(str).map(tid).to_numpy()
+        sii = segs["산업종"].astype(str).map(iid).to_numpy()
+        sri = segs["본부"].astype(str).map(rid).to_numpy()
+        seg_day = grid.sum(2)  # nseg, ndays
+        adj_t = pd.Series(seg_day.sum(1)).groupby(segs["계약종"].astype(str).to_numpy()).sum()
+        audit_years.append({
+            "year": y, "rows": int(len(df)), "segments": int(nseg),
+            "valid_rows_pct": round(float(valid.mean() * 100), 2),
+            "bad_days": int(sum(1 for d in bad_days if d // 10000 == y)),
+            "dense_segment_months_pct": round(float(dense[present_any].mean() * 100), 1),
+            "partial_rows_filled": int((np.isnan(v).any(1) & ~on_bad).sum()),
+            "raw_GWh": round(float(np.nansum(v)) / 1e6, 1), "adjusted_GWh": round(float(grid.sum()) / 1e6, 1),
+            "by_tariff_pct_change": {t: round(float(adj_t[t] / raw_t[t] * 100 - 100), 2) for t in raw_t.index if raw_t[t] > 0},
+        })
+
+        seg_t = segs["계약종"].astype(str).to_numpy(); seg_r = segs["본부"].astype(str).to_numpy(); seg_i = segs["산업종"].astype(str).to_numpy()
+        tot0 = grid.sum((1, 2))
+        for t_ in np.unique(seg_t): sample_t.setdefault(t_, {})[y] = float(tot0[seg_t == t_].sum())
+        for r_ in np.unique(seg_r): sample_r.setdefault(r_, {})[y] = float(tot0[seg_r == r_].sum())
+
+        # 6. 판매량 보정 (검침 기준 ↔ 사용 시점 정렬)
+        #  영업통계 월 판매량은 요금년월(검침) 기준이라 사용 시점과 어긋난다(저압·주택용은 검침일이 한 달에 고루 퍼져 약 반 달 늦음).
+        #  그래서 AMI 격자를 같은 검침 기준으로 바꿔 '검침 기준 배율' F = 판매량 ÷ AMI(검침 기준)를 구하고,
+        #  날마다 그날 사용량이 들어가는 요금월의 배율을 가중해 곱한다 → 크기는 판매량, 사용 시점은 AMI 그대로.
+        #  검침 분포: 비율 α는 월말(달력 기준) 검침, 나머지는 검침일 1~31일 고르게. α는 계약종별로 배율의 월간 요동이 가장 작아지게 추정(LAG_ALPHA).
+        if ADJ:
+            tgt = ADJ.get(y, {})
+            keys = list(zip(seg_t, seg_r, seg_i))
+            T = np.full((nseg, 12, 24), np.nan); seen = set()
+            for si_, k in enumerate(keys):
+                a_ = tgt.get(k)
+                if a_ is not None:
+                    T[si_] = a_; seen.add(k)
+            alpha = np.array([LAG_ALPHA.get(t_, LAG_ALPHA.get(tclass[t_][0], 0.0)) for t_ in seg_t], dtype=float)
+            # 원자료가 판매량의 1%도 안 되는 계약종(가로등(갑) 등)은 일별 표본이 너무 성겨 검침 기준 변환이 잡음을 키우므로 달력 월 기준으로 맞춘다
+            gsum = grid.sum((1, 2)); tsum = np.nansum(T, (1, 2)); sparse_t = []
+            for t_ in np.unique(seg_t):
+                mk = seg_t == t_
+                if tsum[mk].sum() > 0 and gsum[mk].sum() / tsum[mk].sum() < 0.01:
+                    alpha[mk] = 1.0; sparse_t.append(t_)
+            alpha = alpha[:, None]
+            dom = c.date.dt.day.to_numpy()
+            spread = (32 - dom) / 31.0                                    # 검침일 균등일 때 그날이 같은 달 요금에 들어갈 확률
+            S = alpha * 1.0 + (1 - alpha) * spread[None, :]               # nseg, ndays : 같은 달 요금월 몫
+            Gb = np.zeros((nseg, 12, 24))
+            for m in range(12):
+                dm_ = np.where(cm == m)[0]
+                Gb[:, m] += np.einsum("sd,sdh->sh", S[:, dm_], grid[:, dm_])
+                if m < 11:
+                    Gb[:, m + 1] += np.einsum("sd,sdh->sh", 1 - S[:, dm_], grid[:, dm_])
+            dec_days = np.where(cm == 11)[0]
+            dec_spread = np.einsum("d,sdh->sh", 1 - spread[dec_days], grid[:, dec_days])   # 검침일 균등분의 다음 해 1월 요금 몫(α 적용 전)
+            jan_prev = (1 - alpha) * np.array([PREV_DEC.get(k, dec_spread[i]) for i, k in enumerate(keys)])  # 첫 해는 같은 해 12월로 대리
+            Gb[:, 0] += jan_prev
+            PREV_DEC.clear(); PREV_DEC.update({k: dec_spread[i] for i, k in enumerate(keys)})
+            lost_unmatched = float(sum(np.nansum(a_) for k, a_ in tgt.items() if k not in seen))
+            ok = ~np.isnan(T) & (Gb > 0)
+            lost_zero = float(np.nansum(np.where(~np.isnan(T) & (Gb <= 0), T, 0)))
+            F = np.where(ok, T / np.where(Gb > 0, Gb, 1), np.nan)
+            big_of = np.array([tclass[t_][0] for t_ in seg_t])
+            for grp_arr in (seg_t, big_of):
+                for gname in np.unique(grp_arr):
+                    gi_ = grp_arr == gname
+                    num = np.where(ok[gi_], T[gi_], 0).sum(0); den = np.where(ok[gi_], Gb[gi_], 0).sum(0)
+                    fg = np.divide(num, den, out=np.full_like(num, np.nan), where=den > 0)
+                    need = gi_[:, None, None] & np.isnan(F) & (Gb > 0)
+                    F = np.where(need & ~np.isnan(fg)[None], fg[None], F)
+            miss = np.isnan(F) & (Gb > 0); fb_list = {}
+            for si_ in np.where(miss.any((1, 2)))[0]:
+                fb_list.setdefault(seg_t[si_], set()).update((np.where(miss[si_].any(1))[0] + 1).tolist())
+            F = np.where(np.isnan(F), 1.0, F)
+            before = float(grid.sum())
+            for m in range(12):
+                dm_ = np.where(cm == m)[0]
+                Fn = F[:, m + 1] if m < 11 else F[:, 11]                  # 12월 사용 중 다음 해 1월 요금분은 12월 배율로 근사
+                fday = S[:, dm_, None] * F[:, m][:, None, :] + (1 - S[:, dm_, None]) * Fn[:, None, :]
+                grid[:, dm_] *= fday.astype(np.float32)
+            adj_years.append({"year": y, "target_GWh": round(sum(float(np.nansum(a_)) for a_ in tgt.values()) / 1e6, 1),
+                              "before_GWh": round(before / 1e6, 1), "after_GWh": round(float(grid.sum()) / 1e6, 1),
+                              "unmatched_target_GWh": round(lost_unmatched / 1e6, 3), "zero_grid_target_GWh": round(lost_zero / 1e6, 3),
+                              "unadjusted_tariff_months": {k: sorted(v) for k, v in fb_list.items()},
+                              "calendar_basis_tariffs": sparse_t})
 
     # 7. 집계
     md = (cm * 3 + cd)  # 날짜별 (월,유형) 인덱스
@@ -350,8 +390,8 @@ for bad, good in NAME_FIX.items():
 
 meta = {
     "unit": "MWh (집계 값), 원자료 kWh",
-    "basis": "monthly-sales-adjusted" if ADJ else "ami-sample",
-    "basis_note": "AMI 시간별 패턴을 영업통계 월 판매량(계약종×본부×산업종×월×시간대)에 맞춰 보정한 값. 날짜유형·일별 분포는 AMI 원자료 기준" if ADJ else "AMI 원자료(표본) 기준",
+    "basis": "ami-daily-corrected" if CORR_SYS else ("monthly-sales-adjusted" if ADJ else "ami-sample"),
+    "basis_note": "AMI 일별 보정본(AMI 보급 부족분을 영업통계 판매량에 맞춘 자료)에서 수집 장애일을 이웃 정상일 × 계통 수요 배율로 채우고, 조합별 연간 합계를 판매실적으로 되돌린 뒤, 달마다 계통 총수요의 월별 비중에 맞춘 값" if CORR_SYS else "AMI 시간별 패턴을 영업통계 월 판매량(계약종×본부×산업종×월×시간대)에 맞춰 보정한 값. 날짜유형·일별 분포는 AMI 원자료 기준" if ADJ else "AMI 원자료(표본) 기준",
     "hour": "0 = 00~01시 (원자료 H01)",
     "years": years, "dtypes": DTYPES, "dtype_labels": ["평일", "토요일", "일요일·공휴일"],
     "seasons": SEASONS, "season_of_month": [SEASON_OF_MONTH[m] for m in range(1, 13)],
@@ -396,9 +436,9 @@ dump("daily_tariff.json", {"unit": "MWh/일", "start": meta["dates_start"], "dat
 nat_out = nat.reset_index()[["ymd", "dtype", "rows", "null_share", "ratio", "row_ratio"]]
 nat_bad = nat_out[nat_out.ymd.isin(bad_days)].round(3)
 dump("audit.json", {
-    "rule": "장애일 = 결측비중>3% 또는 행수<이동중앙값90% 또는 총량이 같은 날짜유형 11일 이동중앙값 대비 "
+    "rule": "장애일 = 결측비중>3% 또는 총량이 같은 날짜유형 11일 이동중앙값 대비 평일·토 0.8~1.2배, 일·공휴일 0.6~1.4배를 벗어남 또는 기존 장애일" if CORR_SYS else "장애일 = 결측비중>3% 또는 행수<이동중앙값90% 또는 총량이 같은 날짜유형 11일 이동중앙값 대비 "
             "평일·토 0.8~1.2배, 일·공휴일 0.6~1.4배를 벗어남",
-    "imputation": "장애일·결측 포함일·누락일은 같은 조합의 같은 달·같은 날짜유형 유효일 평균곡선으로 대체",
+    "imputation": "장애일은 같은 날짜유형의 가장 가까운 정상일 값 × (그날 계통 총수요 ÷ 정상일 계통 총수요)로 채운 뒤 조합별 연간 합계를 판매실적으로 되돌림. 장애일이 아닌 날의 빈 칸은 0" if CORR_SYS else "장애일·결측 포함일·누락일은 같은 조합의 같은 달·같은 날짜유형 유효일 평균곡선으로 대체",
     "years": audit_years,
     "excluded_hq": excluded,
     "sample_tariff_GWh": {t: [round(v.get(y, 0) / 1e6, 3) for y in years] for t, v in sample_t.items()},
