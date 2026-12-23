@@ -4821,7 +4821,7 @@ function dxRenderLF() {
   legend($("#dxLfLegend"), series);
   lineChart($("#dxLfChart"), { labels: ys, series, height: 280, yTitle: "%", zero: false, tipFmt: v => fmt(v, 1) + "%" });
   const exact = !!dxExact(DX.G, DX.H, DX.I, String(DX.y1));
-  $("#dxLfNote").innerHTML = `<p class="mini-note">실측 = 연간 판매량 ÷ (8,760시간 × 그해 실제 1시간 최대부하). 전국 전체의 실측 부하율은 계통 총수요 부하율과 1%p 안팎에서 일치합니다(달력 월 보정 후). 한 줄에서 한 항목(또는 전체·수도권·제조업 같은 미리 묶은 단위)만 고르면 실측을 계산해 두었고, 여러 항목을 합친 선택은 계절 × 요일별 평균일 곡선의 최댓값을 최대부하로 보는 '평균일 기준'만 보여 줍니다(실측보다 높게 나옵니다). ${exact ? "" : "지금 선택은 평균일 기준만 있습니다."}</p>`;
+  $("#dxLfNote").innerHTML = `<p class="mini-note">실측 = 연간 판매량 ÷ (8,760시간 × 그해 실제 1시간 최대부하). 전국 전체의 실측 부하율은 계통 총수요 부하율보다 0~3%p 낮습니다(2021년 이후 0.3~1.2%p). 계통 총수요에는 송배전 손실과 자가용 태양광 자가소비가 들어 있어 여름 낮 최대가 더 높게 잡히기 때문입니다. 한 줄에서 한 항목(또는 전체·수도권·제조업 같은 미리 묶은 단위)만 고르면 실측을 계산해 두었고, 여러 항목을 합친 선택은 계절 × 요일별 평균일 곡선의 최댓값을 최대부하로 보는 '평균일 기준'만 보여 줍니다(실측보다 높게 나옵니다). ${exact ? "" : "지금 선택은 평균일 기준만 있습니다."}</p>`;
   const ss = [0, 1, 2].map(s => ({ name: DX_SEASON[s], color: ["#b42318", "#2d7e2e", "#1d4ed8"][s], values: ys.map(y => { const a = dxProf(dxAgg(DX.G, DX.H, DX.I, y), s, 0), mx = Math.max(...a); return mx > 0 ? sum(a) / 24 / mx * 100 : null; }), width: 2.2 }));
   legend($("#dxLfSLegend"), ss); lineChart($("#dxLfSChart"), { labels: ys, series: ss, height: 240, yTitle: "%", zero: false, tipFmt: v => fmt(v, 1) + "%" });
   let h = `<table class="tbl dx-fit"><colgroup><col style="width:20%"><col style="width:32%"><col></colgroup><thead><tr><th>연도</th><th>최대부하(MW)</th><th>발생 시점</th></tr></thead><tbody>`;
