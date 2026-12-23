@@ -356,6 +356,10 @@ footer{background:#123214;color:#cfdfc6}
 .ov-step b{font-size:16px;color:#1e5d20}.ov-step span{font-size:12.5px;line-height:1.55;color:#555962}
 .ov-step:hover{border-color:#2d7e2e;background:#eef6ee}
 @media(max-width:900px){.ov-flow{grid-template-columns:1fr}.ov-flow>i{transform:rotate(90deg);justify-self:center}}
+.gap-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.gap-how>div{border:1px solid #dfe5ec;border-radius:12px;padding:12px 14px;display:grid;gap:5px;background:#fbfcfb}.gap-how b{color:#1e5d20}.gap-how span{font-size:12.5px;line-height:1.6;color:#3f4a42}
+.tbl.gap-heat td,.tbl.gap-heat th{text-align:center;min-width:54px}.tbl.gap-heat td small{opacity:.8}
+.dx-gapnote{margin:6px 0 0}.dx-gapnote .go{padding:1px 8px;font-size:11.5px}
 .howto{margin:10px 0 4px;padding:9px 12px;border-radius:10px;background:#f4f8f4;border:1px solid #dde9dd;font-size:12.5px;line-height:1.65;color:#3f4a42}
 .howto>b:first-child{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:#2d7e2e;color:#fff;font-size:11px;line-height:18px;vertical-align:1px}
 .d3-ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 16px;align-items:end;margin-bottom:14px}
@@ -555,7 +559,7 @@ details.adv[open]>summary{margin-bottom:6px}
         <div class="dx-top">
           <div class="dx-title"><p class="eyebrow">1단계 · 사용 진단</p><h2>지난 10년, 누가 · 언제 · 얼마나 쓰게 됐나</h2>
             <p class="desc">계약종 × 지역(본부) × 업종을 골라 사용량 · 피크 시점 · 부하율 · 기온 민감도를 봅니다. 시간별 자료는 AMI 일별 보정본(2016~2025, 판매량 보정)이고, 월 크기는 계통 수요의 월별 흐름에 맞춰 달력 월로 다시 나눴으며 수집 장애일은 가까운 정상일로 대신했습니다. 여기서 고른 대상은 2단계 요금·단가 진단에서도 그대로 쓰입니다.</p></div>
-          <div id="dxSelSlot1"></div>
+          <div id="dxSelSlot1"></div><p class="mini-note dx-gapnote">시간별 자료(AMI 일별 보정본)의 수집 장애일은 채워서 분석합니다. 2020년 결측률 2.2%(3월 16.7%), 나머지 해 0.1~0.4%. <button type="button" class="go ghost" data-goto="data:s-gap">결측·보정 내역 →</button></p>
           <div class="kpis dx-kpis" id="dxKpis"></div>
           <div id="dxFind" class="dx-find"></div>
         </div>
@@ -850,7 +854,7 @@ details.adv[open]>summary{margin-bottom:6px}
             <div id="dailyWrap">
               <h3 class="sub-h" style="margin-top:22px">일별 사용량 (계약종)</h3>
               <div class="chart" id="dailyChart"></div>
-              <p class="mini-note"><span class="flag" id="badFlag"></span> 붉은 눈금: 수집장애일(보정됨). 2020년 3월 전후 장애 구간은 같은 달·같은 날짜유형 정상일 평균곡선으로 채웠습니다.</p>
+              <p class="mini-note"><span class="flag" id="badFlag"></span> 붉은 눈금: 수집장애일(보정됨). 2020년 3월 전후 장애 구간은 같은 달·같은 날짜유형 정상일 평균곡선으로 채웠습니다. <button type="button" class="go ghost" data-goto="data:s-gap">결측·보정 내역 보기 →</button></p>
             </div>
             <p class="mini-note" style="margin-top:18px">시간별 데이터는 AMI(스마트미터) 패턴을 영업통계 월 판매량에 맞춰 보정한 값입니다(계약종×본부×산업종×월×시간대). 보정 전 AMI 원자료가 판매량을 얼마나 담았는지는 <a href="#data" data-goto="data">데이터·방법</a> 탭에 있습니다.</p>
           </div>
@@ -946,7 +950,7 @@ details.adv[open]>summary{margin-bottom:6px}
         <div class="dx-top">
           <div class="dx-title"><p class="eyebrow">2단계 · 요금·단가 진단</p><h2>사용 패턴 변화와 요금은 어떻게 맞물렸나</h2>
             <p class="desc">1단계에서 고른 대상을 그대로 씁니다. 판매단가가 왜 바뀌었는지, 원가를 얼마나 회수하는지(공개 원가정보로 추정), 한전 재무와 계통에 어떤 영향이 있었는지 봅니다. 원가는 한전 홈페이지 '전기요금 원가정보'와 공시 재무제표 등 공개 자료만 씁니다.</p></div>
-          <div id="dxSelSlot2"></div>
+          <div id="dxSelSlot2"></div><p class="mini-note dx-gapnote">시간별 자료(AMI 일별 보정본)의 수집 장애일은 채워서 분석합니다. 2020년 결측률 2.2%(3월 16.7%), 나머지 해 0.1~0.4%. <button type="button" class="go ghost" data-goto="data:s-gap">결측·보정 내역 →</button></p>
           <div class="kpis dx-kpis" id="dx2Kpis"></div>
           <div id="dx2Find" class="dx-find"></div>
         </div>
@@ -1530,7 +1534,7 @@ details.adv[open]>summary{margin-bottom:6px}
         </section>
       </div>
       <div class="view" data-view="data" hidden>
-        <div class="subtabs grouped" role="tablist"><button type="button" class="subtab active" data-sub="s-data">데이터·방법</button><button type="button" class="subtab" data-sub="s-ami">AMI 보급·자료 신뢰도</button></div>
+        <div class="subtabs grouped" role="tablist"><button type="button" class="subtab active" data-sub="s-data">데이터·방법</button><button type="button" class="subtab" data-sub="s-ami">AMI 보급·자료 신뢰도</button><button type="button" class="subtab" data-sub="s-gap">결측·보정 내역</button></div>
         <section class="sec" id="s-data">
           <div class="sec-h"><div><p class="eyebrow">데이터 · Method</p><h2>데이터·방법</h2></div></div>
           <div class="sec-b">
@@ -1576,6 +1580,41 @@ details.adv[open]>summary{margin-bottom:6px}
             <h3 class="sub-h" style="margin-top:24px">해석 가이드와 시사점</h3>
             <div id="amImplications"></div>
           </div>
+        </section><section class="sec" id="s-gap" hidden>
+          <div class="sec-h">
+            <div><p class="eyebrow">데이터 · 결측 · 보정</p><h2>시간별 자료의 결측과 보정 내역</h2><p class="desc">① 사용 진단 · ② 요금 · 단가 진단의 시간별 분석은 AMI 일별 보정본(2016~2025)을 씁니다. 이 자료에는 수집 장애로 비어 있는 날이 있어, 그런 날을 찾아 채운 뒤 분석합니다. 이 화면은 해마다 얼마나 비어 있었는지(결측률), 그래서 얼마를 채웠는지(결측량), 어떤 방식으로 채웠는지를 보여 줍니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="gapY">연도별 <small>CSV</small></button><button class="btn" type="button" data-csv="gapD">장애일 목록 <small>CSV</small></button></div>
+          </div>
+          <div class="sec-b">
+            <div class="gap-how">
+              <div><b>① 장애일 찾기</b><span id="gapRule1"></span></div>
+              <div><b>② 장애일 채우기</b><span>같은 요일유형(평일 · 토요일 · 일요일·공휴일)의 가장 가까운 정상일 값을 그대로 가져오되, 그날과 정상일의 계통 총수요(전력거래소) 비율만큼 늘리거나 줄입니다. 계약종 × 본부 × 업종 × 24시간 칸마다 같은 방식으로 채워, 그날의 하루 곡선 모양은 정상일 모양을 따릅니다.</span></div>
+              <div><b>③ 나머지 빈 칸</b><span>장애일로 잡히지 않은 날의 드문드문한 빈 칸(대부분 하루 0.1~1%)은 0으로 둡니다. 연간 영향은 아래 '장애일 외 빈 칸'에 표시합니다.</span></div>
+              <div><b>④ 달력 월 맞춤</b><span>보정본은 월 판매량(검침 · 청구 기준)에 맞춰져 있어 실제 사용 달과 어긋납니다. 결측과는 별개로, 달마다 계통 총수요의 월별 비중에 맞게 같은 배율을 곱합니다(연간 합계는 그대로). 배율은 아래 월별 표에 있습니다.</span></div>
+            </div>
+            <div class="d3-ctrl" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(160px,220px))">
+              <div class="field"><label for="gapY">연도</label><select id="gapY"></select></div>
+              <div class="field"><label for="gapM">일별 그래프의 달</label><select id="gapM"></select></div>
+            </div>
+            <div class="kpis" id="gapKpis"></div>
+            <div id="gapFind"></div>
+            <h3 class="sub-h" style="margin-top:20px">연도 × 월 결측률 — 시간 칸 중 빈 칸 비율(%)</h3>
+            <div id="gapHeat"></div>
+            <div class="howto"><b>읽는 법</b> 칸의 숫자는 그달 전체 시간 칸(계약종 × 본부 × 업종 × 일 × 24시간) 중 비어 있던 비율입니다. 색이 진할수록 결측이 많습니다. 괄호 안은 그달 장애일 수입니다. 칸을 누르면 아래에 그달 일별 그래프가 나옵니다.</div>
+            <div class="st-grid2" style="margin-top:16px">
+              <div class="st-card"><h3 class="sub-h" id="gapDayTitle">일별 사용량 — 원자료 vs 보정 후(GWh)</h3><div class="lg" id="gapDayLegend"></div><div class="chart" id="gapDayChart"></div>
+                <div class="howto"><b>읽는 법</b> 회색은 AMI 원자료를 그대로 더한 값, 초록은 장애일을 채운 뒤의 값입니다(달력 월 맞춤 전). 두 선이 벌어진 날이 장애일이고, 그 간격이 그날 채운 양(결측량)입니다.</div></div>
+              <div class="st-card"><h3 class="sub-h">연도별 결측량 — 장애일에 채운 양(GWh)</h3><div class="chart" id="gapYChart"></div>
+                <div class="howto"><b>읽는 법</b> 막대와 숫자는 장애일에 채운 양의 합계(GWh)이고, 그해 사용량 대비 비중은 아래 연도별 표에 있습니다. 비중이 클수록 그해 시간별 분석에 추정치가 많이 섞였다는 뜻입니다.</div></div>
+            </div>
+            <h3 class="sub-h" style="margin-top:20px">연도별 요약</h3>
+            <div id="gapYTbl"></div>
+            <h3 class="sub-h" style="margin-top:20px" id="gapMTitle">월별 내역</h3>
+            <div id="gapMTbl"></div>
+            <h3 class="sub-h" style="margin-top:20px" id="gapDTitle">장애일 목록</h3>
+            <div id="gapDTbl"></div>
+            <p class="mini-note">'기대 대비'는 그날 원자료 사용량 ÷ 같은 요일유형 11일 이동 중앙값입니다. '채운 값'은 달력 월 맞춤 전 값입니다. 기존 화면(① 상세 도구의 시간 패턴 상세)은 예전 원자료(계약종별)를 쓰며, 같은 장애일 목록을 기준으로 같은 달 · 같은 요일유형 정상일의 평균 곡선으로 채웁니다. 판정 · 보정 코드: scripts/build_gaps.py, scripts/build_diag.py.</p>
+          </div>
         </section>
       </div>
 
@@ -1594,7 +1633,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "794b9b1ae2";
+const VER = "096a581b3a";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -3827,7 +3866,7 @@ function renderPeakDesign() {
 // 선택 연동 탭: 자료를 처음 열 때 불러오고(dxOpen), 줄마다 하나 이상 골랐을 때만 그림
 const dxSub = fn => () => { if (!DX.ready) return dxOpen(S.view); if (dxValid()) fn(); };
 const SUB_RENDER = { "s-res": () => { renderDiag(); }, "s-fuel": () => renderFuel(), "s-region": () => { renderRegion(); }, "s-fin": () => renderFin(),
-  "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-peak": () => renderPeak(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi(),
+  "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-peak": () => renderPeak(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi(), "s-gap": () => renderGap(),
   "s-st-all": () => renderStAll(), "s-st-cls": () => renderStCls(), "s-st-reg": () => renderStReg(), "s-st-ind": () => renderStInd(), "s-st-ex": () => renderStEx(), "s-usage": () => { renderAll(); renderContract(); renderRegion(); }, "s-sim": () => renderSim(), "s-d3-map": () => renderD3Map(), "s-d3-ind": () => renderD3Ind(), "s-d3-grid": () => renderD3Grid(), "s-data": () => renderCoverage(),
   "s-dx-use": dxSub(dxRenderUse), "s-dx-peak": dxSub(dxRenderPeak), "s-dx-lf": dxSub(dxRenderLF), "s-dx-more": dxSub(dxRenderMore), "s-dx-map": dxSub(() => { dxmBind(); dxRenderMap(); }),
   "s-dx-price": dxSub(dxRenderPrice), "s-dx-rr": dxSub(dxRenderRR), "s-dx-fin": dxSub(dxRenderFin), "s-dx-grid": dxSub(dxRenderGrid) };
@@ -5046,6 +5085,70 @@ function dxmBind() {
   $("#dxmMap").addEventListener("click", e => { const p = e.target.closest("[data-dxm]"); if (p) pick(p.dataset.dxm); });
   $("#dxmRank").addEventListener("click", e => { const p = e.target.closest("[data-dxm]"); if (p) pick(p.dataset.dxm); });
   $("#dxmZoom").addEventListener("click", e => { if (e.target.closest("#dxmOut")) { DXM.zoom = ""; dxRenderMap(); } });
+}
+
+// ── 데이터 · 결측 · 보정 내역 ──
+const GAP = { y: null, m: null, bound: false };
+const GAP_DT = ["평일", "토요일", "일요일·공휴일"];
+async function renderGap() {
+  if (!D.gaps) D.gaps = await j("gaps");
+  const G = D.gaps, ys = G.years;
+  if (!GAP.bound) {
+    GAP.bound = true; GAP.y = ys.reduce((a, y) => G.y[y].null > G.y[a].null ? y : a, ys[0]);
+    opts($("#gapY"), ys, GAP.y);
+    $("#gapY").addEventListener("change", e => { GAP.y = e.target.value; GAP.m = null; renderGap(); });
+    $("#gapM").addEventListener("change", e => { GAP.m = +e.target.value; renderGap(); });
+    $("#gapHeat").addEventListener("click", e => { const c = e.target.closest("[data-gym]"); if (!c) return; const [y, m] = c.dataset.gym.split("|"); GAP.y = y; GAP.m = +m; $("#gapY").value = y; renderGap(); });
+    const R = G.rule; $("#gapRule1").textContent = `그날 시간 칸 중 빈 칸이 ${R.null}%를 넘거나, 그날 사용량이 같은 요일유형 ${R.win}일 이동 중앙값보다 평일 · 토요일 ±${R.wk}%, 일요일 · 공휴일 ±${R.hol}% 넘게 벗어나면 장애일로 봅니다. 예전 자료 처리에서 이미 장애일로 잡은 날도 포함합니다.`;
+  }
+  const Y = G.y[GAP.y], M = Y.months;
+  if (GAP.m == null) GAP.m = M.reduce((a, x, i) => x.null > M[a].null ? i : a, 0);
+  opts($("#gapM"), M.map((_, i) => [i, `${i + 1}월`]), GAP.m);
+  const add = Y.fixed - Y.obs;
+  $("#gapKpis").innerHTML = [
+    kpiBox(`${GAP.y}년 결측률`, `${fmt(Y.null, 2)}%`, `시간 칸 ${fmt(Y.rows * 24 / 1e6, 1)}백만 개 중 빈 칸`, true),
+    kpiBox("장애일", `${Y.nbad}일`, `${GAP.y}년 ${fmt(Y.days.length ? Y.days.filter(d => d.why.includes("빈 칸 >3%")).length : 0, 0)}일은 빈 칸 > ${G.rule.null}%`),
+    kpiBox("결측량(장애일에 채운 양)", `${fmt(add / 1e3, 0)}GWh`, `보정 후 연간 사용량의 ${fmt(add / Y.fixed * 100, 2)}%`),
+    kpiBox("장애일 외 빈 칸", `${fmt(Y.null_good, 2)}%`, "0으로 둔 칸 · 연간 영향 미미")].join("");
+  const worst = ys.map(y => [y, G.y[y]]).sort((a, b) => b[1].null - a[1].null)[0];
+  const wm = M.reduce((a, x, i) => x.null > M[a].null ? i : a, 0);
+  $("#gapFind").innerHTML = dxFindHTML([
+    `<b>${GAP.y}년</b> — 결측이 가장 많은 달은 ${wm + 1}월(빈 칸 ${fmt(M[wm].null, 1)}%, 장애일 ${M[wm].bad}일)로, 원자료 ${fmt(M[wm].obs / 1e3, 0)}GWh에 ${fmt((M[wm].fixed - M[wm].obs) / 1e3, 0)}GWh를 채워 ${fmt(M[wm].fixed / 1e3, 0)}GWh가 됐습니다.${M[wm].bad >= 10 ? ` 그달 값의 상당 부분이 추정치이므로, 그달 하루 곡선이나 일별 변화를 근거로 결론을 내리지 않는 것이 좋습니다.` : ""}`,
+    `<b>10년 전체</b> — 연간 결측률은 ${ys.map(y => `${y.slice(2)}년 ${fmt(G.y[y].null, 2)}%`).join(" · ")}입니다. 가장 많은 해는 ${worst[0]}년입니다.`]);
+  // 연도 × 월 히트
+  const mx = Math.max(...ys.flatMap(y => G.y[y].months.map(x => x.null)));
+  const col = v => { const t = Math.sqrt(Math.min(1, v / mx)); return `background:${seqCol(t)};color:${t > .62 ? "#fff" : "#173f19"}`; };
+  let h = `<div style="overflow-x:auto"><table class="tbl gap-heat"><thead><tr><th>연도</th>${[...Array(12)].map((_, i) => `<th>${i + 1}월</th>`).join("")}<th>연간</th></tr></thead><tbody>`;
+  ys.forEach(y => { h += `<tr><td>${y}</td>${G.y[y].months.map((x, i) => `<td data-gym="${y}|${i}" style="${col(x.null)};cursor:pointer${y === GAP.y && i === GAP.m ? ";outline:2px solid #b42318;outline-offset:-2px" : ""}" title="${y}년 ${i + 1}월 · 빈 칸 ${fmt(x.null, 2)}% · 장애일 ${x.bad}일">${fmt(x.null, x.null < 1 ? 2 : 1)}${x.bad ? `<small> (${x.bad})</small>` : ""}</td>`).join("")}<td><b>${fmt(G.y[y].null, 2)}</b></td></tr>`; });
+  $("#gapHeat").innerHTML = h + `</tbody></table></div>`;
+  // 일별 그래프(선택 달): 원자료 vs 장애일 채운 뒤(달력 월 맞춤 전)
+  const doy0 = Math.round((Date.UTC(+GAP.y, GAP.m, 1) - Date.UTC(+GAP.y, 0, 1)) / 864e5), dim = new Date(+GAP.y, GAP.m + 1, 0).getDate();
+  const bset = new Set(Y.days.map(d => d.d)), dd = [...Array(dim)].map((_, i) => `${GAP.y}-${String(GAP.m + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`);
+  $("#gapDayTitle").textContent = `${GAP.y}년 ${GAP.m + 1}월 일별 사용량 — 원자료 vs 장애일 보정 후(GWh)`;
+  const ser = [{ name: "원자료", color: "#94a3b8", values: Y.dobs.slice(doy0, doy0 + dim), width: 2 }, { name: "장애일 보정 후", color: "#2d7e2e", values: Y.dfix.slice(doy0, doy0 + dim), width: 2.4 }];
+  legend($("#gapDayLegend"), ser);
+  lineChart($("#gapDayChart"), { labels: dd.map(d => +d.slice(8) + "일"), series: ser, height: 260, yTitle: "GWh/일", zero: true, marks: dd.map((d, i) => bset.has(d) ? i : -1).filter(i => i >= 0), tipFmt: v => fmt(v, 0) + " GWh", tipLabel: i => dd[i] + (bset.has(dd[i]) ? " (장애일)" : "") });
+  // 연도별 결측량
+  barChart($("#gapYChart"), ys, [{ name: "결측량(GWh)", color: "#b42318", values: ys.map(y => (G.y[y].fixed - G.y[y].obs) / 1e3) }], { vDec: 0 });
+  // 연도별 표
+  let t = `<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>연도</th><th>결측률<br><small>빈 시간 칸</small></th><th>장애일</th><th>원자료 합계(TWh)</th><th>장애일 보정 후(TWh)</th><th>결측량(GWh)</th><th>결측량 비중</th><th>장애일 외 빈 칸</th><th>가장 많은 달</th></tr></thead><tbody>`;
+  const cy = [["연도", "결측률%", "장애일", "원자료MWh", "보정후MWh", "결측량MWh", "결측량비중%", "장애일외빈칸%"]];
+  ys.forEach(y => { const r = G.y[y], a = r.fixed - r.obs, w = r.months.reduce((p, x, i) => x.null > r.months[p].null ? i : p, 0);
+    t += `<tr${y === GAP.y ? ' style="background:#f4f8f4"' : ""}><td>${y}</td><td>${fmt(r.null, 2)}%</td><td>${r.nbad}</td><td>${fmt(r.obs / 1e6, 1)}</td><td>${fmt(r.fixed / 1e6, 1)}</td><td>${fmt(a / 1e3, 0)}</td><td>${fmt(a / r.fixed * 100, 2)}%</td><td>${fmt(r.null_good, 2)}%</td><td>${w + 1}월 (${fmt(r.months[w].null, 1)}%)</td></tr>`;
+    cy.push([y, r.null, r.nbad, r.obs, r.fixed, a, (a / r.fixed * 100).toFixed(3), r.null_good]); });
+  $("#gapYTbl").innerHTML = t + `</tbody></table></div>`; CSV.gapY = cy;
+  // 월별 표
+  $("#gapMTitle").textContent = `${GAP.y}년 월별 내역`;
+  let mt = `<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>월</th><th>결측률</th><th>장애일</th><th>원자료(GWh)</th><th>장애일 보정 후(GWh)</th><th>결측량(GWh)</th><th>달력 월 맞춤 배율</th><th>최종(GWh)</th></tr></thead><tbody>`;
+  M.forEach((x, i) => { mt += `<tr${i === GAP.m ? ' style="background:#f4f8f4"' : ""}><td>${i + 1}월</td><td>${fmt(x.null, 2)}%</td><td>${x.bad}</td><td>${fmt(x.obs / 1e3, 0)}</td><td>${fmt(x.fixed / 1e3, 0)}</td><td>${fmt((x.fixed - x.obs) / 1e3, 0)}</td><td>×${fmt(x.mfac, 3)}</td><td>${fmt(x.fixed * x.mfac / 1e3, 0)}</td></tr>`; });
+  $("#gapMTbl").innerHTML = mt + `</tbody></table></div>`;
+  // 장애일 목록
+  $("#gapDTitle").textContent = `${GAP.y}년 장애일 목록 (${Y.days.length}일)`;
+  let dt = `<div style="overflow-x:auto;max-height:460px"><table class="tbl"><thead><tr><th>날짜</th><th>요일유형</th><th>빈 칸</th><th>원자료(GWh)</th><th>기대 대비</th><th>채운 값(GWh)</th><th>채운 양(GWh)</th><th>가져온 날</th><th>판정 사유</th></tr></thead><tbody>`;
+  const cd = [["날짜", "요일유형", "빈칸%", "원자료MWh", "기대대비%", "채운값MWh", "가져온날", "사유"]];
+  ys.forEach(y => G.y[y].days.forEach(d => cd.push([d.d, GAP_DT[d.dt], d.null, d.obs, d.ratio, d.fixed, d.src, d.why.join("/")])));
+  Y.days.forEach(d => { dt += `<tr><td>${d.d}</td><td>${GAP_DT[d.dt]}</td><td>${fmt(d.null, 1)}%</td><td>${fmt(d.obs / 1e3, 0)}</td><td>${d.ratio == null ? "–" : fmt(d.ratio, 0) + "%"}</td><td>${fmt(d.fixed / 1e3, 0)}</td><td>${pct((d.fixed - d.obs) / 1e3, 0).replace("%", "")}</td><td>${d.src || "–"}</td><td style="text-align:left">${d.why.join(", ")}</td></tr>`; });
+  $("#gapDTbl").innerHTML = dt + `</tbody></table></div>`; CSV.gapD = cd;
 }
 
 // ── 3단계 개선 설계: 과제 지도 · 산업용 영향 · 망 투자 ──────────────────────────
