@@ -532,6 +532,7 @@ details.adv[open]>summary{margin-bottom:6px}
           <button type="button" class="subtab" data-sub="s-dx-peak">피크 시점 · 덕커브</button>
           <button type="button" class="subtab" data-sub="s-dx-lf">부하율</button>
           <button type="button" class="subtab" data-sub="s-dx-more">기온 · 계절 · 요일</button>
+          <button type="button" class="subtab" data-sub="s-dx-map">지역 지도</button>
         </div>
         <section class="sec" id="s-dx-use">
           <div class="sec-h"><div><h2>사용량 변화</h2><p class="desc">연간 판매량과 증가율, 전국 대비 비중, 월별 분포를 봅니다. '나눠 보기'를 켜면 고른 항목을 따로 그립니다.</p></div>
@@ -601,6 +602,21 @@ details.adv[open]>summary{margin-bottom:6px}
               <div class="st-card"><h3 class="sub-h">저녁 상승폭과 주말 사용</h3><div class="lg" id="dxRampLegend"></div><div class="chart" id="dxRampChart"></div></div>
             </div>
             <div id="dxMoreNote"></div>
+          </div>
+        </section>
+        <section class="sec" id="s-dx-map" hidden>
+          <div class="sec-h"><div><h2>지역 지도 — 시도 · 시군구</h2><p class="desc">위에서 고른 계약종과 기준·비교 연도로 시도 17 · 시군구 229를 칠합니다. 영업실적(시도·시군구 × 계약종, 전수) 기준이라 위의 '지역(본부)'·'업종' 선택은 이 지도에 쓰이지 않고, 지역은 지도에서 고릅니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="dxmap">지도 값 <small>CSV</small></button></div></div>
+          <div class="sec-b">
+            <div class="st-card km-card">
+              <div class="km-head"><div class="field" style="min-width:260px"><label for="dxmMet">칠할 값</label><select id="dxmMet"></select></div>
+                <div class="seg" role="radiogroup" aria-label="지도 단위"><label><input type="radio" name="dxmLvl" value="sido" checked><span>시도 17</span></label><label><input type="radio" name="dxmLvl" value="sgg"><span>시군구 229</span></label></div></div>
+              <div class="km-wrap">
+                <div class="km-left"><div id="dxmZoom" class="km-zb"></div><div id="dxmMap" class="km-map"></div><div class="km-lg" id="dxmLegend"></div></div>
+                <div class="km-side"><div id="dxmDetail" class="km-det"></div><div id="dxmRank"></div></div>
+              </div>
+              <p class="mini-note">고객당 월 사용량 = 판매량 ÷ 월평균 고객호수 ÷ 12. 계약전력 이용률 = 판매량 ÷ (월평균 계약전력 × 8,760시간). 판매단가 = 판매수입 ÷ 판매량. 주택용 고객은 계약 단위라 아파트 단일계약은 1호로 셉니다. 군위군은 대구(2023.7 편입), 연기군은 세종으로 합쳤습니다.</p>
+            </div>
           </div>
         </section>
       </div>
@@ -1513,7 +1529,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "111a4d7d60";
+const VER = "68e1c80285";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -3712,7 +3728,7 @@ function renderPeakDesign() {
 const SUB_RENDER = { "s-res": () => { renderDiag(); }, "s-fuel": () => renderFuel(), "s-region": () => { renderRegion(); }, "s-fin": () => renderFin(),
   "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-peak": () => renderPeak(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi(),
   "s-st-all": () => renderStAll(), "s-st-cls": () => renderStCls(), "s-st-reg": () => renderStReg(), "s-st-ind": () => renderStInd(), "s-st-ex": () => renderStEx(),
-  "s-dx-use": () => DX.ready && dxRenderUse(), "s-dx-peak": () => DX.ready && dxRenderPeak(), "s-dx-lf": () => DX.ready && dxRenderLF(), "s-dx-more": () => DX.ready && dxRenderMore(),
+  "s-dx-use": () => DX.ready && dxRenderUse(), "s-dx-peak": () => DX.ready && dxRenderPeak(), "s-dx-lf": () => DX.ready && dxRenderLF(), "s-dx-more": () => DX.ready && dxRenderMore(), "s-dx-map": () => { if (DX.ready) { dxmBind(); dxRenderMap(); } },
   "s-dx-price": () => DX.ready && dxRenderPrice(), "s-dx-rr": () => DX.ready && dxRenderRR(), "s-dx-fin": () => DX.ready && dxRenderFin(), "s-dx-grid": () => DX.ready && dxRenderGrid() };
 // 하위 탭: 심화 분석·요금제 진단 공용. 섹션이 속한 보기 안에서만 전환한다.
 function showSub(id) {
@@ -4843,6 +4859,75 @@ function dxBindViews() {
   on('input[name="dxUseMode"]', "change", dxRenderUse);
   on("#dxSeason, #dxDtype", "change", dxRenderPeak); on('input[name="dxCurve"]', "change", dxRenderPeak);
   on("#dxRrYear, #dxRrPeak, #dxRrNet, #dxRrSga", "change", () => { dxRenderRR(); });
+}
+
+// ── 1단계 · 지역 지도(시도·시군구, 영업실적) ─────────────────────────────────
+const DXM = { lvl: "sido", zoom: "", sel: "" };
+const DXM_MET = [["kwh", "판매량", "GWh", 0], ["g", "판매량 증감률", "%", 1], ["dk", "판매량 증감량", "GWh", 1], ["share", "전국 대비 비중", "%", 0], ["perc", "고객당 월 사용량", "kWh", 0], ["perc_g", "고객당 사용 증감률", "%", 1],
+  ["cust_g", "고객 수 증감률", "%", 1], ["cu", "계약전력 이용률", "%", 0], ["price", "판매단가", "원/kWh", 0], ["price_g", "판매단가 증감률", "%", 1]];
+function dxmRaw(key, y) {    // 선택 계약종 합: {kwh(MWh), rev(백만원), cust, kwc}
+  const P = D.dxp, gs = [...DX.G], o = { kwh: 0, rev: 0, cust: 0, kwc: 0 };
+  if (DXM.lvl === "sido") { const s = P.sido.indexOf(key), Y = P.y[String(y)]; if (s < 0 || !Y) return o; for (const g of gs) { o.kwh += Y.kwh[s][g]; o.rev += Y.rev[s][g]; o.cust += Y.cust[s][g]; o.kwc += Y.kwc[s][g]; } return o; }
+  const i = P.sgg_keys.indexOf(key), Y = P.sgg[String(y)]; if (i < 0 || !Y) return o;
+  for (const g of gs) { o.kwh += Y.kwh[i][g]; o.rev += Y.rev[i][g]; o.cust += Y.cust[i][g]; o.kwc += Y.kwc[i][g]; } return o;
+}
+function dxmVal(key, met, tot) {
+  const a = dxmRaw(key, DX.y0), b = dxmRaw(key, DX.y1), r = (x, y) => x > 0 ? (y / x - 1) * 100 : null;
+  const pc = o => o.cust > 0 ? o.kwh * 1e3 / o.cust / 12 : null, pr = o => o.kwh > 0 ? o.rev / o.kwh * 1e3 : null;
+  switch (met) {
+    case "kwh": return b.kwh / 1e3; case "g": return r(a.kwh, b.kwh); case "dk": return (b.kwh - a.kwh) / 1e3; case "share": return tot > 0 ? b.kwh / tot * 100 : null;
+    case "perc": return pc(b); case "perc_g": return pc(a) && pc(b) ? (pc(b) / pc(a) - 1) * 100 : null; case "cust_g": return r(a.cust, b.cust);
+    case "cu": return b.kwc > 0 ? b.kwh * 1e3 / (b.kwc * 8760) * 100 : null; case "price": return pr(b); case "price_g": return pr(a) && pr(b) ? (pr(b) / pr(a) - 1) * 100 : null;
+  }
+}
+async function dxRenderMap() {
+  const M = await kmGeo(), met = $("#dxmMet").value, mU = DXM_MET.find(m => m[0] === met), lvl = DXM.lvl;
+  const feats = lvl === "sido" ? M.sido.map(f => ({ ...f, key: f.s, nm: f.s })) : M.sgg.map(f => ({ ...f, key: `${f.s} ${f.g}`, nm: `${f.s} ${f.g}` }));
+  const tot = sum(D.dxp.sido.map(s => (lvl === "sido" ? dxmRaw(s, DX.y1) : { kwh: 0 }).kwh)) || sum(D.dxp.sgg_keys.map(k => dxmRaw(k, DX.y1).kwh));
+  feats.forEach(f => f.v = dxmVal(f.key, met, tot));
+  const inView = f => !DXM.zoom || f.s === DXM.zoom, sc = kmScale(feats.filter(inView).map(f => f.v), mU[3] ? "g" : "kwh");
+  const dd = v => v == null ? "–" : fmt(v, Math.abs(v) >= 100 ? 0 : 1) + (mU[2] === "%" ? "%" : " " + mU[2]);
+  let vb = `0 0 ${M.W} ${M.H}`, z = 1;
+  if (DXM.zoom) { const bb = kmBBox(M.sido.find(s => s.s === DXM.zoom).d), pad = Math.max(bb[2] - bb[0], bb[3] - bb[1]) * .06; vb = `${bb[0] - pad} ${bb[1] - pad} ${bb[2] - bb[0] + 2 * pad} ${bb[3] - bb[1] + 2 * pad}`; z = (bb[2] - bb[0]) / M.W; }
+  let s = `<svg viewBox="${vb}" class="km-svg" role="img" aria-label="${mU[1]} 지도">`;
+  feats.forEach(f => { const dim = DXM.zoom && f.s !== DXM.zoom; s += `<path d="${f.d}" fill="${dim ? "#eef0f2" : sc.col(f.v)}" stroke="#fff" stroke-width="${(lvl === "sido" ? 1.1 : .5) * z}" data-dxm="${stEsc(f.key)}" class="${DXM.sel === f.key ? "on" : ""}" style="--sw:${1.8 * z}px"><title>${stEsc(f.nm)} · ${mU[1]} ${dd(f.v)}</title></path>`; });
+  if (lvl === "sgg") s += M.sido.map(f => `<path d="${f.d}" fill="none" stroke="#3b4048" stroke-width="${.9 * z}" pointer-events="none"/>`).join("");
+  const SMALL = { "서울": [0, -2], "인천": [-14, 6], "세종": [-6, -4], "대전": [4, 6], "광주": [0, 0], "대구": [2, 2], "울산": [6, 0], "부산": [6, 4] };
+  if (lvl === "sido" && !DXM.zoom) s += M.sido.map(f => { const v = feats.find(x => x.key === f.s).v, dark = /#(1d5a1b|357f2c|5aa346|a63b14|cf5427)/.test(sc.col(v)), sm = SMALL[f.s], x = f.c[0] + (sm ? sm[0] : 0), y = f.c[1] + (sm ? sm[1] : 0);
+    return `<text x="${x}" y="${y}" text-anchor="middle" class="km-lb${sm ? " sm" : ""}" fill="${dark ? "#fff" : "#1f2a1f"}" stroke="${dark ? "#0006" : "#ffffffd9"}">${f.s}${sm || v == null ? "" : `<tspan x="${x}" dy="13" class="km-lv">${fmt(v, Math.abs(v) >= 100 ? 0 : 1)}</tspan>`}</text>`; }).join("");
+  if (DXM.zoom) s += M.sgg.filter(f => f.s === DXM.zoom).map(f => `<text x="${f.c[0]}" y="${f.c[1]}" text-anchor="middle" class="km-lb" fill="#1f2a1f" stroke="#ffffffd9" style="font-size:${10 * z}px;stroke-width:${2.4 * z}px" pointer-events="none">${f.g.replace(/(시|군|구)$/, "")}</text>`).join("");
+  $("#dxmMap").innerHTML = s + "</svg>";
+  const gl = DX.G.size === D.dx.groups.length ? "전 계약종" : [...DX.G].map(g => D.dx.groups[g]).join("·");
+  $("#dxmLegend").innerHTML = `<span class="km-lt">${mU[1]} · ${stEsc(gl)} (${mU[3] ? `${DX.y0}→${DX.y1}` : DX.y1})</span>` + sc.legend.map(l => `<span><i style="background:${l.c}"></i>${l.t}</span>`).join("") + `<span><i style="background:#eef0f2"></i>자료 없음</span>`;
+  $("#dxmZoom").innerHTML = DXM.zoom ? `<button type="button" class="btn" id="dxmOut">← 전국 보기</button> <b>${DXM.zoom}</b> 시군구` : `<span class="mini-note">${lvl === "sido" ? "시도를 누르면 오른쪽에 추이가 나옵니다. ‘시군구’로 바꾸면 시도를 눌러 확대할 수 있습니다." : "시도 안을 누르면 그 시도로 확대되고, 시군구를 누르면 추이가 나옵니다."}</span>`;
+  const pool = feats.filter(f => inView(f) && f.v != null && isFinite(f.v)).sort((a, b) => b.v - a.v);
+  const row = (f, i) => `<tr data-dxm="${stEsc(f.key)}" class="${DXM.sel === f.key ? "on" : ""}"><td>${i}</td><td>${stEsc(f.nm)}</td><td>${dd(f.v)}</td></tr>`;
+  $("#dxmRank").innerHTML = `<p class="km-rh">상위 10</p><table class="tbl km-rt"><tbody>${pool.slice(0, 10).map((f, i) => row(f, i + 1)).join("")}</tbody></table>` +
+    `<p class="km-rh">하위 5</p><table class="tbl km-rt"><tbody>${pool.slice(-5).map((f, i) => row(f, pool.length - Math.min(5, pool.length) + i + 1)).join("")}</tbody></table>`;
+  CSV.dxmap = [[lvl === "sido" ? "시도" : "시군구", `${mU[1]}(${mU[2]}) ${gl}`], ...pool.map(f => [f.nm, +f.v.toFixed(3)])];
+  dxmDetail();
+}
+function dxmDetail() {
+  const el = $("#dxmDetail"), key = DXM.sel;
+  if (!key) { el.innerHTML = `<p class="mini-note">지도나 순위에서 지역을 누르면 선택 계약종의 10년 판매량·고객당 사용량·판매단가 추이가 나옵니다.</p>`; return; }
+  const ys = D.dxp.years, R = ys.map(y => dxmRaw(key, y)), i0 = ys.indexOf(DX.y0);
+  const s1 = [{ name: "판매량", color: "#2d7e2e", values: R.map(o => R[i0].kwh > 0 ? o.kwh / R[i0].kwh * 100 : null), width: 2.6 },
+    { name: "고객당 사용", color: "#1d4ed8", values: R.map(o => o.cust > 0 && R[i0].cust > 0 ? (o.kwh / o.cust) / (R[i0].kwh / R[i0].cust) * 100 : null), width: 2 },
+    { name: "판매단가", color: "#b42318", dash: "5 4", values: R.map(o => o.kwh > 0 && R[i0].kwh > 0 ? (o.rev / o.kwh) / (R[i0].rev / R[i0].kwh) * 100 : null), width: 1.8 }];
+  const b = R[ys.indexOf(DX.y1)];
+  el.innerHTML = `<p class="km-dt">${stEsc(key)}</p><p class="mini-note" style="margin:0 0 6px">${DX.y1}년 판매량 <b>${fmt(b.kwh / 1e3, 1)} GWh</b> · 고객 ${fmt(b.cust / 1e4, 2)}만호 · 판매단가 ${fmt(b.kwh > 0 ? b.rev / b.kwh * 1e3 : null, 1)}원/kWh</p><div class="lg" id="dxmTLegend"></div><div class="chart" id="dxmTChart"></div>`;
+  legend($("#dxmTLegend"), s1);
+  lineChart($("#dxmTChart"), { labels: ys.map(String), series: s1, height: 200, yTitle: `${DX.y0} = 100`, zero: false, ref: 100, tipFmt: v => fmt(v, 1) });
+}
+function dxmBind() {
+  if (DXM.bound) return; DXM.bound = true;
+  opts($("#dxmMet"), DXM_MET.map(m => [m[0], `${m[1]} (${m[2]})`]), "g");
+  document.querySelectorAll('input[name="dxmLvl"]').forEach(r => r.addEventListener("change", e => { DXM.lvl = e.target.value; DXM.zoom = ""; DXM.sel = ""; dxRenderMap(); }));
+  $("#dxmMet").addEventListener("change", dxRenderMap);
+  const pick = key => { if (!key) return; if (DXM.lvl === "sgg" && !DXM.zoom) DXM.zoom = key.split(" ")[0]; DXM.sel = key; dxRenderMap(); };
+  $("#dxmMap").addEventListener("click", e => { const p = e.target.closest("[data-dxm]"); if (p) pick(p.dataset.dxm); });
+  $("#dxmRank").addEventListener("click", e => { const p = e.target.closest("[data-dxm]"); if (p) pick(p.dataset.dxm); });
+  $("#dxmZoom").addEventListener("click", e => { if (e.target.closest("#dxmOut")) { DXM.zoom = ""; dxRenderMap(); } });
 }
 
 // ── 초기화 ──────────────────────────────────────────────────────────────────

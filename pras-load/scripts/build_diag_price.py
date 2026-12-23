@@ -54,6 +54,24 @@ for y in years:
         if c in ("rev", "base", "energy", "climate", "fuel", "envded"): arr = arr / 1e6   # 백만원
         o[c] = [[round(float(v), 2) for v in row] for row in arr]
     Y[str(y)] = o
+# 시군구 × 계약종 묶음(지도용) — 키는 data/korea_map.json 시군구 순서
+KM = json.load(open(__file__.rsplit("/", 2)[0] + "/data/korea_map.json", encoding="utf-8"))
+SGG = [f"{x['s']} {x['g']}" for x in KM["sgg"]]
+SEJ = [k for k in SGG if k.startswith("세종")][0]
+d["s"] = d["시도"].map(lambda s: SIDO_S[SIDO.index(norm.get(s, s))])
+d["key"] = [f"{s} {str(g).strip()}" for s, g in zip(d["s"], d["시군구"])]
+d.loc[d["key"] == "경북 군위군", "key"] = "대구 군위군"
+d.loc[d["key"] == "충남 연기군", "key"] = SEJ
+d = d[d["key"].isin(SGG)]
+SG = {}
+for y in years:
+    x = d[d["조회기간"].astype(int) == y].groupby(["key", "g"])[["판매량", "판매수입", "고객호수", "계약전력"]].sum()
+    arr = {k: np.zeros((len(SGG), 10)) for k in ("kwh", "rev", "cust", "kwc")}
+    for (k, g), r in x.iterrows():
+        i = SGG.index(k)
+        arr["kwh"][i, int(g)] = r["판매량"] / 1e3; arr["rev"][i, int(g)] = r["판매수입"] / 1e6
+        arr["cust"][i, int(g)] = r["고객호수"] / 12; arr["kwc"][i, int(g)] = r["계약전력"] / 12
+    SG[str(y)] = {k: [[round(float(v), 1) for v in row] for row in a] for k, a in arr.items()}
 # 공개 원가정보(억원)
 COST = {
  "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
@@ -80,7 +98,7 @@ NET = {"source": "송·배전용전기설비 이용규정(2026.7.20) 별표1·2,
        "tx_base_kw_month": 667.61, "tx_use": {"수도권": 2.44, "비수도권": 1.42, "제주": 6.95},
        "dx": {"저압": {"base": 1066, "use": 11.33}, "고압": {"base": 548, "use": 3.05}}}
 o = {"source": "한전 영업통계 '계약종별 판매실적'(시도·시군구, 연간). 고객·계약전력은 월평균, 판매량 MWh, 금액 백만원.",
-     "years": years, "groups": GROUPS, "sido": SIDO_S, "y": Y, "cost": COST, "net": NET}
+     "years": years, "groups": GROUPS, "sido": SIDO_S, "y": Y, "sgg_keys": SGG, "sgg": SG, "cost": COST, "net": NET}
 json.dump(o, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 tk = sum(np.array(Y[str(y)]["kwh"]).sum() for y in years[-1:])
 print("years", years, "2025 TWh", round(tk / 1e6, 3), "rev 조원", round(np.array(Y["2025"]["rev"]).sum() / 1e6, 2))
