@@ -107,6 +107,9 @@ def year_pass(zpath, build):
     amim = np.array([A[:, mon0 == m].sum() for m in range(12)])
     mfac = (sysm / sysm.sum()) / (amim / amim.sum())
     for m in range(12): A[:, mon0 == m] *= mfac[m]
+    if __import__("os").environ.get("DIAG_EXPORT"):   # 보정 끝난 시간별 값(칸 × 일 × 24, MWh) 내보내기용
+        nz = np.where(A.sum((1, 2)) > 0)[0]
+        np.savez_compressed(Path(build) / f"hourly_{y}.npz", cells=nz, A=A[nz].astype(np.float32))
     mon = dates.month.to_numpy() - 1
     sea = np.array(SEASON_OF_MONTH)[mon]
     # 월별
