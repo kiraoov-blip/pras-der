@@ -91,11 +91,14 @@ def year_pass(zpath, build):
     known = set(json.load(open(ROOT / "data" / "meta.json"))["bad_days"])
     bad = ((nat["null"] > 0.03) | ((dt != 2) & ((r < .8) | (r > 1.2))) | ((dt == 2) & ((r < .6) | (r > 1.4))) | pd.Series([v in known for v in ymd])).to_numpy()
     good = np.where(~bad)[0]
+    tot0 = A.sum((1, 2))                       # 보정본 칸별 연간 합계(= 판매실적 기준, 결측 포함 상태로 이미 맞춰져 있음)
     for di in np.where(bad)[0]:
         cand = [g for g in good if dt[g] == dt[di]]
         if not cand: continue
         g = min(cand, key=lambda g: abs(g - di))
         A[:, di] = A[:, g] * (sysd[di] / sysd[g])
+    # 채운 만큼 총량이 늘지 않도록 칸별 연간 합계를 보정본(판매실적)으로 되돌림 — 장애일은 모양만 살리고 크기는 판매실적에 고정
+    tot1 = A.sum((1, 2)); A *= np.where(tot1 > 0, tot0 / np.where(tot1 > 0, tot1, 1), 1.0).astype(np.float32)[:, None, None]
     nbad = int(bad.sum())
     # 달력 월 보정: 보정본은 월 '판매량'(검침·청구 기준)에 맞춰져 있어 달마다 실제 소비 시점과 어긋남(최대 ±14%).
     # 계통 총수요의 월별 비중에 맞춰 달마다 같은 배율을 곱함(연간 전체 합은 그대로).
