@@ -346,6 +346,7 @@ footer{background:#123214;color:#cfdfc6}
 .km-svg path[data-km]{cursor:pointer;transition:opacity .12s}.km-svg path[data-km]:hover{opacity:.78}.km-svg path.on{stroke:#111!important;stroke-width:var(--sw)!important}
 .km-lb{font-size:11.5px;font-weight:700;paint-order:stroke;stroke-width:2.6px;stroke-linejoin:round;pointer-events:none}.km-lb.sm{font-size:9.5px}.km-lv{font-size:10.5px;font-weight:600}
 .km-lg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11.5px;color:#555962;margin-top:8px}.km-lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid #0001}.km-lt{font-weight:700;color:#222428;margin-right:4px}
+.km-svg path[data-pvm]{cursor:pointer}.km-svg path[data-pvm]:hover{opacity:.78}
 .km-zb{min-height:30px;margin-bottom:6px;display:flex;align-items:center;gap:8px}.km-zb .btn{height:30px;padding:0 10px;font-size:12.5px}
 .km-side{display:flex;flex-direction:column;gap:6px}.km-det{border:1px solid var(--card-line);border-radius:12px;padding:12px;background:#fff}.km-dt{font-weight:800;font-size:15px;margin:0 0 4px}
 .km-stk{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:4px 0}.km-stl{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:#555962}.km-stl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
@@ -563,7 +564,7 @@ details.adv[open]>summary{margin-bottom:6px}
           <div class="kpis dx-kpis" id="dxKpis"></div>
           <div id="dxFind" class="dx-find"></div>
         </div>
-        <div class="subtabs grouped" role="tablist"><span class="subtab-grp" title="위 선택기(계약종·본부·업종·연도)와 연동">진단</span><button type="button" class="subtab active" data-sub="s-dx-use" data-link="1">사용량 변화</button><button type="button" class="subtab" data-sub="s-dx-peak" data-link="1">피크 시점·덕커브</button><button type="button" class="subtab" data-sub="s-dx-lf" data-link="1">부하율</button><button type="button" class="subtab" data-sub="s-dx-more" data-link="1">기온·계절·요일</button><button type="button" class="subtab" data-sub="s-dx-map" data-link="1">지역 지도</button><span class="subtab-grp" title="2016→2025 고정, 위 선택과 연동 안 됨">10년 현황 · 선택 연동 없음</span><button type="button" class="subtab" data-sub="s-st-all">종합</button><button type="button" class="subtab" data-sub="s-st-cls">계약종</button><button type="button" class="subtab" data-sub="s-st-ind">업종</button><button type="button" class="subtab" data-sub="s-st-reg">지역·자급률</button><span class="subtab-grp" title="각 화면 안에서 대상을 고름">상세 도구 · 화면별 선택</span><button type="button" class="subtab" data-sub="s-trend">판매 추이 상세</button><button type="button" class="subtab" data-sub="s-usage">시간 패턴 상세</button><button type="button" class="subtab" data-sub="s-st-ex">직접 분석</button></div>
+        <div class="subtabs grouped" role="tablist"><span class="subtab-grp" title="위 선택기(계약종·본부·업종·연도)와 연동">진단</span><button type="button" class="subtab active" data-sub="s-dx-use" data-link="1">사용량 변화</button><button type="button" class="subtab" data-sub="s-dx-peak" data-link="1">피크 시점·덕커브</button><button type="button" class="subtab" data-sub="s-dx-lf" data-link="1">부하율</button><button type="button" class="subtab" data-sub="s-dx-coin" data-link="1">동시성</button><button type="button" class="subtab" data-sub="s-dx-more" data-link="1">기온·계절·요일</button><button type="button" class="subtab" data-sub="s-dx-map" data-link="1">지역 지도</button><span class="subtab-grp" title="2016→2025 고정, 위 선택과 연동 안 됨">10년 현황 · 선택 연동 없음</span><button type="button" class="subtab" data-sub="s-st-all">종합</button><button type="button" class="subtab" data-sub="s-st-cls">계약종</button><button type="button" class="subtab" data-sub="s-st-ind">업종</button><button type="button" class="subtab" data-sub="s-st-reg">지역·자급률</button><button type="button" class="subtab" data-sub="s-st-pv">태양광 확산</button><span class="subtab-grp" title="각 화면 안에서 대상을 고름">상세 도구 · 화면별 선택</span><button type="button" class="subtab" data-sub="s-trend">판매 추이 상세</button><button type="button" class="subtab" data-sub="s-usage">시간 패턴 상세</button><button type="button" class="subtab" data-sub="s-st-ex">직접 분석</button></div>
         <section class="sec" id="s-dx-use">
           <div class="sec-h"><div><h2>사용량 변화</h2><p class="desc">연간 판매량과 증가율, 전국 대비 비중, 월별 분포를 봅니다. '나눠 보기'를 켜면 고른 항목을 따로 그립니다.</p></div>
             <div class="tools"><button class="btn" type="button" data-csv="dxuse">사용량 <small>CSV</small></button></div></div>
@@ -617,6 +618,24 @@ details.adv[open]>summary{margin-bottom:6px}
             <h3 class="sub-h" style="margin-top:22px">계약전력 이용률 — 판매량 ÷ (계약전력 × 8,760시간), 영업실적</h3>
             <div class="dx-row"><div class="field" style="max-width:240px"><label for="dxCuSido">시도</label><select id="dxCuSido"></select></div></div>
             <div class="lg" id="dxCuLegend"></div><div class="chart" id="dxCuChart"></div><div class="howto"><b>읽는 법</b> 판매량을 '계약전력을 1년 내내 다 썼을 때'로 나눈 값입니다. 낮을수록 계약전력(예약한 설비)에 비해 실제 사용이 적다는 뜻입니다. 설비는 계약전력만큼 준비해야 하므로, 이용률이 낮은 고객의 설비 비용은 기본요금(kW)으로 회수하는 것이 원가에 맞습니다.</div>
+          </div>
+        </section><section class="sec" id="s-dx-coin" hidden>
+          <div class="sec-h"><div><h2>동시성 — 계통 피크 때 얼마나 쓰나</h2><p class="desc">같은 최대부하라도 계통 전체가 붐빌 때 겹치면 발전 · 송전 설비 부담이 크고, 따로 놀면 작습니다. 선택한 대상의 '자기 연 최대부하(비동시 피크)'와 '계통 피크 시간대의 평균 부하(동시 피크)'를 비교합니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="dxcoin">동시성 <small>CSV</small></button></div></div>
+          <div class="sec-b">
+            <div class="kpis" id="dxCoKpi"></div><div id="dxCoFind"></div>
+            <h3 class="sub-h">동시성 계수 — 계통 피크 50시간의 평균 부하 ÷ 자기 연 최대부하</h3>
+            <div class="lg" id="dxCoLegend"></div><div class="chart" id="dxCoChart"></div><div id="dxCoNote"></div>
+            <div class="howto"><b>읽는 법</b> 1에 가까울수록 이 대상의 최대 사용이 계통 피크와 겹친다는 뜻입니다. 실선은 계통 총수요 상위 50시간, 점선은 순부하(총수요 − 태양광 − 풍력) 상위 50시간 기준입니다. 태양광이 늘어 계통 피크가 저녁으로 옮겨 가면, 낮에 많이 쓰는 대상은 점선이 실선보다 낮아지고(피크 부담이 줄고) 저녁에 많이 쓰는 대상은 점선이 높아집니다.</div>
+            <div class="st-grid2" style="margin-top:14px">
+              <div class="st-card"><h3 class="sub-h" id="dxCoBarH">최대부하 비교(MW)</h3><div class="lg" id="dxCoBarLegend"></div><div class="chart" id="dxCoBarChart"></div><div class="howto"><b>읽는 법</b> 막대 셋의 차이가 '동시성'입니다. 자기 최대(비동시)는 이 대상만 보고 갖춰야 할 설비(배전선 · 변압기)의 크기이고, 계통 피크 때 부하(동시)는 전국 발전 · 송전 설비에서 이 대상이 차지하는 몫입니다.</div></div>
+              <div class="st-card"><h3 class="sub-h" id="dxCoShH">원가 배부 기준별 점유율(%)</h3><div class="lg" id="dxCoShLegend"></div><div class="chart" id="dxCoShChart"></div><div class="howto"><b>읽는 법</b> 전체(전 계약종 × 전국 × 전 업종)에서 이 대상이 차지하는 몫을 기준별로 봅니다. 판매량 몫보다 동시 피크 몫이 크면 kWh 요금만으로는 발전 · 송전 용량 원가를 덜 내는 셈이고, 개별 최대 합 몫은 배전처럼 고객 가까운 설비를 나누는 기준입니다.</div></div>
+            </div>
+            <h3 class="sub-h" style="margin-top:22px">부등률 — 세부 단위 최대부하의 합 ÷ 묶음 전체의 최대부하</h3>
+            <div class="lg" id="dxCoDfLegend"></div><div class="chart" id="dxCoDfChart"></div>
+            <div class="howto"><b>읽는 법</b> 묶음 안의 세부 단위(계약종 × 본부 × 업종 칸)가 각자 최대일 때를 더한 값이 묶음 전체 최대보다 몇 배 큰지입니다. 클수록 서로 다른 때 최대를 써서 합쳐 놓으면 설비가 덜 든다는 뜻이고, 개별 최대부하(kW)로 기본요금을 매기면 이만큼 원가보다 많이 걷힐 수 있습니다. 칸은 고객이 아니라 고객 묶음이라 실제 고객 단위 부등률은 이보다 큽니다. 실측 최대부하가 있는 선택(한 항목 또는 미리 묶은 단위)만 계산합니다.</div>
+            <div class="tbl-scroll" id="dxCoTbl" style="margin-top:14px"></div>
+            <div class="howto"><b>원가 배부와의 연결</b> 요금 원가 계산에서 발전 · 송전 용량 원가는 보통 동시 피크(계통 피크 때 부하)로, 고압 배전은 지역 단위의 비동시 피크로, 저압 배전 · 변압기는 개별 최대부하의 합으로 나눕니다. 동시성 계수가 낮은 대상에게 개별 최대(kW) 기준 기본요금을 똑같이 매기면 발전 · 송전 원가를 실제 기여보다 많이 내게 되고, 반대로 계수가 높은 대상은 덜 내게 됩니다. ③ 개선 설계의 '피크 기여 · 시간대 설계'가 이 차이를 시간대 요금으로 옮기는 방법을 다룹니다.</div>
           </div>
         </section><section class="sec" id="s-dx-more" hidden>
           <div class="sec-h"><div><h2>기온 · 계절 · 요일</h2><p class="desc">냉난방 때문에 늘어나는 사용, 여름·겨울 집중도, 저녁 상승폭, 주말 사용을 봅니다.</p></div>
@@ -890,6 +909,36 @@ details.adv[open]>summary{margin-bottom:6px}
         </section>
       </div>
       </div>
+        </section><section class="sec" id="s-st-pv" hidden>
+          <div class="sec-h">
+            <div><p class="eyebrow">① 10년 현황 · 태양광</p><h2>태양광 확산 — 얼마나, 어디서 늘었나</h2><p class="desc">전국 태양광 발전량 · 설비 · 출력이 2016년부터 어떻게 늘었고, 그 결과 계통 순부하가 어떻게 바뀌었는지 봅니다. 아래 지도는 시도 17(2016~2024) · 시군구 229(2019~2024)의 태양광 발전량 · 누적 설비를 칠합니다. 위 선택기와는 연동되지 않습니다.</p></div>
+            <div class="tools"><button class="btn" type="button" data-csv="stpv">연도별 <small>CSV</small></button><button class="btn" type="button" data-csv="stpvmap">지도 값 <small>CSV</small></button></div>
+          </div>
+          <div class="sec-b">
+            <div class="kpis" id="pvKpi"></div><div id="pvFind"></div>
+            <div class="st-grid2">
+              <div class="st-card"><h3 class="sub-h">태양광 발전량(TWh) — 시장 · PPA · 자가용</h3><div class="lg" id="pvGenLegend"></div><div class="chart" id="pvGenChart"></div><div class="howto"><b>읽는 법</b> 막대 전체가 그해 태양광 발전량입니다. '시장'은 전력거래소에서 거래된 발전량, 'PPA'는 한전과 직접 계약한 소규모 발전, '자가용'은 공장 지붕 · 가정처럼 스스로 쓰는 발전(계량되지 않아 추정)입니다. 자가용 몫이 클수록 고객의 판매량(한전이 파는 전기)이 줄어 보입니다.</div></div>
+              <div class="st-card"><h3 class="sub-h">총수요 대비 태양광 비중(%)</h3><div class="lg" id="pvShLegend"></div><div class="chart" id="pvShChart"></div><div class="howto"><b>읽는 법</b> 실선은 1년 총수요 중 태양광 몫, 점선은 봄 · 가을(3~5 · 9~10월) 평일 11~13시만 본 몫입니다. 1년 평균은 아직 크지 않아도 맑은 봄 낮에는 수요의 상당 부분을 태양광이 채워, 그 시간대 계통 부하(순부하)가 크게 내려갑니다.</div></div>
+              <div class="st-card"><h3 class="sub-h">누적 설비용량 · 1시간 최대 출력(GW)</h3><div class="lg" id="pvCapLegend"></div><div class="chart" id="pvCapChart"></div><div class="howto"><b>읽는 법</b> 주황선은 연말 누적 설비(보급통계), 빨간선은 그해 가장 많이 발전한 1시간의 출력(전력거래소)입니다. 최대 출력은 설비보다 낮은데(설비의 약 70~90%), 모든 지역이 동시에 맑지 않고 패널 · 인버터 손실이 있기 때문입니다. 최대 출력이 커질수록 맑은 봄 낮에 계통이 받아야 할 태양광 순간 물량이 커집니다.</div></div>
+              <div class="st-card"><h3 class="sub-h">연중 순부하 최저(GW)</h3><div class="lg" id="pvNminLegend"></div><div class="chart" id="pvNminChart"></div><div class="howto"><b>읽는 법</b> 순부하 = 총수요 − 태양광 − 풍력, 곧 다른 발전기가 채워야 하는 부하입니다. 1년 중 가장 낮은 순간은 주로 봄 휴일 낮에 생기며, 이 값이 내려갈수록 원전 · 석탄처럼 출력을 쉽게 줄이지 못하는 발전기가 남는 문제(출력 제어)가 커집니다.</div></div>
+            </div>
+            <h3 class="sub-h" style="margin-top:22px">지역별 태양광 — 보급통계</h3>
+            <div class="st-card km-card">
+              <div class="km-head"><div class="field" style="min-width:230px"><label for="pvMet">칠할 값</label><select id="pvMet"></select></div>
+                <div class="field" style="min-width:110px"><label for="pvY">연도</label><select id="pvY"></select></div>
+                <div class="field" style="min-width:110px" id="pvY0F"><label for="pvY0">증가율 기준 연도</label><select id="pvY0"></select></div>
+                <div class="seg" role="radiogroup" aria-label="지도 단위"><label><input type="radio" name="pvLvl" value="sido" checked><span>시도 17</span></label><label><input type="radio" name="pvLvl" value="sgg"><span>시군구 229</span></label></div></div>
+              <div class="km-wrap">
+                <div class="km-left"><div id="pvZoom" class="km-zb"></div><div id="pvMap" class="km-map"></div><div class="km-lg" id="pvMapLegend"></div><div class="howto"><b>읽는 법</b> 색이 진할수록 값이 큽니다(증가율은 기준 연도 대비, 판매량 대비 비율은 그 지역 태양광 발전량 ÷ 그 지역 한전 판매량). 지역을 누르면 오른쪽에 추이가 나오고, ‘시군구’에서는 시도를 눌러 확대합니다. 태양광은 땅값이 싸고 일사량이 좋은 전남 · 전북 · 충남 · 경북에 몰려 있고, 전기를 많이 쓰는 수도권은 적습니다. 이 차이가 ② 계통 영향 · ③ 지역별 요금제의 근거가 됩니다.</div></div>
+                <div class="km-side"><div id="pvDetail" class="km-det"></div><div id="pvRank"></div></div>
+              </div>
+              <p class="mini-note" id="pvSrc"></p>
+            </div>
+            <h3 class="sub-h" style="margin-top:22px">시도별 누적 설비용량(MW) — 상위 6개 시도와 나머지</h3>
+            <div class="lg" id="pvSdLegend"></div><div class="chart" id="pvSdChart"></div>
+            <div class="howto"><b>읽는 법</b> 해마다 늘어난 설비가 어느 시도에서 나왔는지 봅니다. 2019~2021년 전남 · 전북 · 경북의 증가가 가장 컸고, 이 지역은 계통(송전망) 접속 대기와 출력 제어가 가장 먼저 문제가 된 곳입니다.</div>
+            <div class="tbl-scroll" id="pvTbl" style="margin-top:12px"></div>
+          </div>
         </section><section class="sec" id="s-st-ex" hidden>
           <div class="sec-h">
             <div><p class="eyebrow">① 상세 도구 · 직접 분석</p><h2>직접 골라 분석하기 — 시계열 · 두 연도 순위 · 구성 변화</h2><p class="desc">계약종·지역(시도·시군구·본부)·업종(용도·제조업종·업종 대분류·세부·월보)에서 항목을 골라 한 그래프에 겹쳐 봅니다. 업종과 지역을 함께 넣어 비교할 수도 있습니다.</p></div>
@@ -1634,7 +1683,7 @@ details.adv[open]>summary{margin-bottom:6px}
 
 <script>
 "use strict";
-const VER = "2b9b3d0b3a";
+const VER = "750e076775";
 // 브라우저가 옛 페이지를 캐시에서 보여 주면(GitHub Pages는 최대 10분 캐시) 새 버전 주소로 한 번 다시 연다
 (function () { try { fetch("data/version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.v || j.v === VER) return; const k = "plv." + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { }
@@ -3868,8 +3917,8 @@ function renderPeakDesign() {
 const dxSub = fn => () => { if (!DX.ready) return dxOpen(S.view); if (dxValid()) fn(); };
 const SUB_RENDER = { "s-res": () => { renderDiag(); }, "s-fuel": () => renderFuel(), "s-region": () => { renderRegion(); }, "s-fin": () => renderFin(),
   "s-diag": () => { renderDiag(); renderDiagRecovery(); }, "s-cost": () => renderCost(), "s-peak": () => renderPeak(), "s-trend": () => renderTrend(), "s-reform": () => renderReform(), "s-ami": () => renderAmi(), "s-gap": () => renderGap(),
-  "s-st-all": () => renderStAll(), "s-st-cls": () => renderStCls(), "s-st-reg": () => renderStReg(), "s-st-ind": () => renderStInd(), "s-st-ex": () => renderStEx(), "s-usage": () => { renderAll(); renderContract(); renderRegion(); }, "s-sim": () => renderSim(), "s-d3-map": () => renderD3Map(), "s-d3-ind": () => renderD3Ind(), "s-d3-grid": () => renderD3Grid(), "s-data": () => renderCoverage(),
-  "s-dx-use": dxSub(dxRenderUse), "s-dx-peak": dxSub(dxRenderPeak), "s-dx-lf": dxSub(dxRenderLF), "s-dx-more": dxSub(dxRenderMore), "s-dx-map": dxSub(() => { dxmBind(); dxRenderMap(); }),
+  "s-st-all": () => renderStAll(), "s-st-cls": () => renderStCls(), "s-st-reg": () => renderStReg(), "s-st-ind": () => renderStInd(), "s-st-ex": () => renderStEx(), "s-st-pv": () => renderStPv(), "s-usage": () => { renderAll(); renderContract(); renderRegion(); }, "s-sim": () => renderSim(), "s-d3-map": () => renderD3Map(), "s-d3-ind": () => renderD3Ind(), "s-d3-grid": () => renderD3Grid(), "s-data": () => renderCoverage(),
+  "s-dx-use": dxSub(dxRenderUse), "s-dx-peak": dxSub(dxRenderPeak), "s-dx-lf": dxSub(dxRenderLF), "s-dx-coin": dxSub(dxRenderCoin), "s-dx-more": dxSub(dxRenderMore), "s-dx-map": dxSub(() => { dxmBind(); dxRenderMap(); }),
   "s-dx-price": dxSub(dxRenderPrice), "s-dx-rr": dxSub(dxRenderRR), "s-dx-fin": dxSub(dxRenderFin), "s-dx-grid": dxSub(dxRenderGrid) };
 // 하위 탭: 심화 분석·요금제 진단 공용. 섹션이 속한 보기 안에서만 전환한다.
 function showSub(id) {
@@ -4847,6 +4896,187 @@ function dxRenderCU() {
   const sd = +sel.value, ys = D.dxp.years.map(String), gs = [...DX.G].filter(g => dxPriceSum([g], sd, DX.y1, "kwc") > 0);
   const series = gs.map((g, k) => ({ name: D.dx.groups[g], color: PAL[k % PAL.length], values: ys.map(y => { const kw = dxPriceSum([g], sd, y, "kwc"), kwh = dxPriceSum([g], sd, y, "kwh"); return kw > 0 ? kwh * 1e3 / (kw * 8760) * 100 : null; }), width: 2.2 }));
   legend($("#dxCuLegend"), series); lineChart($("#dxCuChart"), { labels: ys, series, height: 260, yTitle: "%", zero: false, tipFmt: v => fmt(v, 1) + "%" });
+}
+// ── 동시성(동시 피크 · 비동시 피크) ──
+function dxCoinOf(se, y) {
+  const A = dxAgg(se.G, se.H, se.I, y), e = dxExact(se.G, se.H, se.I, y), m = dxMetrics(A, y), all = dxAll(y);
+  const ncp = e ? e.mx : m.pmax, cpT = A.ct / 50, cpN = A.cn / 50;
+  return { ex: !!e, e, ncp, cpT, cpN, cfT: ncp > 0 ? cpT / ncp : null, cfN: ncp > 0 ? cpN / ncp : null, df: e && e.mx > 0 && A.mxs > 0 ? A.mxs / e.mx : null,
+    shE: all.E > 0 ? A.E / all.E * 100 : null, shT: all.ct > 0 ? A.ct / all.ct * 100 : null, shN: all.cn > 0 ? A.cn / all.cn * 100 : null, shX: all.mxs > 0 ? A.mxs / all.mxs * 100 : null };
+}
+function dxRenderCoin() {
+  const ys = dxYears(), y0 = String(DX.y0), y1 = String(DX.y1), ser = dxSeries(), f2 = v => v == null ? "–" : fmt(v, 2), f1 = v => v == null ? "–" : fmt(v, 1);
+  const series = [], dfs = [], rows = [["계열", "연도", "자기 최대부하(MW)", "최대부하 근거", "총수요 피크 50시간 평균(MW)", "순부하 피크 50시간 평균(MW)", "동시성 계수(총수요)", "동시성 계수(순부하)", "부등률", "판매량 점유%", "총수요 피크 점유%", "순부하 피크 점유%", "개별 최대 합 점유%"]];
+  const C = new Map();
+  ser.forEach(se => {
+    const c = ys.map(y => dxCoinOf(se, y)); C.set(se, c);
+    const ex = c.some(x => x.ex);
+    series.push({ name: `${se.name} · 총수요 피크`, color: se.color, values: c.map(x => x.cfT), width: 2.6 });
+    series.push({ name: `${se.name} · 순부하 피크`, color: se.color, dash: "5 4", values: c.map(x => x.cfN), width: 1.8 });
+    if (ex) dfs.push({ name: se.name, color: se.color, values: c.map(x => x.df), width: 2.4 });
+    ys.forEach((y, k) => { const x = c[k]; rows.push([se.name, y, Math.round(x.ncp), x.ex ? "실측" : "평균일 근사", Math.round(x.cpT), Math.round(x.cpN), x.cfT == null ? "" : x.cfT.toFixed(3), x.cfN == null ? "" : x.cfN.toFixed(3), x.df == null ? "" : x.df.toFixed(3),
+      x.shE == null ? "" : x.shE.toFixed(2), x.shT == null ? "" : x.shT.toFixed(2), x.shN == null ? "" : x.shN.toFixed(2), x.shX == null ? "" : x.shX.toFixed(2)]); });
+  });
+  legend($("#dxCoLegend"), series);
+  lineChart($("#dxCoChart"), { labels: ys, series, height: 280, yTitle: "자기 최대부하 = 1", zero: false, tipFmt: v => fmt(v, 2) });
+  const anyApprox = ser.some(se => C.get(se).some(x => !x.ex));
+  $("#dxCoNote").innerHTML = `<p class="mini-note">계통 피크 50시간 = 그해 계통 총수요(또는 순부하)가 가장 높았던 50시간. 자기 최대부하는 한 줄에서 한 항목(또는 미리 묶은 단위)을 고르면 실측 1시간 최대이고, 여러 항목을 합친 선택은 계절 × 요일별 평균일 곡선의 최댓값(실측보다 낮음)을 써서 계수가 실제보다 높게 나옵니다.${anyApprox ? " <b>지금 선택에는 평균일 근사가 섞여 있습니다.</b>" : ""}</p>`;
+  // 기준 연도 막대
+  const labs = ser.map(se => se.name), cy = ser.map(se => C.get(se)[ys.indexOf(y1)]);
+  $("#dxCoBarH").textContent = `최대부하 비교(${y1}년, MW)`; $("#dxCoShH").textContent = `원가 배부 기준별 점유율(${y1}년, %)`;
+  const bs = [{ name: "자기 최대(비동시)", color: "#64748b", values: cy.map(x => x.ncp) }, { name: "총수요 피크 때(동시)", color: "#1d4ed8", values: cy.map(x => x.cpT) }, { name: "순부하 피크 때(동시)", color: "#c2410c", values: cy.map(x => x.cpN) }];
+  legend($("#dxCoBarLegend"), bs); barChart($("#dxCoBarChart"), labs, bs, { vDec: 0, yTitle: "MW" });
+  // 전체를 고르면 점유율이 모두 100%라 계약종별로 펼쳐 보여 줌
+  const wholeSel = DX.G.size === D.dx.groups.length && DX.H.size === D.dx.hqs.length && DX.I.size === D.dx.inds.length && ser.length === 1;
+  const shSer = wholeSel ? D.dx.groups.map((g, k) => ({ G: new Set([k]), H: DX.H, I: DX.I, name: g })).filter(x => dxAgg(x.G, x.H, x.I, y1).E > 0) : ser;
+  const sy = wholeSel ? shSer.map(se => dxCoinOf(se, y1)) : cy;
+  if (wholeSel) $("#dxCoShH").textContent = `원가 배부 기준별 점유율(${y1}년, 계약종별 %)`;
+  const ss = [{ name: "판매량", color: "#94a3b8", values: sy.map(x => x.shE) }, { name: "총수요 피크", color: "#1d4ed8", values: sy.map(x => x.shT) }, { name: "순부하 피크", color: "#c2410c", values: sy.map(x => x.shN) }, { name: "개별 최대 합", color: "#2d7e2e", values: sy.map(x => x.shX) }];
+  legend($("#dxCoShLegend"), ss); barChart($("#dxCoShChart"), shSer.map(se => se.name), ss, { vDec: 1, yTitle: "%" });
+  if (dfs.length) { legend($("#dxCoDfLegend"), dfs); lineChart($("#dxCoDfChart"), { labels: ys, series: dfs, height: 240, yTitle: "배", zero: false, ref: 1, tipFmt: v => fmt(v, 2) + "배" }); }
+  else { $("#dxCoDfLegend").innerHTML = ""; $("#dxCoDfChart").innerHTML = `<p class="mini-note">지금 선택은 실측 최대부하가 없어 부등률을 계산하지 않습니다. 한 줄에서 한 항목 또는 미리 묶은 단위(전체 · 수도권 · 제조업 등)를 고르세요.</p>`; }
+  // KPI · 발견
+  const main = { G: DX.G, H: DX.H, I: DX.I }, a = dxCoinOf(main, y0), b = dxCoinOf(main, y1), ap = x => x.ex ? "" : "≈";
+  const pkT = D.dxs.sys[y1] && D.dxs.sys[y1].top_h, pkN = D.dxs.sys[y1] && D.dxs.sys[y1].ntop_h;
+  const modeH = h => h ? h.indexOf(Math.max(...h)) : null, mT = modeH(pkT), mN = modeH(pkN);
+  $("#dxCoKpi").innerHTML = [
+    kpiBox("자기 연 최대부하", `${ap(b)}${fmt(b.ncp, 0)} MW`, b.e ? `${b.e.mon}월 ${b.e.hour}~${b.e.hour + 1}시 · ${y0}년 ${ap(a)}${fmt(a.ncp, 0)} MW` : `평균일 곡선 최댓값 · ${y0}년 ${fmt(a.ncp, 0)} MW`, true),
+    kpiBox("동시성 계수(총수요 피크)", f2(b.cfT), `${y0}년 ${f2(a.cfT)}${mT != null ? ` · 계통 피크 주로 ${mT}~${mT + 1}시` : ""}`),
+    kpiBox("동시성 계수(순부하 피크)", f2(b.cfN), `${y0}년 ${f2(a.cfN)}${mN != null ? ` · 순부하 피크 주로 ${mN}~${mN + 1}시` : ""}`),
+    kpiBox("부등률(칸 최대 합 ÷ 최대)", b.df == null ? "–" : fmt(b.df, 2) + "배", b.df == null ? "실측 최대부하가 있는 선택만" : `${y0}년 ${a.df == null ? "–" : fmt(a.df, 2) + "배"}`)].join("");
+  const whole = DX.G.size === D.dx.groups.length && DX.H.size === D.dx.hqs.length && DX.I.size === D.dx.inds.length;
+  const fd = [];
+  if (b.cfT != null) fd.push(`${y1}년 계통 총수요가 가장 높았던 50시간 동안 이 대상은 평균 <b>${fmt(b.cpT, 0)} MW</b>를 써서 자기 최대부하의 <b>${fmt(b.cfT * 100, 0)}%</b>였습니다(${y0}년 ${a.cfT == null ? "–" : fmt(a.cfT * 100, 0) + "%"}). 순부하 피크 50시간 기준으로는 <b>${fmt(b.cfN * 100, 0)}%</b>입니다.`);
+  if (b.cfT != null && b.cfN != null && Math.abs(b.cfN - b.cfT) >= .03) fd.push(b.cfN < b.cfT ? `순부하 기준 계수가 더 낮습니다. 이 대상의 사용이 낮 시간에 몰려 있어, 태양광이 낮 수요를 덜어 주면 계통 피크(순부하)에 대한 기여가 줄어듭니다.` : `순부하 기준 계수가 더 높습니다. 이 대상은 해가 진 뒤(저녁) 사용이 많아, 태양광으로 계통 피크가 저녁으로 옮겨 갈수록 피크 부담이 커집니다.`);
+  if (!whole && b.shE != null) { const d = b.shT - b.shE; fd.push(`판매량 몫은 <b>${f1(b.shE)}%</b>, 총수요 피크 몫은 <b>${f1(b.shT)}%</b>, 순부하 피크 몫은 <b>${f1(b.shN)}%</b>, 개별 최대 합 몫은 <b>${f1(b.shX)}%</b>입니다. ${Math.abs(d) < .3 ? "판매량 몫과 피크 몫이 비슷해 kWh 요금만으로도 용량 원가가 대체로 맞게 나뉩니다." : d > 0 ? "피크 몫이 판매량 몫보다 커, kWh로만 받으면 발전 · 송전 용량 원가를 덜 내는 쪽입니다." : "피크 몫이 판매량 몫보다 작아, kWh로만 받으면 용량 원가를 실제 기여보다 더 내는 쪽입니다."}`); }
+  if (b.df != null) fd.push(`부등률 <b>${fmt(b.df, 2)}배</b>: 이 묶음 안의 칸(계약종 × 본부 × 업종)이 각자 최대일 때를 더하면 묶음 전체 최대의 ${fmt(b.df, 2)}배입니다. 칸 단위로 최대부하 요금을 매기면 이만큼 설비 원가보다 많이 걷히고, 실제 고객 단위로는 그 차이가 더 큽니다.`);
+  $("#dxCoFind").innerHTML = dxFindHTML(fd);
+  // 표
+  let h = `<table class="tbl dx-fit"><thead><tr><th>계열</th><th>연도</th><th>자기 최대(MW)</th><th>총수요 피크 때(MW)</th><th>순부하 피크 때(MW)</th><th>계수(총수요)</th><th>계수(순부하)</th><th>부등률</th></tr></thead><tbody>`;
+  ser.forEach(se => C.get(se).forEach((x, k) => { if (ys[k] !== y0 && ys[k] !== y1 && ser.length > 1) return; h += `<tr><td>${stEsc(se.name)}</td><td>${ys[k]}</td><td>${x.ex ? "" : "≈"}${fmt(x.ncp, 0)}</td><td>${fmt(x.cpT, 0)}</td><td>${fmt(x.cpN, 0)}</td><td>${f2(x.cfT)}</td><td>${f2(x.cfN)}</td><td>${x.df == null ? "–" : fmt(x.df, 2)}</td></tr>`; }));
+  $("#dxCoTbl").innerHTML = h + `</tbody></table><p class="mini-note">${ser.length > 1 ? `나눠 보기에서는 기준 · 비교 연도(${y0} · ${y1})만 표시합니다. 전 연도는 CSV에 있습니다. ` : ""}≈ = 평균일 곡선 최댓값(실측 아님).</p>`;
+  CSV.dxcoin = rows;
+}
+// ── 태양광 확산(10년 현황) ──
+const PVM = { lvl: "sido", zoom: "", sel: "", bound: false };
+const PV_MET = [["gen", "태양광 발전량", "GWh"], ["cap", "누적 설비용량", "MW"], ["g", "설비 증가율", "%"], ["ratio", "판매량 대비 발전량", "%"], ["cf", "설비 이용률(발전량 ÷ 설비 × 8,760h)", "%"]];
+function stackAbs(el, labels, series0, o = {}) {   // 절대값 누적 막대
+  el.__draw = () => stackAbs(el, labels, series0, o); el.__w = el.clientWidth;
+  const series = series0.filter(se => !isHidden(el, se));
+  const W = Math.max(320, el.clientWidth || 720), H = o.height || 260, L = 46, R = 10, T = o.yTitle ? 22 : 10, B = 26;
+  const tot = labels.map((_, i) => sum(series.map(se => se.values[i] || 0))), step = niceMax(Math.max(...tot, 0) * 1.08 / 4), hi = Math.max(step, Math.ceil(Math.max(...tot, 0) * 1.08 / step - 1e-9) * step);
+  const gw = (W - L - R) / labels.length, bw = Math.min(46, gw * .66), ys = v => T + (H - T - B) * (1 - v / hi), dec = o.dec != null ? o.dec : 1;
+  let s = `<svg viewBox="0 0 ${W} ${H}"><g class="grid">`;
+  for (let v = 0; v <= hi + step * 1e-6; v += step) { const y = ys(v); s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 6}" y="${y + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`; }
+  s += `</g>`;
+  labels.forEach((lab, i) => {
+    let acc = 0; const x = L + i * gw + (gw - bw) / 2;
+    series.forEach(se => { const v = se.values[i]; if (!(v > 0)) return; const y0 = ys(acc + v), y1 = ys(acc); acc += v; s += `<rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0, y1 - y0)}" fill="${se.color}"><title>${lab} ${se.name}: ${fmt(v, dec)}${o.unit ? " " + o.unit : ""}</title></rect>`; });
+    if (acc > 0 && gw >= 34) s += `<text class="ax" x="${x + bw / 2}" y="${ys(acc) - 4}" text-anchor="middle">${fmt(acc, acc >= 100 ? 0 : dec)}</text>`;
+    s += `<text class="ax" x="${L + i * gw + gw / 2}" y="${H - 8}" text-anchor="middle">${lab}</text>`;
+  });
+  if (o.yTitle) s += `<text class="ax" x="6" y="12">${o.yTitle}</text>`;
+  el.innerHTML = s + "</svg>";
+}
+async function renderStPv() {
+  if (!D.pv) D.pv = await j("solar");
+  if (!D.dxp) D.dxp = await j("diag_price");
+  const V = D.pv, N = V.nat, ys = N.years, B = V.natb, i0 = 0, i1 = ys.length - 1;
+  const tw = ys.map((_, i) => N.kpx[i] + N.ppa[i] + N.btm[i]), capGW = ys.map(y => { const k = B.years.indexOf(y); return k < 0 ? null : B.cap[k] / 1e6; });
+  const lastCap = B.years.length - 1;
+  $("#pvKpi").innerHTML = [
+    kpiBox("태양광 발전량", `${fmt(tw[i1], 1)} TWh`, `${ys[i0]}년 ${fmt(tw[i0], 1)} TWh · ${fmt(tw[i1] / tw[i0], 1)}배`, true),
+    kpiBox("총수요 대비 비중", `${fmt(N.share[i1], 1)}%`, `${ys[i0]}년 ${fmt(N.share[i0], 1)}% · 봄 · 가을 평일 낮 ${fmt(N.noon[i1], 0)}%`),
+    kpiBox("누적 설비용량", `${fmt(B.cap[lastCap] / 1e6, 1)} GW`, `${B.years[lastCap]}년 말 · ${B.years[0]}년 ${fmt(B.cap[0] / 1e6, 1)} GW`),
+    kpiBox("1시간 최대 출력", `${fmt(N.pmax[i1], 1)} GW`, `${+N.pmax_t[i1].slice(0, 2)}월 ${+N.pmax_t[i1].slice(3, 5)}일 ${+N.pmax_t[i1].slice(6)}시 · ${ys[i0]}년 ${fmt(N.pmax[i0], 1)} GW`),
+    kpiBox("순부하 최저", `${fmt(N.nmin[i1], 1)} GW`, `${ys[i0]}년 ${fmt(N.nmin[i0], 1)} GW`)].join("");
+  const S_ = V.sido, k1 = S_.years.length - 1, cap1 = S_.cap[k1], capTot = sum(cap1.map(v => v || 0)), ord = S_.names.map((n, i) => [n, cap1[i] || 0]).sort((a, b) => b[1] - a[1]);
+  const top3 = ord.slice(0, 3), sh3 = sum(top3.map(x => x[1])) / capTot * 100, capi = n => cap1[S_.names.indexOf(n)] || 0;
+  const metro = ["서울", "인천", "경기"], capM = sum(metro.map(capi)) / capTot * 100, sY = V.sales_sido[S_.years[k1]], salesM = sY ? sum(metro.map(n => sY[S_.names.indexOf(n)] || 0)) / sum(sY.map(v => v || 0)) * 100 : null;
+  $("#pvFind").innerHTML = dxFindHTML([
+    `태양광 발전량은 ${ys[i0]}년 ${fmt(tw[i0], 1)} TWh에서 ${ys[i1]}년 <b>${fmt(tw[i1], 1)} TWh</b>로 늘었고, 이 중 자가용(계량 밖) 추정분이 <b>${fmt(N.btm[i1] / tw[i1] * 100, 0)}%</b>입니다. 자가용 발전은 한전 판매량에서 빠져 보이므로, 판매량 감소 중 일부는 실제 수요 감소가 아니라 자가 발전입니다.`,
+    `계통 순부하 최저는 ${fmt(N.nmin[i0], 1)} GW → <b>${fmt(N.nmin[i1], 1)} GW</b>로 내려갔습니다. 낮 시간 순부하가 깎이면서 계통 피크(순부하 최대)는 저녁으로 옮겨 갔습니다(① 피크 시점 · 덕커브).`,
+    `${S_.years[k1]}년 말 누적 설비의 <b>${fmt(sh3, 0)}%</b>가 ${top3.map(x => x[0]).join(" · ")}에 있습니다. 수도권(서울 · 인천 · 경기)은 판매량의 ${salesM == null ? "–" : fmt(salesM, 0) + "%"}를 쓰지만 태양광 설비는 <b>${fmt(capM, 0)}%</b>뿐이라, 남는 낮 전력을 수도권으로 보내는 송전 부담이 생깁니다.`]);
+  const gs = [{ name: "시장(KPX)", color: "#f59e0b", values: N.kpx }, { name: "PPA", color: "#fbbf24", values: N.ppa }, { name: "자가용(추정)", color: "#a3a3a3", values: N.btm }];
+  legend($("#pvGenLegend"), gs); stackAbs($("#pvGenChart"), ys, gs, { height: 260, yTitle: "TWh", unit: "TWh", dec: 1 });
+  const sh = [{ name: "1년 총수요 대비", color: "#c2410c", values: N.share, width: 2.6 }, { name: "봄 · 가을 평일 11~13시", color: "#c2410c", dash: "5 4", values: N.noon, width: 2 }];
+  legend($("#pvShLegend"), sh); lineChart($("#pvShChart"), { labels: ys, series: sh, height: 260, yTitle: "%", zero: true, tipFmt: v => fmt(v, 1) + "%" });
+  const cp = [{ name: "누적 설비(보급통계, 연말)", color: "#f59e0b", values: capGW, width: 2.6 }, { name: "1시간 최대 출력(KPX)", color: "#b42318", values: N.pmax, width: 2.4 }];
+  legend($("#pvCapLegend"), cp); lineChart($("#pvCapChart"), { labels: ys, series: cp, height: 260, yTitle: "GW", zero: true, tipFmt: v => fmt(v, 1) + " GW" });
+  const nm = [{ name: "순부하 최저", color: "#1d4ed8", values: N.nmin, width: 2.6 }];
+  legend($("#pvNminLegend"), nm); lineChart($("#pvNminChart"), { labels: ys, series: nm, height: 260, yTitle: "GW", zero: false, tipFmt: v => fmt(v, 1) + " GW", tipLabel: i => `${ys[i]}년 (${+N.tmin[i].slice(0, 2)}월 ${+N.tmin[i].slice(3, 5)}일 ${+N.tmin[i].slice(6)}시)` });
+  // 시도 누적 설비 누적 막대
+  const topN = ord.slice(0, 6).map(x => x[0]), others = S_.names.filter(n => !topN.includes(n)), SC = ["#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fcd34d", "#fde68a"];
+  const sd = topN.map((n, k) => ({ name: n, color: SC[k], values: S_.cap.map(r => (r[S_.names.indexOf(n)] || 0) / 1e3) })).concat([{ name: `나머지 ${others.length}개 시도`, color: "#cbd5e1", values: S_.cap.map(r => sum(others.map(n => r[S_.names.indexOf(n)] || 0)) / 1e3) }]);
+  legend($("#pvSdLegend"), sd); stackAbs($("#pvSdChart"), S_.years, sd, { height: 280, yTitle: "MW", unit: "MW", dec: 0 });
+  let h = `<table class="tbl"><thead><tr><th>시도</th>${S_.years.map(y => `<th>${y}</th>`).join("")}<th>${S_.years[0]}→${S_.years[k1]}</th></tr></thead><tbody>`;
+  ord.forEach(([n]) => { const i = S_.names.indexOf(n), r = S_.cap.map(x => x[i]); h += `<tr><td>${n}</td>${r.map(v => `<td>${v == null ? "–" : fmt(v / 1e3, 0)}</td>`).join("")}<td>${r[0] > 0 ? fmt(r[k1] / r[0], 1) + "배" : "–"}</td></tr>`; });
+  $("#pvTbl").innerHTML = h + `<tr class="tot"><td>합계</td>${S_.cap.map(r => `<td>${fmt(sum(r.map(v => v || 0)) / 1e3, 0)}</td>`).join("")}<td>${fmt(sum(S_.cap[k1].map(v => v || 0)) / sum(S_.cap[0].map(v => v || 0)), 1)}배</td></tr></tbody></table><p class="mini-note">시도별 연말 누적 설비용량(MW, 보급통계).</p>`;
+  CSV.stpv = [["연도", "태양광 시장TWh", "PPA TWh", "자가용TWh", "합계TWh", "총수요대비%", "봄가을평일11~13시%", "최대출력GW", "최대출력시점", "순부하최저GW", "순부하최저시점", "누적설비GW(보급통계)", "보급통계 발전량TWh"],
+    ...ys.map((y, i) => { const k = B.years.indexOf(y); return [y, N.kpx[i], N.ppa[i], N.btm[i], +tw[i].toFixed(3), N.share[i], N.noon[i], N.pmax[i], N.pmax_t[i], N.nmin[i], N.tmin[i], k < 0 ? "" : +(B.cap[k] / 1e6).toFixed(3), k < 0 ? "" : +(B.gen[k] / 1e6).toFixed(3)]; })];
+  $("#pvSrc").textContent = V.note;
+  pvBind(); pvRenderMap();
+}
+function pvYears() { return PVM.lvl === "sido" ? D.pv.sido.years : D.pv.sgg.years; }
+function pvRaw(key, y) {     // {gen(MWh), cap(kW), sales(MWh)}
+  const V = D.pv, P = D.dxp, o = { gen: null, cap: null, sales: null };
+  if (PVM.lvl === "sido") { const k = V.sido.years.indexOf(y), i = V.sido.names.indexOf(key); if (k < 0 || i < 0) return o; o.gen = V.sido.gen[k][i]; o.cap = V.sido.cap[k][i]; const sl = V.sales_sido[y]; o.sales = sl ? sl[i] : null; return o; }
+  const k = V.sgg.years.indexOf(y), i = V.sgg.keys.indexOf(key); if (k < 0 || i < 0) return o; o.gen = V.sgg.gen[k][i]; o.cap = V.sgg.cap[k][i];
+  const pi = P.sgg_keys.indexOf(key), Y = P.sgg[y]; if (pi >= 0 && Y) o.sales = sum(Y.kwh[pi]); return o;
+}
+function pvVal(key, met, y, y0) {
+  const r = pvRaw(key, y);
+  if (met === "gen") return r.gen == null ? null : r.gen / 1e3;
+  if (met === "cap") return r.cap == null ? null : r.cap / 1e3;
+  if (met === "ratio") return r.gen != null && r.sales > 0 ? r.gen / r.sales * 100 : null;
+  if (met === "cf") { const ys = pvYears(), k = ys.indexOf(y), p = k > 0 ? pvRaw(key, ys[k - 1]).cap : null, c = p != null && r.cap != null ? (p + r.cap) / 2 : r.cap; return r.gen != null && c > 0 ? r.gen * 1e3 / (c * 8760) * 100 : null; }
+  const a = pvRaw(key, y0).cap; return a > 0 && r.cap != null ? (r.cap / a - 1) * 100 : null;
+}
+function pvBind() {
+  if (PVM.bound) return; PVM.bound = true;
+  opts($("#pvMet"), PV_MET.map(m => [m[0], `${m[1]} (${m[2]})`]), "cap");
+  const setY = () => { const ys = pvYears(); opts($("#pvY"), ys.map(y => [y, y]), ys[ys.length - 1]); opts($("#pvY0"), ys.map(y => [y, y]), ys[0]); };
+  setY();
+  document.querySelectorAll('input[name="pvLvl"]').forEach(r => r.addEventListener("change", e => { PVM.lvl = e.target.value; PVM.zoom = ""; PVM.sel = ""; setY(); pvRenderMap(); }));
+  ["#pvMet", "#pvY", "#pvY0"].forEach(id => $(id).addEventListener("change", pvRenderMap));
+  const pick = key => { if (!key) return; if (PVM.lvl === "sgg" && !PVM.zoom) PVM.zoom = key.split(" ")[0]; PVM.sel = key; pvRenderMap(); };
+  $("#pvMap").addEventListener("click", e => { const p = e.target.closest("[data-pvm]"); if (p) pick(p.dataset.pvm); });
+  $("#pvRank").addEventListener("click", e => { const p = e.target.closest("[data-pvm]"); if (p) pick(p.dataset.pvm); });
+  $("#pvZoom").addEventListener("click", e => { if (e.target.closest("#pvOut")) { PVM.zoom = ""; pvRenderMap(); } });
+}
+async function pvRenderMap() {
+  const M = await kmGeo(), met = $("#pvMet").value, mU = PV_MET.find(m => m[0] === met), lvl = PVM.lvl, y = $("#pvY").value, y0 = $("#pvY0").value;
+  $("#pvY0F").style.display = met === "g" ? "" : "none";
+  const feats = lvl === "sido" ? M.sido.map(f => ({ ...f, key: f.s, nm: f.s })) : M.sgg.map(f => ({ ...f, key: `${f.s} ${f.g}`, nm: `${f.s} ${f.g}` }));
+  feats.forEach(f => f.v = pvVal(f.key, met, y, y0));
+  const inView = f => !PVM.zoom || f.s === PVM.zoom, sc = kmScale(feats.filter(inView).map(f => f.v), met === "g" ? "g" : "kwh");
+  const dd = v => v == null ? "–" : fmt(v, Math.abs(v) >= 100 ? 0 : 1) + (mU[2] === "%" ? "%" : " " + mU[2]);
+  let vb = `0 0 ${M.W} ${M.H}`, z = 1;
+  if (PVM.zoom) { const bb = kmBBox(M.sido.find(s => s.s === PVM.zoom).d), pad = Math.max(bb[2] - bb[0], bb[3] - bb[1]) * .06; vb = `${bb[0] - pad} ${bb[1] - pad} ${bb[2] - bb[0] + 2 * pad} ${bb[3] - bb[1] + 2 * pad}`; z = (bb[2] - bb[0]) / M.W; }
+  let s = `<svg viewBox="${vb}" class="km-svg" role="img" aria-label="${mU[1]} 지도">`;
+  feats.forEach(f => { const dim = PVM.zoom && f.s !== PVM.zoom; s += `<path d="${f.d}" fill="${dim ? "#eef0f2" : sc.col(f.v)}" stroke="#fff" stroke-width="${(lvl === "sido" ? 1.1 : .5) * z}" data-pvm="${stEsc(f.key)}" class="${PVM.sel === f.key ? "on" : ""}" style="--sw:${1.8 * z}px"><title>${stEsc(f.nm)} · ${mU[1]} ${dd(f.v)}</title></path>`; });
+  if (lvl === "sgg") s += M.sido.map(f => `<path d="${f.d}" fill="none" stroke="#3b4048" stroke-width="${.9 * z}" pointer-events="none"/>`).join("");
+  const SMALL = { "서울": [0, -2], "인천": [-14, 6], "세종": [-6, -4], "대전": [4, 6], "광주": [0, 0], "대구": [2, 2], "울산": [6, 0], "부산": [6, 4] };
+  if (lvl === "sido" && !PVM.zoom) s += M.sido.map(f => { const v = feats.find(x => x.key === f.s).v, dark = /#(1d5a1b|357f2c|5aa346|a63b14|cf5427)/.test(sc.col(v)), sm = SMALL[f.s], x = f.c[0] + (sm ? sm[0] : 0), yy = f.c[1] + (sm ? sm[1] : 0);
+    return `<text x="${x}" y="${yy}" text-anchor="middle" class="km-lb${sm ? " sm" : ""}" fill="${dark ? "#fff" : "#1f2a1f"}" stroke="${dark ? "#0006" : "#ffffffd9"}">${f.s}${sm || v == null ? "" : `<tspan x="${x}" dy="13" class="km-lv">${fmt(v, Math.abs(v) >= 100 ? 0 : 1)}</tspan>`}</text>`; }).join("");
+  if (PVM.zoom) s += M.sgg.filter(f => f.s === PVM.zoom).map(f => `<text x="${f.c[0]}" y="${f.c[1]}" text-anchor="middle" class="km-lb" fill="#1f2a1f" stroke="#ffffffd9" style="font-size:${10 * z}px;stroke-width:${2.4 * z}px" pointer-events="none">${f.g.replace(/(시|군|구)$/, "")}</text>`).join("");
+  $("#pvMap").innerHTML = s + "</svg>";
+  $("#pvMapLegend").innerHTML = `<span class="km-lt">${mU[1]} (${met === "g" ? `${y0}→${y}` : y})</span>` + sc.legend.map(l => `<span><i style="background:${l.c}"></i>${l.t}</span>`).join("") + `<span><i style="background:#eef0f2"></i>자료 없음</span>`;
+  $("#pvZoom").innerHTML = PVM.zoom ? `<button type="button" class="btn" id="pvOut">← 전국 보기</button> <b>${PVM.zoom}</b> 시군구` : `<span class="mini-note">${lvl === "sido" ? "시도를 누르면 오른쪽에 추이가 나옵니다. 시군구 자료는 2019년부터입니다." : "시도 안을 누르면 그 시도로 확대되고, 시군구를 누르면 오른쪽에 추이가 나옵니다."}</span>`;
+  const pool = feats.filter(f => inView(f) && f.v != null && isFinite(f.v)).sort((a, b) => b.v - a.v);
+  const row = (f, i) => `<tr data-pvm="${stEsc(f.key)}" class="${PVM.sel === f.key ? "on" : ""}"><td>${i}</td><td>${stEsc(f.nm)}</td><td>${dd(f.v)}</td></tr>`;
+  $("#pvRank").innerHTML = `<p class="km-rh">상위 10</p><table class="tbl km-rt"><tbody>${pool.slice(0, 10).map((f, i) => row(f, i + 1)).join("")}</tbody></table>` +
+    `<p class="km-rh">하위 5</p><table class="tbl km-rt"><tbody>${pool.slice(-5).map((f, i) => row(f, pool.length - Math.min(5, pool.length) + i + 1)).join("")}</tbody></table>`;
+  CSV.stpvmap = [[lvl === "sido" ? "시도" : "시군구", `${mU[1]}(${mU[2]}) ${met === "g" ? `${y0}→${y}` : y}`], ...pool.map(f => [f.nm, +f.v.toFixed(3)])];
+  pvDetail();
+}
+function pvDetail() {
+  const el = $("#pvDetail"), key = PVM.sel;
+  if (!key) { el.innerHTML = `<p class="mini-note">지도나 순위에서 지역을 누르면 그 지역의 태양광 설비 · 발전량 추이가 나옵니다.</p>`; return; }
+  const ys = pvYears(), R = ys.map(y => pvRaw(key, y)), b = R[R.length - 1];
+  const s1 = [{ name: "누적 설비(MW)", color: "#f59e0b", values: R.map(o => o.cap == null ? null : o.cap / 1e3), width: 2.6 }, { name: "발전량(GWh)", color: "#b42318", dash: "5 4", values: R.map(o => o.gen == null ? null : o.gen / 1e3), width: 2 }];
+  el.innerHTML = `<p class="km-dt">${stEsc(key)}</p><p class="mini-note" style="margin:0 0 6px">${ys[ys.length - 1]}년 누적 설비 <b>${b.cap == null ? "–" : fmt(b.cap / 1e3, 0)} MW</b> · 발전량 ${b.gen == null ? "–" : fmt(b.gen / 1e3, 0)} GWh · 판매량 대비 ${b.gen != null && b.sales > 0 ? fmt(b.gen / b.sales * 100, 1) + "%" : "–"}</p><div class="lg" id="pvTLegend"></div><div class="chart" id="pvTChart"></div>`;
+  legend($("#pvTLegend"), s1); lineChart($("#pvTChart"), { labels: ys, series: s1, height: 200, zero: true, tipFmt: v => fmt(v, 0) });
 }
 // ── 기온·계절·요일 ──
 function dxRenderMore() {
