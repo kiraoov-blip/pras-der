@@ -679,7 +679,7 @@ details.adv[open]>summary{margin-bottom:6px}
             <div class="chart" id="stIdxChart"></div><div class="howto"><p><b class="hb k">뜻</b> 2016년 판매량을 100으로 놓고 계약종마다 얼마나 변했는지입니다. 130이면 30% 늘어난 것입니다.</p><p><b class="hb">읽는 법</b> 위로 벌어진 선일수록 빨리 늘어난 계약종, 100 아래면 줄어든 계약종입니다. 검은 선(전체)보다 위에 있으면 수요 증가를 이끈 쪽입니다.</p></div>
             <h3 class="sub-h" style="margin-top:22px">사용 패턴 요약 — 시계열 분석으로 넘어가기 전 확인할 변화</h3>
             <div style="overflow-x:auto" id="stPatTbl"></div><div class="howto"><p><b class="hb k">뜻</b> 계약종마다 사용 모양을 숫자 몇 개(피크 시각 · 저녁 비중 · 부하율 등)로 요약해 2016 → 2025 변화를 보여 주는 표입니다.</p><p><b class="hb">읽는 법</b> 변화가 큰 칸이 '사용 모양이 크게 바뀐 곳'입니다. ① 진단 탭(피크 시점 · 부하율 등)에서 자세히 들여다볼 후보입니다.</p></div>
-            <p class="mini-note">부하율 = 평균일 24시간 평균 ÷ 최대, 저녁 비중 = 하루 사용량 중 18~22시 몫, 주말·휴일 ÷ 평일 = 하루 평균 사용량 비. 자세한 시간대별 변화는 ‘사용량·패턴’ 탭에서 봅니다.</p>
+            <p class="mini-note">부하율 = 평균일 24시간 평균 ÷ 최대, 저녁 비중 = 하루 사용량 중 18~22시 몫, 주말·휴일 ÷ 평일 = 하루 평균 사용량 비. 자세한 시간대별 변화는 ① 사용 진단의 ‘피크 시점·덕커브’와 ‘시간 패턴 상세’ 탭에서 봅니다.</p>
           </div>
         </section><section class="sec" id="s-st-cls" hidden>
           <div class="sec-h">
@@ -5503,7 +5503,7 @@ async function renderD3Ind() {
   const csvF = [["업종", "매출(기준연도,백만원)", "영업이익률%", "전력비/매출%", "전력비/제조원가%", "제조원가변화%", "영업이익변화%"]];
   sorted.forEach(x => { t += `<tr><td>${x.n}</td><td>${s3Won(x.f.salesY)}</td><td>${fmt(x.margin, 1)}%</td><td>${fmt(x.es, 2)}%</td><td>${fmt(x.em, 2)}%</td><td>${pct(x.dm, 2)}</td><td>${x.d == null ? "적자" : pct(x.d, 1)}</td></tr>`;
     csvF.push([x.n, x.f.salesY, x.margin && x.margin.toFixed(2), x.es && x.es.toFixed(3), x.em && x.em.toFixed(3), x.dm && x.dm.toFixed(3), x.d == null ? "적자" : x.d.toFixed(2)]); });
-  $("#d3FinTbl").innerHTML = t + `</tbody></table></div>${Math.abs(r) < 0.001 && moved ? `<p class="finding">대상 계약종 전체 수입이 거의 그대로인 안(수입 중립)이라 업종 평균으로는 영향이 0에 가깝게 나옵니다. 실제로는 기본요금 비중이 큰(소규모 · 부하율 낮은) 업체는 오르고 대형 · 고부하율 업체는 내립니다 — 위 계약전력 규모별 결과를 보세요.</p>` : ""}<p class="mini-note">전력비 ÷ 매출이 비슷해도 이익률이 낮으면 영업이익 변화가 커집니다. 정렬은 '전력비 ÷ 매출 ÷ 영업이익률' 순(요금 변화에 민감한 순)입니다. 요금 변화율 ${pct(r * 100, 2)}(${clsName} 전체), 가격 전가율 ${S3.pass}% 적용.</p>`;
+  $("#d3FinTbl").innerHTML = t + `</tbody></table></div>${Math.abs(r) < 0.001 && moved ? `<p class="finding">대상 계약종 전체 수입이 거의 그대로인 안(수입 중립)이라 업종 평균으로는 영향이 0에 가깝게 나옵니다. 실제로는 기본요금 비중이 큰(소규모 · 부하율 낮은) 업체는 오르고 대형 · 고부하율 업체는 내립니다 — 위 계약전력 규모별 결과를 보세요.</p>` : ""}<p class="mini-note">전력비 ÷ 매출이 비슷해도 이익률이 낮으면 영업이익 변화가 커집니다. 정렬은 '전력비 ÷ 매출 ÷ 영업이익률' 순(요금 변화에 민감한 순)입니다. 요금 변화율 ${pct(r * 100, 2)}(${/전체$/.test(clsName) ? clsName : clsName + " 전체"}), 가격 전가율 ${S3.pass}% 적용.</p>`;
   CSV.d3fin = csvF;
 }
 // ── 망 투자 · 지역 신호 ──
