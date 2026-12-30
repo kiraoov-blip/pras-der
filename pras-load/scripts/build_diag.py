@@ -20,6 +20,7 @@ NA(검침 결측)는 0으로 둠: 보정본은 결측을 빼고도 연간 합이
 import sys, io, json, zipfile, base64, re
 from pathlib import Path
 import numpy as np, pandas as pd, holidays
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 GROUPS = ["주택용", "일반용(갑)", "일반용(을)", "교육용", "산업용(갑)", "산업용(을)", "농사용", "가로등", "심야", "임시"]
 def grp(t):
@@ -98,7 +99,12 @@ def year_pass(zpath, build):
         g = min(cand, key=lambda g: abs(g - di))
         A[:, di] = A[:, g] * (sysd[di] / sysd[g])
     # 채운 만큼 총량이 늘지 않도록 칸별 연간 합계를 보정본(판매실적)으로 되돌림 — 장애일은 모양만 살리고 크기는 판매실적에 고정
-    tot1 = A.sum((1, 2)); A *= np.where(tot1 > 0, tot0 / np.where(tot1 > 0, tot1, 1), 1.0).astype(np.float32)[:, None, None]
+    # 칸 단위 이상치(AMI가 거의 없는 칸에서 보정 배율로 튄 날·시간)를 고친 뒤 계약종 묶음 합계를 판매실적에 맞춤 — scripts/cell_outliers.py
+    import cell_outliers
+    OX = cell_outliers.fix(A, dt, np.arange(NC) // (NH * NI), tot0, y)
+    print(y, "칸 이상치", {k: OX[k] for k in ("days", "hours", "cells")}, "묶음별 재배분 MWh", {GROUPS[g]: round(v) for g, v in OX["excess"].items() if abs(v) > 1})
+    for r_, nd_, b_, a_ in sorted(OX["log"], key=lambda t: -(t[2] - t[3]))[:8]:
+        print("   ", GROUPS[r_ // (NH * NI)], HQS[r_ // NI % NH], INDS[r_ % NI], "날" if nd_ > 0 else "시간", abs(nd_), round(b_), "→", round(a_))
     nbad = int(bad.sum())
     # 달력 월 보정: 보정본은 월 '판매량'(검침·청구 기준)에 맞춰져 있어 달마다 실제 소비 시점과 어긋남(최대 ±14%).
     # 계통 총수요의 월별 비중에 맞춰 달마다 같은 배율을 곱함(연간 전체 합은 그대로).
@@ -157,7 +163,7 @@ def year_pass(zpath, build):
                 k = int(s_.argmax()); combo[a, b, c] = (s_[k], mon[k // 24], k % 24, s_.sum())
     sysd_ = dict(top_t=top_t, top_n=top_n, tot_top=tot[top_t].sum(), net_top=net[top_n].sum())
     np.savez_compressed(Path(build) / f"diag_{y}.npz", M=M, P=P, nd=nd, mx=mx, mxm=mxm, mxh=mxh, ct=ct, cn=cn, sw=sw, bc=bc, bh=bh,
-                        lvk=lvk, combo=combo, mfac=mfac, nbad=nbad, **sysd_)
+                        lvk=lvk, combo=combo, mfac=mfac, nbad=nbad, nox=np.array([OX['days'], OX['hours'], OX['cells']]), **sysd_)
     tot_kwh = M.sum()
     print(y, "TWh", round(tot_kwh / 1e6, 3), "cells", int((M.sum(1) > 0).sum()), "unknown ind", unknown, flush=True)
 
@@ -197,7 +203,7 @@ def combine(build, out):
                      "nd": z["nd"].tolist(),
                      "cmx": [[sig(cb[a, b, :, 0]) for b in range(len(HQ_SET))] for a in range(len(GRP_SET))],
                      "cmh": [[[int(cb[a, b, c, 1]) * 24 + int(cb[a, b, c, 2]) for c in range(len(IND_SET))] for b in range(len(HQ_SET))] for a in range(len(GRP_SET))],
-                     "sys_top": [round(float(z["tot_top"]), 1), round(float(z["net_top"]), 1)], "mfac": [round(float(v), 4) for v in z["mfac"]], "nbad": int(z["nbad"])}
+                     "sys_top": [round(float(z["tot_top"]), 1), round(float(z["net_top"]), 1)], "mfac": [round(float(v), 4) for v in z["mfac"]], "nbad": int(z["nbad"]), "nox": [int(v) for v in z["nox"]] if "nox" in z else [0, 0, 0]}
     o = {"note": "AMI 일별 보정본(판매량 보정) 셀 집계. 단위 MWh, 부하 MW(=MWh/h). 1단계 사용 진단용.",
          "years": years, "groups": GROUPS, "hqs": HQS, "inds": INDS, "seasons": ["여름", "봄가을", "겨울"], "dtypes": ["평일", "토요일", "일요일·공휴일"],
          "grp_sets": GRP_SET, "grp_set_names": GRP_SET_NAMES, "hq_sets": HQ_SET, "hq_set_names": HQ_SET_NAMES,

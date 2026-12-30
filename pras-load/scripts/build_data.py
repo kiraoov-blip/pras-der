@@ -35,6 +35,7 @@ from pathlib import Path
 import holidays
 import numpy as np
 import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 ADJ_PATH = Path(sys.argv[sys.argv.index("--sales-adjusted") + 1]) if "--sales-adjusted" in sys.argv else None
@@ -184,8 +185,11 @@ for yi, y in enumerate(years):
             cand = good[cd_[good] == cd_[d_]]
             if len(cand):
                 g_ = cand[np.argmin(np.abs(cand - d_))]; grid[:, d_] = grid[:, g_] * np.float32(sysd[d_] / sysd[g_])
-        tot1 = grid.sum((1, 2))
-        grid *= np.where(tot1 > 0, tot0 / np.where(tot1 > 0, tot1, 1), 1.0).astype(np.float32)[:, None, None]
+        # 칸 단위 이상치 보정 후 계약종 묶음(10) 합계를 판매실적에 맞춤 — scripts/cell_outliers.py(build_diag.py와 같은 규칙)
+        import cell_outliers, build_diag as _BD
+        g10 = np.array([_BD.grp(t) for t in segs["계약종"].astype(str).to_numpy()])
+        OX = cell_outliers.fix(grid, cd_, g10, tot0, y, k_day=8, abs_day=5e3, k_hour=8, abs_hour=2e3)   # 원자료 조합은 잘아서 엄한 기준(단위 kWh)
+        print(y, "칸 이상치", {k: OX[k] for k in ("days", "hours", "cells")}, flush=True)
         cm, cd = c.month.to_numpy() - 1, c.dtype.to_numpy()
         sysm = np.array([sysd[cm == m_].sum() for m_ in range(12)]); amim = np.array([grid[:, cm == m_].sum() for m_ in range(12)])
         mfac = (sysm / sysm.sum()) / (amim / amim.sum())
@@ -438,7 +442,7 @@ nat_bad = nat_out[nat_out.ymd.isin(bad_days)].round(3)
 dump("audit.json", {
     "rule": "장애일 = 결측비중>3% 또는 총량이 같은 날짜유형 11일 이동중앙값 대비 평일·토 0.8~1.2배, 일·공휴일 0.6~1.4배를 벗어남 또는 기존 장애일" if CORR_SYS else "장애일 = 결측비중>3% 또는 행수<이동중앙값90% 또는 총량이 같은 날짜유형 11일 이동중앙값 대비 "
             "평일·토 0.8~1.2배, 일·공휴일 0.6~1.4배를 벗어남",
-    "imputation": "장애일은 같은 날짜유형의 가장 가까운 정상일 값 × (그날 계통 총수요 ÷ 정상일 계통 총수요)로 채운 뒤 조합별 연간 합계를 판매실적으로 되돌림. 장애일이 아닌 날의 빈 칸은 0" if CORR_SYS else "장애일·결측 포함일·누락일은 같은 조합의 같은 달·같은 날짜유형 유효일 평균곡선으로 대체",
+    "imputation": "장애일은 같은 날짜유형의 가장 가까운 정상일 값 × (그날 계통 총수요 ÷ 정상일 계통 총수요)로 채우고, AMI 자료가 판매량의 80%에 못 미친 계약종·연도에서 조합별로 튀는 날(1년 중앙값·평균의 8배 초과)·시간(앞뒤 7일 같은 시각 중앙값·평균의 8배 초과)을 같은 조합의 정상값으로 고친 뒤 계약종 묶음 합계를 판매실적으로 되돌림. 장애일이 아닌 날의 빈 칸은 0" if CORR_SYS else "장애일·결측 포함일·누락일은 같은 조합의 같은 달·같은 날짜유형 유효일 평균곡선으로 대체",
     "years": audit_years,
     "excluded_hq": excluded,
     "sample_tariff_GWh": {t: [round(v.get(y, 0) / 1e6, 3) for y in years] for t, v in sample_t.items()},
